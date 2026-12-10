@@ -1,0 +1,60 @@
+% ============================================================================
+% Print-Ready Restrained A4 Document — Chinese Typography-First Starter Skeleton
+% Compile via: python3 <skill-dir>/scripts/build_pdf.py <this.tex> -o out.pdf
+% Options: [study|compact|margin|twocol], [twoside], [zh|en]
+% ============================================================================
+\documentclass[fontsize=10.5pt,paper=a4]{scrartcl}
+\usepackage[study,zh]{print-study}
+
+\studytitle{主标题：直击核心主题}
+\studysubtitle{副标题：可选，简洁界定讨论范围}
+\studyshorttitle{页眉短标题}
+
+% 如为纯口述稿或备忘录，可取消以下注释适当放宽行距与段距：
+% \linespread{1.55}
+% \setlength{\parskip}{0.9em}
+% \setlength{\parindent}{0pt}
+
+\begin{document}
+\makestudyheader
+
+% 写作底线：每节必须有具体细节（真实对象名、量化数字、配置/命令、具体步骤或明确边界），严禁假大空套话。
+开篇直接给判断与硬约束，例如：单表超过 1{,}000 万行时，\codeinline{OFFSET 100000} 深分页的回表扫描会把 P99 拖到 180\,ms 以上，改为 \keyterm{游标分页}（\codeinline{WHERE id > last_id LIMIT 20}）可将耗时压到 2\,ms 内，代价是不支持任意跳页。
+
+\section{核心机制与具体落点}
+
+首句给出结论，随后补齐具体参数、触发条件、真实案例或操作步骤，不写放之四海而皆准的抽象口号。
+
+\begin{enumerate}
+  \item \keyterm{具体锚点一（机制 + 参数）}：写清谁在什么条件下触发什么动作，附上精确数值、配置项或命令。
+  \item \keyterm{具体锚点二（边界 + 失效条件）}：写清超过哪个阈值会退化、对应错误码或业务损失，以及替代路径。
+\end{enumerate}
+
+\section{方案横向对比}
+
+只有在确实需要横向对照时才使用三线表；每个单元格必须填具体数字、约束或行为，避免只写「效率高 / 成本低」：
+
+\begin{table}[htbp]
+  \centering
+  \caption{方案关键指标与适用边界对比}
+  \begin{tabularx}{\linewidth}{L{2.6cm} Y Y L{2.6cm}}
+    \toprule
+    \rowcolor{psTintHead}
+    \sffamily\bfseries 方案 & \sffamily\bfseries 实测优势与指标 & \sffamily\bfseries 具体代价与硬限制 & \sffamily\bfseries 明确切换阈值 \\
+    \midrule
+    方案 A（具体名称） & 点查 P99 $< 2$\,ms，无额外中间件运维 & 单机写入上限约 15k TPS，不支持跨分片查询 & 日增量 $< 500$ 万行且需强一致事务 \\
+    方案 B（具体名称） & 可按租户水平扩到 80k TPS，热点隔离 & 引入 50--200\,ms 异步复制延迟，对账需补幂等 & 单库写入持续 $> 15$k TPS 或存储 $> 4$\,TB \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% 以下组件均严格按需使用，默认不加，保持纸面素雅干净：
+%
+% 1. 信息框（长文最多点缀 1–2 个，短文/口述稿不加）：
+% \begin{summarybox}[核心结论] ... \end{summarybox}
+% \begin{pitfallbox}[边界条件与失效模式] ... \end{pitfallbox}
+%
+% 2. 矢量图（仅当文字确实说不清复杂拓扑或状态流转时才配，默认不画）：
+% \studyfigure[0.95\linewidth]{figures/fig1-architecture.pdf}{核心模块拓扑与数据流转\label{fig:arch}}
+
+\end{document}

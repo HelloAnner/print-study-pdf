@@ -1,0 +1,56 @@
+% ============================================================================
+% Print-Ready Restrained A4 Document — English Typography-First Starter Skeleton
+% Compile via: python3 <skill-dir>/scripts/build_pdf.py <this.tex> -o out.pdf
+% Options: [study|compact|margin|twocol], [twoside], [en|zh]
+% ============================================================================
+\documentclass[fontsize=10.5pt,paper=a4]{scrartcl}
+\usepackage[study,en]{print-study}
+
+\studytitle{Main Document Title: Direct Technical Subject}
+\studysubtitle{Optional concise scope statement grounding the boundaries}
+\studyshorttitle{Short Running Header}
+
+\begin{document}
+\makestudyheader
+
+% Editorial rule: anchor every section with concrete specifics (identifiers,
+% numbers, configs, steps, or explicit failure thresholds). No filler prose.
+Open immediately with the governing claim and hard constraint. For example, once a table exceeds 10M rows, \codeinline{OFFSET 100000} scans push P99 latency past 180\,ms due to sequential row discards; switching to \keyterm{keyset pagination} (\codeinline{WHERE id > last_id LIMIT 20}) holds latency under 2\,ms via direct B+Tree leaf seeks, at the cost of disabling arbitrary page jumps.
+
+\section{Core Mechanism \& Concrete Anchors}
+
+State the conclusion in the opening sentence, then supply exact parameters, trigger conditions, commands, or failure boundaries rather than abstract advice.
+
+\begin{enumerate}
+  \item \keyterm{Concrete anchor 1 (mechanism + parameters)}: name the active component, exact config knob, and quantitative scale.
+  \item \keyterm{Concrete anchor 2 (boundary + failure mode)}: state the threshold where performance degrades, the observed error or cost, and the fallback path.
+\end{enumerate}
+
+\section{Option Comparison}
+
+Use a three-line table only when comparing options along concrete dimensions—never fill cells with vague labels like ``High / Medium / Low'' without numeric or behavioral anchors:
+
+\begin{table}[htbp]
+  \centering
+  \caption{Architectural options, measured limits, and explicit switching thresholds}
+  \begin{tabularx}{\linewidth}{L{2.8cm} Y Y L{3.0cm}}
+    \toprule
+    \rowcolor{psTintHead}
+    \sffamily\bfseries Option & \sffamily\bfseries Measured Advantage & \sffamily\bfseries Concrete Cost \& Limit & \sffamily\bfseries Switch Threshold \\
+    \midrule
+    Option A (Single DB) & Point-lookup P99 $< 2$\,ms; zero extra middleware & Single-node writes cap near 15k TPS; no cross-shard SQL & Daily writes $< 5$M rows and cross-row ACID required \\
+    Option B (Tenant Sharding) & Scales horizontally to 80k TPS with hot-tenant isolation & Adds 50--200\,ms async replication lag; requires idempotent reconciliation & Sustained writes $> 15$k TPS or storage $> 4$\,TB \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% Optional components — omit by default to keep pages calm and text-led:
+%
+% 1. Callout boxes (at most 1-2 in a long monograph; zero in short memos):
+% \begin{summarybox}[Core Conclusions] ... \end{summarybox}
+% \begin{pitfallbox}[Boundaries \& Failure Modes] ... \end{pitfallbox}
+%
+% 2. Vector SVG figure (only when prose alone cannot convey complex topology):
+% \studyfigure[0.95\linewidth]{figures/fig1-architecture.pdf}{Objective caption\label{fig:arch}}
+
+\end{document}

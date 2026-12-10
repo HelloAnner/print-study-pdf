@@ -1,0 +1,74 @@
+% ============================================================================
+% Showcase Example 2: English-Primary Technical Monograph (Tufte Margin Mode)
+% Mode: [margin,en]
+% ============================================================================
+\documentclass[fontsize=9.5pt,paper=a4]{scrartcl}
+\usepackage[margin,en]{print-study}
+
+\studytitle{Raft Consensus: Log Safety \& Election Mechanics}
+\studysubtitle{Quorum Intersection, Log Matching Invariants, and Operational Failure Modes}
+\studyshorttitle{Raft Consensus Mechanics}
+
+\begin{document}
+\makestudyheader
+
+\begin{summarybox}[Core Conclusions]
+\begin{itemize}
+  \item \keyterm{Strong leadership constrains state flow}: all log entries propagate unidirectionally from Leader to Followers via \codeinline{AppendEntries} RPCs; Followers never initiate mutations.
+  \item \keyterm{Safety is independent of wall-clock timing}: split votes and network delays affect only liveness; quorum intersection enforces at most one leader per term.
+  \item \keyterm{Commitment requires a current-term entry}: a leader never commits log entries from prior terms solely by counting replicas (Ongaro \& Ousterhout, 2014, Fig.\,8).
+\end{itemize}
+\end{summarybox}
+
+\section{Quorum Intersection \& Term Monotonicity}
+
+Raft partitions time into monotonically increasing logical integers called \keyterm{terms}.\sidenote[Logical Clock]{Terms act as Lamport clocks: any server observing a higher term immediately reverts to Follower.} Every node persists \codeinline{currentTerm} and \codeinline{votedFor} to stable storage prior to responding to RPCs. Because each server casts at most one vote per term, two distinct candidates cannot simultaneously secure majorities in a cluster of size $N$.
+
+\begin{formulabox}[Quorum Size \& Fault Tolerance Bound]
+For a cluster of $N$ voting nodes tolerating $f$ crash failures, any two quorums $Q_1, Q_2$ must intersect in at least one live server:
+\[
+  |Q| = \left\lfloor \frac{N}{2} \right\rfloor + 1, \qquad
+  N \ge 2f + 1 \implies |Q_1 \cap Q_2| \ge 1
+\]
+Even-sized clusters (e.g.\ $N = 4$) tolerate the same $f = 1$ failure as $N = 3$ while incurring higher replication latency and greater split-vote probability; production clusters therefore use odd voting counts ($3, 5, 7$).
+\end{formulabox}
+
+\section{Log Matching \& Leader Completeness}
+
+Each log entry records a tuple $\langle\text{term}, \text{index}, \text{command}\rangle$.\sidenote[Log Matching]{Two entries sharing an index and term hold the same command, and all preceding entries are identical.} On \codeinline{AppendEntries}, the leader attaches \codeinline{prevLogIndex} and \codeinline{prevLogTerm}; a follower rejects the RPC unless its local log matches both fields, causing the leader to decrement \codeinline{nextIndex} until the divergence point is overwritten.
+
+\begin{conceptbox}[Up-to-Date Log Election Restriction]
+A voter grants \codeinline{RequestVote} only if the candidate's log is at least as up-to-date as its own, ordered lexicographically:
+\begin{enumerate}
+  \item Higher last-entry term wins: $\text{lastTerm}_C > \text{lastTerm}_V$.
+  \item Equal last-entry term: longer or equal log wins ($\text{lastIndex}_C \ge \text{lastIndex}_V$).
+\end{enumerate}
+Combined with quorum intersection, every newly elected leader is guaranteed to contain all entries committed in earlier terms, eliminating reverse log transfer from followers.
+\end{conceptbox}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Raft RPC Contracts, Synchronous Persistence Requirements, and Safety Roles}
+  \begin{tabularx}{\linewidth}{L{2.3cm} L{2.4cm} Y}
+    \toprule
+    \rowcolor{psTintHead}
+    \sffamily\bfseries RPC & \sffamily\bfseries Sync Disk Write & \sffamily\bfseries Safety Role \& Boundary \\
+    \midrule
+    \codeinline{RequestVote} & \codeinline{currentTerm}, \codeinline{votedFor} & Prevents double-voting across crash-restart cycles within a single term. \\
+    \codeinline{AppendEntries} & New log entries before ACK & Enforces inductive log matching; empty payload acts as leader heartbeat. \\
+    \codeinline{InstallSnapshot} & Snapshot + last included index & Bounds log growth when lagging followers fall behind the compaction window. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Operational Failure Modes \& Production Mitigations}
+
+\begin{pitfallbox}[Boundaries \& Failure Modes]
+\begin{enumerate}
+  \item \keyterm{Direct commitment of prior-term entries}: if a crashed leader replicated a Term 2 entry to a majority without committing it, a Term 4 leader must replicate a \emph{Term 4} entry to a majority before advancing \codeinline{commitIndex}, which safely commits the Term 2 entry indirectly.
+  \item \keyterm{Stale reads from a partitioned leader}: serving linearizable reads locally without a quorum heartbeat round (\keyterm{ReadIndex} or bounded-drift \keyterm{Leader Lease}) risks returning stale state during network partitions.\sidenote[Production Default]{etcd and TiKV default to \codeinline{ReadIndex} to avoid clock-drift assumptions.}
+  \item \keyterm{Disruptive rejoining nodes}: an isolated follower repeatedly increments \codeinline{currentTerm}; upon reconnection, it forces a healthy leader to step down unless the \keyterm{Pre-Vote} protocol is enabled.
+\end{enumerate}
+\end{pitfallbox}
+
+\end{document}
