@@ -1,56 +1,64 @@
 % ============================================================================
-% Print-Ready Restrained A4 Document — English Typography-First Starter Skeleton
+% Modern Digital Editorial A4 Document — English Starter Skeleton
 % Compile via: python3 <skill-dir>/scripts/build_pdf.py <this.tex> -o out.pdf
-% Options: [study|compact|margin|twocol], [twoside], [en|zh]
+% Options: [study|compact|margin|twocol], [en|zh]
 % ============================================================================
-\documentclass[fontsize=10.5pt,paper=a4]{scrartcl}
+\documentclass[fontsize=10pt,paper=a4]{scrartcl}
 \usepackage[study,en]{print-study}
 
+\studycategory{TECHNICAL MONOGRAPH}
 \studytitle{Main Document Title: Direct Technical Subject}
-\studysubtitle{Optional concise scope statement grounding the boundaries}
+\studysubtitle{Concise scope statement grounding the architecture, metrics, and boundaries}
+\studymeta{Scope: Production Systems · Benchmarks & Trade-Offs}
 \studyshorttitle{Short Running Header}
 
 \begin{document}
 \makestudyheader
 
-% Editorial rule: anchor every section with concrete specifics (identifiers,
-% numbers, configs, steps, or explicit failure thresholds). No filler prose.
-Open immediately with the governing claim and hard constraint. For example, once a table exceeds 10M rows, \codeinline{OFFSET 100000} scans push P99 latency past 180\,ms due to sequential row discards; switching to \keyterm{keyset pagination} (\codeinline{WHERE id > last_id LIMIT 20}) holds latency under 2\,ms via direct B+Tree leaf seeks, at the cost of disabling arbitrary page jumps.
+\begin{leadbox}
+Open immediately with the governing claim and hard constraint. Once a table exceeds 10M rows, \codeinline{OFFSET 100000} scans push P99 latency past 180\,ms due to sequential row discards; switching to \keyterm{keyset pagination} (\codeinline{WHERE id > last_id LIMIT 20}) holds latency under 2\,ms via direct B+Tree leaf seeks, at the cost of disabling arbitrary page jumps.
+\end{leadbox}
+
+\begin{metricgrid}[3]
+  \metriccard[psPrimaryLight]{180\,ms → 2\,ms}{P99 Latency Drop}{Keyset seek replacing deep OFFSET}
+  \metriccard[psTeal]{15k → 80k TPS}{Write Scaling Ceiling}{Tenant sharding with hot-key isolation}
+  \metriccard[psAmber]{50--200\,ms}{Async Replication Lag}{Requires idempotent reconciliation}
+\end{metricgrid}
 
 \section{Core Mechanism \& Concrete Anchors}
 
 State the conclusion in the opening sentence, then supply exact parameters, trigger conditions, commands, or failure boundaries rather than abstract advice.
 
-\begin{enumerate}
-  \item \keyterm{Concrete anchor 1 (mechanism + parameters)}: name the active component, exact config knob, and quantitative scale.
-  \item \keyterm{Concrete anchor 2 (boundary + failure mode)}: state the threshold where performance degrades, the observed error or cost, and the fallback path.
-\end{enumerate}
+\begin{comparegrid}[2]
+  \comparecard[psTeal]{Keyset Pagination \hfill \tagpill[psTeal]{Recommended}}{
+    Seeks directly to the B+Tree leaf entry via \codeinline{WHERE id > last_id LIMIT 20}. Latency stays flat ($< 2$\,ms) regardless of page depth and avoids buffer-pool churn.
+  }
+  \comparecard[psAlert]{Deep OFFSET Pagination \hfill \tagpill[psAlert]{Degrades}}{
+    Discards \codeinline{OFFSET} rows sequentially on every request. At 10M+ rows, scans thrash hot pages and trigger tail-latency spikes above 180\,ms.
+  }
+\end{comparegrid}
 
 \section{Option Comparison}
 
-Use a three-line table only when comparing options along concrete dimensions—never fill cells with vague labels like ``High / Medium / Low'' without numeric or behavioral anchors:
+Use a styled zebra table with concrete measurements, limits, and switching thresholds:
 
-\begin{table}[htbp]
-  \centering
+\begin{studytable}[htbp]
   \caption{Architectural options, measured limits, and explicit switching thresholds}
   \begin{tabularx}{\linewidth}{L{2.8cm} Y Y L{3.0cm}}
     \toprule
-    \rowcolor{psTintHead}
-    \sffamily\bfseries Option & \sffamily\bfseries Measured Advantage & \sffamily\bfseries Concrete Cost \& Limit & \sffamily\bfseries Switch Threshold \\
+    \rowcolor{psTableHeader}
+    \thcell{Option} & \thcell{Measured Advantage} & \thcell{Concrete Cost \& Limit} & \thcell{Switch Threshold} \\
     \midrule
-    Option A (Single DB) & Point-lookup P99 $< 2$\,ms; zero extra middleware & Single-node writes cap near 15k TPS; no cross-shard SQL & Daily writes $< 5$M rows and cross-row ACID required \\
-    Option B (Tenant Sharding) & Scales horizontally to 80k TPS with hot-tenant isolation & Adds 50--200\,ms async replication lag; requires idempotent reconciliation & Sustained writes $> 15$k TPS or storage $> 4$\,TB \\
+    \textbf{Single DB} & Point-lookup P99 $< 2$\,ms; zero extra middleware & Single-node writes cap near 15k TPS; no cross-shard SQL & Daily writes $< 5$M rows and cross-row ACID required \\
+    \textbf{Tenant Sharding} & Scales horizontally to 80k TPS with hot-tenant isolation & Adds 50--200\,ms async lag; requires idempotent reconciliation & Sustained writes $> 15$k TPS or storage $> 4$\,TB \\
     \bottomrule
   \end{tabularx}
-\end{table}
+\end{studytable}
 
-% Optional components — omit by default to keep pages calm and text-led:
-%
-% 1. Callout boxes (at most 1-2 in a long monograph; zero in short memos):
-% \begin{summarybox}[Core Conclusions] ... \end{summarybox}
-% \begin{pitfallbox}[Boundaries \& Failure Modes] ... \end{pitfallbox}
-%
-% 2. Vector SVG figure (only when prose alone cannot convey complex topology):
-% \studyfigure[0.95\linewidth]{figures/fig1-architecture.pdf}{Objective caption\label{fig:arch}}
+% Additional components available in print-study.sty:
+% - Callouts: summarybox, conceptbox, insightbox, pitfallbox, formulabox, pullquote
+% - Workflow stepper: \begin{steplist} \stepitem[psPrimaryLight]{Title}{Detail} \end{steplist}
+% - Code card: \begin{codeblock}[language=SQL]{Listing Title} ... \end{codeblock}
+% - Vector figure: \studyfigure[0.98\linewidth]{figures/fig1.pdf}{Objective caption\label{fig:arch}}
 
 \end{document}

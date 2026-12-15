@@ -1,20 +1,28 @@
 % ============================================================================
 % Showcase Example 1: Chinese-Primary Bilingual Technical Monograph
-% Mode: [compact,zh]
+% Mode: [study,zh] — Clean Masthead, KPI Strip, Modern SVGs, Zebra Table, Code Block & Stepper
 % ============================================================================
-\documentclass[fontsize=9.5pt,paper=a4]{scrartcl}
+\documentclass[fontsize=9.8pt,paper=a4]{scrartcl}
 \usepackage[study,zh]{print-study}
 
+\studycategory{数据库存储引擎专题}
 \studytitle{InnoDB 索引、MVCC 与事务隔离底层机制}
 \studysubtitle{B+Tree 存储成本模型、ReadView 可见性判定与锁范围退化分析}
+\studymeta{内核版本：MySQL / InnoDB 8.0 · 页大小 16\,KB · 聚焦并发读写与锁冲突治理}
 \studyshorttitle{InnoDB 索引、MVCC 与事务隔离}
 
 \begin{document}
 \makestudyheader
 
+\begin{metricgrid}[3]
+  \metriccard[psPrimaryLight]{1{,}800 万行}{3 层 B+Tree 理论上限}{16\,KB 数据页，L1/L2 常驻内存}
+  \metriccard[psTeal]{≤ 1 次磁盘 I/O}{聚簇索引点查成本}{Buffer Pool 命中时延迟约 0.05\,ms}
+  \metriccard[psAlert]{30\%--60\%}{UUID 主键写吞吐损失}{随机插入触发高频叶子页分裂}
+\end{metricgrid}
+
 \begin{summarybox}[核心结论]
 \begin{itemize}
-  \item \keyterm{索引的本质是用有序结构置换磁盘随机 I/O}：InnoDB 聚簇索引单页 16\,KB，3 层 B+Tree 即可容纳约 2{,}000 万行数据；在 L1/L2 常驻 Buffer Pool 的条件下，单次点查磁盘 I/O 上限为 1 次。
+  \item \keyterm{索引的本质是用有序结构置换磁盘随机 I/O}：InnoDB 聚簇索引单页 16\,KB，3 层 B+Tree 即可容纳约 1{,}800 万行数据；在 L1/L2 常驻 Buffer Pool 的条件下，单次点查磁盘 I/O 上限为 1 次。
   \item \keyterm{MVCC 依靠 ReadView 生成时机实现无锁读与隔离分级}：RC（Read Committed）在每条 \codeinline{SELECT} 时新建快照，RR（Repeatable Read）在事务首次一致性读时固定快照；二者共用同一套 Undo Log 版本链判定算法。
   \item \keyterm{RR 下消除幻读由快照复用与区间锁协同保证}：普通快照读复用首张 ReadView，当前读（\codeinline{FOR UPDATE} / \codeinline{UPDATE} / \codeinline{DELETE}）通过 \keyterm{Next-Key Lock（Record + Gap）} 封锁插入间隙；高并发写入场景常将隔离级别降至 RC 以换取更低的死锁率。
 \end{itemize}
@@ -26,13 +34,17 @@
 
 \subsection{B+Tree 扇出与树高估算}
 
+\begin{formulabox}[B+Tree 单页扇出与容量估算模型]
 设数据页大小为 $P = 16\,\text{KB}$，页头与页尾固定开销约 $1\,\text{KB}$；内部节点单条索引项为「8\,B 主键 + 6\,B 页指针 = 14\,B」，叶子节点单行平均长度为 $R$（典型业务表 $R \approx 1\,\text{KB}$），则单页扇出 $F$ 与 $h$ 层 B+Tree 的最大容量 $N_{\max}$ 为：
 \[
   F_{\text{internal}} \approx \left\lfloor \frac{15 \times 1024}{14} \right\rfloor \approx 1{,}097, \qquad
   F_{\text{leaf}} \approx \left\lfloor \frac{15 \times 1024}{R} \right\rfloor \approx 15, \qquad
   N_{\max}(h) = F_{\text{internal}}^{\,h-1} \cdot F_{\text{leaf}}
 \]
-当 $h = 3$ 时，$N_{\max}(3) \approx 1{,}097^2 \times 15 \approx 1.8 \times 10^7$（约 1{,}800 万行）。若主键改用 36\,B 的无序 UUID 字符串，不仅 $F_{\text{internal}}$ 降至约 360（树高提前增长至 4 层），随机写入还会触发高频叶子页分裂与空间碎片化，写吞吐通常下降 30\%--60\%。
+当 $h = 3$ 时，$N_{\max}(3) \approx 1{,}097^2 \times 15 \approx 1.8 \times 10^7$（约 1{,}800 万行）。若主键改用 36\,B 的无序 UUID 字符串，$F_{\text{internal}}$ 骤降至约 360（树高提前增长至 4 层），随机写入还会触发高频叶子页分裂与空间碎片化。
+\end{formulabox}
+
+\studyfigure[0.99\linewidth]{figures/fig2-btree-lock-model.pdf}{B+Tree 三层扇出与单次读延迟对比（左）及非唯一二级索引 RC/RR 锁范围拓扑（右）\label{fig:btree-lock}}
 
 \subsection{最左前缀、索引下推与覆盖索引}
 
@@ -47,49 +59,54 @@
 
 多版本并发控制（MVCC）使\keyterm{快照读（普通 SELECT）完全不加锁}，从而解除读与写之间的互斥阻塞。其底层由三项结构构成：聚簇索引行中的隐藏列 \codeinline{DB_TRX_ID}（最后修改该行的事务 ID）与 \codeinline{DB_ROLL_PTR}（指向前驱版本的回滚指针）、串联历史记录的 \keyterm{Undo Log 版本链}，以及查询期间生成的 \keyterm{ReadView}。
 
-\studyfigure[0.98\linewidth]{figures/fig1-mvcc-readview.pdf}{InnoDB MVCC Undo Log 版本链与 ReadView 四步可见性判定流}
+\studyfigure[0.99\linewidth]{figures/fig1-mvcc-readview.pdf}{InnoDB MVCC Undo Log 版本链与 ReadView 四步可见性判定流\label{fig:mvcc}}
 
-一个 ReadView 包含 4 个字段：\codeinline{m_ids}（生成视图时尚未提交的活跃事务 ID 集合）、\codeinline{min_trx_id}（\codeinline{m_ids} 中的最小值）、\codeinline{max_trx_id}（系统即将分配给下一个事务的 ID，\textbf{并非} \codeinline{m_ids} 最大值）、\codeinline{creator_trx_id}（创建该视图的当前事务 ID）。
-
-\textbf{RC 与 RR 在 MVCC 层的唯一差异在于 ReadView 的复用粒度}：RC 级别下，\keyterm{每条 SELECT 语句}均重新生成新的 ReadView，因此可立即观测到其他事务刚提交的写入；RR 级别下，整个事务仅在\keyterm{首次普通 SELECT} 时生成一次 ReadView 并全程复用，由此满足可重复读语义。
+\begin{comparegrid}[2]
+  \comparecard[psTeal]{Read Committed (RC) \hfill \tagpill[psTeal]{高并发写入首选}}{
+    \textbf{每条 \codeinline{SELECT} 语句}均重新生成新的 ReadView，可立即观测到其他事务刚提交的写入；当前读仅加 Record Lock，不加 Gap Lock，显著降低死锁概率。
+  }
+  \comparecard[psPrimaryLight]{Repeatable Read (RR) \hfill \tagpill[psPrimaryLight]{MySQL 默认}}{
+    整个事务仅在\textbf{首次普通 \codeinline{SELECT}} 时生成一次 ReadView 并全程复用；当前读加 Next-Key Lock 封锁间隙，保障对账与批处理的快照一致性。
+  }
+\end{comparegrid}
 
 \section{事务隔离级别、锁范围拓扑与工程取舍}
 
 当语句转为\keyterm{当前读}（\codeinline{SELECT ... FOR UPDATE}、\codeinline{LOCK IN SHARE MODE}、\codeinline{UPDATE}、\codeinline{DELETE}）时，InnoDB 必须读取最新已提交版本并加锁，不再经过 MVCC 快照。锁粒度与锁范围的边界直接决定了并发写入场景下的阻塞半径与死锁概率。
 
-\begin{table}[htbp]
-  \centering
+\begin{studytable}[htbp]
   \caption{SQL 标准与 InnoDB 四种事务隔离级别核心能力、锁机制及工程选型}
-  \begin{tabularx}{\linewidth}{L{2.3cm} C{0.95cm} C{1.65cm} C{1.55cm} Y L{2.4cm}}
+  \setlength{\tabcolsep}{4.5pt}\footnotesize
+  \begin{tabularx}{\linewidth}{L{2.35cm} C{0.9cm} C{1.55cm} C{1.5cm} Y L{2.45cm}}
     \toprule
-    \rowcolor{psTintHead}
-    \sffamily\bfseries 隔离级别 & \sffamily\bfseries 脏读 & \sffamily\bfseries 不可重复读 & \sffamily\bfseries 幻读（InnoDB） & \sffamily\bfseries 核心实现机制（读 / 写） & \sffamily\bfseries 典型工程选型 \\
+    \rowcolor{psTableHeader}
+    \thcell{隔离级别} & \thcell{脏读} & \thcell{不可重复读} & \thcell{幻读 (InnoDB)} & \thcell{核心实现机制（读 / 写）} & \thcell{典型工程选型} \\
     \midrule
-    Read Uncommitted & 可能 & 可能 & 可能 & 直接读内存最新页，基本不加读锁 & 生产环境禁用 \\
-    \textbf{Read Committed (RC)} & 避免 & 可能 & 可能 & 每条语句新建 ReadView；写仅加 Record Lock（无 Gap Lock） & \textbf{高并发互联网写入首选}（死锁率低） \\
-    \textbf{Repeatable Read (RR)} & 避免 & 避免 & \textbf{基本避免}* & 事务首条读复用 ReadView；当前读加 Next-Key Lock & MySQL 默认；对账、批处理快照一致场景 \\
+    Read Uncommitted & 可能 & 可能 & 可能 & 直接读内存最新页，基本不加读锁 & \tagpill[psAlert]{生产禁用} \\
+    \textbf{Read Committed} & 避免 & 可能 & 可能 & 每条语句新建 ReadView；写仅加 Record Lock（无 Gap Lock） & \tagpill[psTeal]{高并发首选} 死锁率低 \\
+    \textbf{Repeatable Read} & 避免 & 避免 & \textbf{基本避免}* & 事务首条读复用 ReadView；当前读加 Next-Key Lock & MySQL 默认；对账与批处理一致快照 \\
     Serializable & 避免 & 避免 & 避免 & 普通 SELECT 自动转为共享读锁（\codeinline{LOCK IN SHARE MODE}） & 并发极低，仅极端审计场景 \\
     \bottomrule
   \end{tabularx}
   \vspace{2pt}
-  {\raggedright\sffamily\fontsize{7.6}{10}\selectfont\color{psMuted}*注：RR 下若同一事务先执行快照读，再通过 \codeinline{UPDATE} 更新了其他事务新插入的行，该行 \codeinline{DB_TRX_ID} 会被改写为当前事务 ID，后续快照读随即将其纳入可见集，构成「快照读与当前读混用」下的幻读边界。\par}
-\end{table}
+  {\raggedright\sffamily\fontsize{7.6}{10.5}\selectfont\color{psMuted}*注：RR 下若同一事务先执行快照读，再通过 \codeinline{UPDATE} 更新了其他事务新插入的行，该行 \codeinline{DB_TRX_ID} 会被改写为当前事务 ID，后续快照读随即将其纳入可见集，构成「快照读与当前读混用」下的幻读边界。\par}
+\end{studytable}
 
 \subsection{Gap Lock 与插入意向锁冲突死锁轨迹}
 
 在 RR 隔离级别下，若两个并发事务对不存在的二级索引值执行当前读，双方会同时持有同一区间的共享兼容 \keyterm{Gap Lock}；当双方随后执行 \codeinline{INSERT} 申请\keyterm{插入意向锁（Insert Intention Lock）} 时，均被对方的 Gap Lock 阻塞，进而形成环路等待并触发死锁回滚（\codeinline{ERROR 1213}）：
 
-\begin{lstlisting}[language=SQL, caption={RR 隔离级别下由 Gap Lock 与插入意向锁引发的并发死锁时序}]
+\begin{codeblock}[language=SQL]{SQL · RR 隔离级别下由 Gap Lock 与插入意向锁引发的并发死锁时序}
 -- Index keys on orders(user_id): {10, 30} (no row for user_id=20)
--- Session A (trx_1)                        | Session B (trx_2)
-BEGIN;                                      -- BEGIN;
-SELECT * FROM orders WHERE user_id=20       --
-  FOR UPDATE; -- Gap Lock (10, 30)          -- SELECT ... WHERE user_id=20 FOR UPDATE;
-                                            -- Also holds compatible Gap Lock (10, 30)
-INSERT INTO orders(user_id,amt) VALUES(20,99); -- Blocked: Insert Intention vs B's Gap
-                                            -- INSERT INTO orders(user_id,amt) VALUES(20,50);
-                                            -- ERROR 1213 DEADLOCK: rolls back lower-cost trx
-\end{lstlisting}
+-- Session A (trx_1)                             | Session B (trx_2)
+BEGIN;                                           -- BEGIN;
+SELECT * FROM orders WHERE user_id = 20
+  FOR UPDATE;  -- Acquires Gap Lock (10, 30)     -- SELECT ... WHERE user_id = 20 FOR UPDATE;
+                                                 -- Also holds compatible Gap Lock (10, 30)
+INSERT INTO orders(user_id, amt) VALUES(20, 99); -- Blocked: Insert Intention vs B's Gap
+                                                 -- INSERT INTO orders(user_id, amt) VALUES(20, 50);
+                                                 -- ERROR 1213 DEADLOCK: rolls back lower-cost trx
+\end{codeblock}
 
 \begin{pitfallbox}[边界条件与工程约束]
 \begin{enumerate}
@@ -102,11 +119,12 @@ INSERT INTO orders(user_id,amt) VALUES(20,99); -- Blocked: Insert Intention vs B
 
 \section{性能抖动与锁冲突诊断路径}
 
-针对线上慢查询与锁等待事件，收敛排查路径可分为三个递进层级：
-\begin{enumerate}
-  \item \keyterm{执行计划与扫描放大比}：通过 \codeinline{EXPLAIN ANALYZE} 核查实际扫描行数（\codeinline{actual rows}）与最终返回行数之比是否超过 $10:1$，确认 \codeinline{key} 是否命中预期索引以及是否存在回表与文件排序（\codeinline{Using filesort}）。
-  \item \keyterm{锁等待图与死锁上下文}：通过 \codeinline{SHOW ENGINE INNODB STATUS} 检查 \codeinline{LATEST DETECTED DEADLOCK} 段落，对比冲突事务各自持有的锁模式（\codeinline{locks rec but not gap} 与 \codeinline{lock_mode X waiting}），判定冲突源自热点行竞争还是间隙锁重叠。
-  \item \keyterm{写路径幂等化改造}：对高频「先查后插」业务，应优先以\keyterm{唯一索引约束 + \codeinline{INSERT ... ON DUPLICATE KEY UPDATE}} 替代显式 \codeinline{SELECT ... FOR UPDATE}，从根源消除未命中场景下的间隙锁竞争。
-\end{enumerate}
+针对线上慢查询与锁等待事件，收敛排查路径按三个递进层级执行：
+
+\begin{steplist}
+  \stepitem[psPrimaryLight]{执行计划与扫描放大比}{通过 \codeinline{EXPLAIN ANALYZE} 核查实际扫描行数（\codeinline{actual rows}）与最终返回行数之比是否超过 $10:1$，确认 \codeinline{key} 是否命中预期索引以及是否存在回表与文件排序（\codeinline{Using filesort}）。}
+  \stepitem[psTeal]{锁等待图与死锁上下文}{通过 \codeinline{SHOW ENGINE INNODB STATUS} 检查 \codeinline{LATEST DETECTED DEADLOCK} 段落，对比冲突事务各自持有的锁模式（\codeinline{locks rec but not gap} 与 \codeinline{lock_mode X waiting}），判定冲突源自热点行竞争还是间隙锁重叠。}
+  \stepitem[psAmber]{写路径幂等化改造}{对高频「先查后插」业务，优先以\keyterm{唯一索引约束 + \codeinline{INSERT ... ON DUPLICATE KEY UPDATE}} 替代显式 \codeinline{SELECT ... FOR UPDATE}，从根源消除未命中场景下的间隙锁竞争。}
+\end{steplist}
 
 \end{document}

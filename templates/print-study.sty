@@ -1,38 +1,39 @@
 % ============================================================================
-% print-study.sty — High-Density Editorial Print-Safe A4 Technical Monograph
+% print-study.sty — Refined Digital Editorial A4 Monograph & Report Style
 % Engine: Tectonic / XeLaTeX (Unicode + OpenType CJK/Latin fonts)
-% Philosophy:
-%   - KOMA-Script precision + Butterick typography + Tufte restraint
-%   - Zero decorative clutter: no category pills, tag bars, version stamps,
-%     or footer slogans; running header kept strictly for loose-sheet order
-%     and minimal `1/N` page numbering.
-%   - Restrained 3-hue editorial palette (Oxford Navy / Muted Teal / Terracotta)
-%     calibrated for screen refinement and lossless B&W laser printing, with
-%     zero large solid dark blocks.
+% Design Philosophy:
+%   - Pure digital reading & annotation clarity (no noisy dark banners or
+%     flashy colored boxes that compete with the reader's own highlights,
+%     underlines, and margin boxes).
+%   - Gallery-white canvas + calm, restrained editorial palette + rich
+%     structural variety: clean masthead, Economist-style KPI strips,
+%     side-by-side comparison columns, quiet left-bar callouts, open
+%     numbered steppers, refined light-header zebra tables, and crisp
+%     code blocks.
+%   - Cross-platform CJK/Latin/Math/Mono typography with automatic fallbacks.
 % ============================================================================
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{print-study}[2026/12/05 v2.0 High-Density Editorial Print-Safe A4 Style]
+\ProvidesPackage{print-study}[2026/12/15 v3.1 Clean Modern Digital Editorial A4 Style]
 
 % ----------------------------------------------------------------------------
-% 1. Package Options (Layout Modes, Duplex Printing & Language)
+% 1. Package Options (Layout Modes & Language)
 % ----------------------------------------------------------------------------
 % Modes:
-%   study   (default): Symmetric centered 166mm body (22mm L/R, 20/19mm T/B) + breathable leading
-%   compact          : Maximum-density 176mm body (18mm L / 16mm R) + tight leading
-%   margin           : Asymmetric Tufte sidenote layout (135mm body + 58mm right margin)
-%   twocol           : 2-column dense quick-reference layout
+%   study   (default): Balanced single-column editorial layout (168mm body)
+%   compact          : Higher-density single-column layout (178mm body)
+%   margin           : Wide-margin Tufte sidenote layout (135mm body + 56mm notes)
+%   twocol           : 2-column executive/reference layout
 \newif\ifps@study     \ps@studytrue
 \newif\ifps@compact   \ps@compactfalse
 \newif\ifps@margin    \ps@marginfalse
 \newif\ifps@twocol    \ps@twocolfalse
-\newif\ifps@twoside   \ps@twosidefalse
 \newif\ifps@english   \ps@englishfalse
 
 \DeclareOption{study}{\ps@studytrue\ps@compactfalse\ps@marginfalse\ps@twocolfalse}
 \DeclareOption{compact}{\ps@studyfalse\ps@compacttrue\ps@marginfalse\ps@twocolfalse}
 \DeclareOption{margin}{\ps@studyfalse\ps@compactfalse\ps@margintrue\ps@twocolfalse}
 \DeclareOption{twocol}{\ps@studyfalse\ps@compactfalse\ps@marginfalse\ps@twocoltrue}
-\DeclareOption{twoside}{\ps@twosidetrue}
+\DeclareOption{twoside}{} % Retained silently for backward compatibility
 \DeclareOption{zh}{\ps@englishfalse}
 \DeclareOption{en}{\ps@englishtrue}
 \ProcessOptions\relax
@@ -71,105 +72,97 @@
 \RequirePackage{marginnote}
 \RequirePackage{newunicodechar}
 
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,patterns,calc,fit}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit}
+\tcbuselibrary{skins,breakable,xparse,raster,listings}
 
 % ----------------------------------------------------------------------------
-% 3. Print-Calibrated Editorial Palette (Screen Refined + 600 DPI Laser Safe)
+% 3. Calm, Annotation-Friendly Editorial Palette (Screen-Refined)
 % ----------------------------------------------------------------------------
-% Text/accents stay <= 34% relative luminance so colored text never turns into
-% fuzzy halftoned gray on B&W lasers. Surface washes sit in the 90-93% halftone
-% sweet spot (visible clean tint on paper without speckling or toner waste).
-% Hairlines sit at #94A3B8 (L~65%) >= 0.5pt so thin borders never break on print.
-\definecolor{psInk}{HTML}{111827}         % Solid-black-printing primary body ink (L~9%)
-\definecolor{psInkSoft}{HTML}{273449}     % Deep slate secondary text (L~20%)
-\definecolor{psMuted}{HTML}{475569}       % Crisp small-print headers/captions/comments (L~34%)
-\definecolor{psRule}{HTML}{94A3B8}        % Print-solid structural hairlines (L~65%)
-\definecolor{psRuleDark}{HTML}{475569}    % Medium framing borders (L~34%)
+% Designed so the reader's own PDF highlights (yellow/green/pink/blue) and
+% drawn boxes always stand out with crystal clarity against a clean canvas.
+\definecolor{psInk}{HTML}{18202C}           % Deep charcoal ink: crisp, gentle on screens
+\definecolor{psInkSoft}{HTML}{3B4758}       % Secondary editorial slate
+\definecolor{psMuted}{HTML}{64748B}         % Quiet captions, running headers, comments
+\definecolor{psBorder}{HTML}{D5DCE6}        % Fine structural hairline
+\definecolor{psRule}{HTML}{E5E9F0}          % Whisper-light divider rule
+\definecolor{psRuleDark}{HTML}{94A3B8}      % Subtle accent hairline
+\definecolor{psSurface}{HTML}{F8FAFC}       % Barely-there cool surface (code, zebra, subtle cards)
+\definecolor{psSurfaceAlt}{HTML}{F1F5F9}    % Soft header & inline-code tint
 
-% Restrained Editorial Accents (3-hue discipline, all high-contrast on B&W print)
-\definecolor{psPrimary}{HTML}{16325B}     % Oxford Navy (L~20%): headings, rules, primary accents
-\definecolor{psTeal}{HTML}{165B63}        % Deep Teal   (L~32%): formulas, concepts, verified paths
-\definecolor{psAlert}{HTML}{8F301B}       % Deep Rust   (L~27%): constraints, failure modes, boundaries
+% Restrained Editorial Accents (Low visual noise, high typographic dignity)
+\definecolor{psPrimary}{HTML}{1E3A5F}       % Deep Steel Navy: primary structural accent
+\definecolor{psPrimaryLight}{HTML}{2B5B9E}  % Calm Editorial Blue: links, numbering, rules
+\definecolor{psPrimarySoft}{HTML}{F4F7FB}   % Whisper-light ice wash (never fights yellow highlight)
+\definecolor{psPrimaryBorder}{HTML}{CBD8E8} % Quiet steel-blue hairline
 
-% Laser-Halftone-Safe Surface Washes (L ~ 90-93%: clean light paper tint, zero mud)
-\definecolor{psTint}{HTML}{EEF1F5}        % Cool paper tint (code blocks, inline code)
-\definecolor{psTintPrimary}{HTML}{E6EDF5} % Soft navy wash (summary box, table header)
-\definecolor{psTintTeal}{HTML}{E6F2F3}    % Soft teal wash (formula box)
-\definecolor{psTintAlert}{HTML}{F7EAE6}   % Soft rust wash (constraint header strip)
+\definecolor{psTeal}{HTML}{1D6B73}          % Muted Sage-Teal: mechanisms, verified paths, math
+\definecolor{psTealBright}{HTML}{2A8A93}    % Refined Teal accent
+\definecolor{psTealSoft}{HTML}{F3FAFA}      % Barely-there mist wash
+\definecolor{psTealBorder}{HTML}{C6E2E4}    % Quiet teal hairline
+
+\definecolor{psAmber}{HTML}{9A5B13}         % Muted Ochre-Amber: trade-offs, benchmarks
+\definecolor{psAmberBright}{HTML}{C47F28}   % Calm Amber rule
+\definecolor{psAmberSoft}{HTML}{FDFBF6}     % Ultra-light parchment wash
+\definecolor{psAmberBorder}{HTML}{EAE0C8}   % Quiet warm hairline
+
+\definecolor{psAlert}{HTML}{A63437}         % Muted Crimson-Rust: boundaries, failure modes
+\definecolor{psAlertBright}{HTML}{C4494D}   % Quiet rose-rust bar
+\definecolor{psAlertSoft}{HTML}{FDF7F7}     % Barely-there rose tint
+\definecolor{psAlertBorder}{HTML}{EBD2D3}   % Quiet rose hairline
+
+\definecolor{psViolet}{HTML}{564396}        % Muted Indigo: pull-quotes & architectural notes
+\definecolor{psVioletSoft}{HTML}{F8F7FC}    % Whisper-light lavender mist
+\definecolor{psVioletBorder}{HTML}{DCD7ED}  % Quiet indigo hairline
+
+% Legacy aliases for backward compatibility
+\colorlet{psNavyDeep}{psPrimary}
+\colorlet{psTint}{psSurfaceAlt}
+\colorlet{psTintPrimary}{psPrimarySoft}
+\colorlet{psTintTeal}{psTealSoft}
+\colorlet{psTintAlert}{psAlertSoft}
+\colorlet{psTintHead}{psSurfaceAlt}
 
 % ----------------------------------------------------------------------------
-% 4. Page Geometry (A4: 210mm x 297mm)
+% 4. Page Geometry (A4: 210mm x 297mm — Generous Digital Reading Proportions)
 % ----------------------------------------------------------------------------
 \ifps@margin
-  % Wide Tufte sidenote mode: 135mm body + 58mm outer margin
-  \ifps@twoside
-    \geometry{
-      a4paper, twoside=true,
-      inner=18mm, outer=56mm,
-      top=18mm, bottom=17mm,
-      headheight=16pt, headsep=5mm, footskip=7mm,
-      marginparwidth=42mm, marginparsep=5mm
-    }
-  \else
-    \geometry{
-      a4paper, twoside=false,
-      left=17mm, right=58mm,
-      top=18mm, bottom=17mm,
-      headheight=16pt, headsep=5mm, footskip=7mm,
-      marginparwidth=43mm, marginparsep=5mm
-    }
-  \fi
-\else\ifps@twocol
-  % Ultra-dense 2-column reference layout (printer-safe 14mm edges)
   \geometry{
     a4paper, twoside=false,
-    left=14mm, right=14mm,
-    top=16mm, bottom=16mm,
-    headheight=16pt, headsep=4.5mm, footskip=6.5mm,
-    columnsep=6.5mm
+    left=17mm, right=58mm,
+    top=18mm, bottom=18mm,
+    headheight=16pt, headsep=5.5mm, footskip=8mm,
+    marginparwidth=43mm, marginparsep=5.5mm
+  }
+\else\ifps@twocol
+  \geometry{
+    a4paper, twoside=false,
+    left=15mm, right=15mm,
+    top=17mm, bottom=17mm,
+    headheight=16pt, headsep=5mm, footskip=7.5mm,
+    columnsep=7mm
   }
   \setlength{\columnseprule}{0.5pt}
   \def\columnseprulecolor{\color{psRule}}
 \else\ifps@compact
-  % Maximum-density single-column A4 (176mm body; 18mm left staple clearance)
-  \ifps@twoside
-    \geometry{
-      a4paper, twoside=true,
-      inner=20mm, outer=15mm,
-      top=18mm, bottom=17mm,
-      headheight=16pt, headsep=5mm, footskip=7mm
-    }
-  \else
-    \geometry{
-      a4paper, twoside=false,
-      left=18mm, right=16mm,
-      top=18mm, bottom=17mm,
-      headheight=16pt, headsep=5mm, footskip=7mm
-    }
-  \fi
+  \geometry{
+    a4paper, twoside=false,
+    left=16mm, right=16mm,
+    top=17mm, bottom=17mm,
+    headheight=16pt, headsep=5mm, footskip=7.5mm
+  }
 \else
-  % DEFAULT (`study`): Symmetric centered 166mm body with balanced 22mm L/R breathing margins
-  % Clean classical proportions: comfortable for pen underlining & margin marks, zero asymmetry.
-  \ifps@twoside
-    \geometry{
-      a4paper, twoside=true,
-      inner=24mm, outer=20mm,
-      top=20mm, bottom=19mm,
-      headheight=16pt, headsep=6mm, footskip=7.5mm
-    }
-  \else
-    \geometry{
-      a4paper, twoside=false,
-      left=22mm, right=22mm,
-      top=20mm, bottom=19mm,
-      headheight=16pt, headsep=6mm, footskip=7.5mm
-    }
-  \fi
+  % DEFAULT (`study`): Clean symmetric 168mm reading measure
+  \geometry{
+    a4paper, twoside=false,
+    left=21mm, right=21mm,
+    top=19mm, bottom=19mm,
+    headheight=16pt, headsep=6mm, footskip=8mm
+  }
 \fi\fi\fi
+\KOMAoptions{footheight=16pt}
 
 % ----------------------------------------------------------------------------
 % 5. Typography & Cross-Platform Bilingual Font Pairing
-%    (macOS / Linux / Windows with Tectonic / TeX Live built-in fallbacks)
 % ----------------------------------------------------------------------------
 % Latin Serif (Body)
 \IfFontExistsTF{Charter}{%
@@ -194,7 +187,7 @@
   }%
 }
 
-% Latin Sans (Headings, Tables, Captions, Chrome)
+% Latin Sans (Headings, Tables, Captions, Metrics)
 \IfFontExistsTF{Helvetica Neue}{%
   \setsansfont{Helvetica Neue}[
     UprightFont    = {Helvetica Neue},
@@ -311,7 +304,6 @@
     ]%
   }{%
     \IfFontExistsTF{STHeiti}{%
-      % TrueType STHeiti + Heiti SC Medium ensure CID TrueType + ToUnicode compatibility
       \IfFontExistsTF{Heiti SC Medium}{%
         \setCJKsansfont{STHeiti}[
           UprightFont = {STHeiti},
@@ -369,7 +361,7 @@
   }%
 }
 
-% Map common inline Unicode arrows/operators to STIX Two Math (prevents Charter tofu boxes)
+% Map common inline Unicode symbols to STIX Two Math
 \newunicodechar{→}{\ensuremath{\to}}
 \newunicodechar{←}{\ensuremath{\leftarrow}}
 \newunicodechar{↔}{\ensuremath{\leftrightarrow}}
@@ -387,24 +379,24 @@
   AutoFakeBold = false
 }
 
-% Global text color & language/mode-calibrated line rhythm
+% Global text color & comfortable reading rhythm
 \color{psInk}
 \ifps@english
   \ifps@compact
-    \linespread{1.22}
-    \setlength{\parskip}{3.8pt plus 1.0pt minus 0.6pt}
+    \linespread{1.24}
+    \setlength{\parskip}{4.2pt plus 1.0pt minus 0.6pt}
   \else
-    \linespread{1.28}
-    \setlength{\parskip}{4.6pt plus 1.2pt minus 0.6pt}
+    \linespread{1.30}
+    \setlength{\parskip}{5.0pt plus 1.2pt minus 0.6pt}
   \fi
   \hyphenpenalty=150
 \else
   \ifps@compact
-    \linespread{1.34}
-    \setlength{\parskip}{4.2pt plus 1.2pt minus 0.8pt}
+    \linespread{1.36}
+    \setlength{\parskip}{4.5pt plus 1.2pt minus 0.8pt}
   \else
-    \linespread{1.40}
-    \setlength{\parskip}{5.0pt plus 1.4pt minus 0.8pt}
+    \linespread{1.42}
+    \setlength{\parskip}{5.4pt plus 1.4pt minus 0.8pt}
   \fi
 \fi
 \setlength{\parindent}{0pt}
@@ -414,153 +406,173 @@
 \tolerance=1200
 \emergencystretch=1.5em
 
-% Compact float spacing
-\setlength{\intextsep}{8pt plus 2pt minus 2pt}
-\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
-\setlength{\abovecaptionskip}{4pt}
-\setlength{\belowcaptionskip}{2pt}
+% Balanced float spacing & modern float fractions (prevents half-empty pages)
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{3pt}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
 
 % ----------------------------------------------------------------------------
-% 6. Minimal Document Metadata & Inline Helpers
+% 6. Document Metadata & Quiet Inline Semantic Helpers
 % ----------------------------------------------------------------------------
 \newcommand{\ps@title}{Untitled Document}
 \newcommand{\ps@subtitle}{}
 \newcommand{\ps@shorttitle}{}
+\newcommand{\ps@category}{}
+\newcommand{\ps@meta}{}
 
 \newcommand{\studytitle}[1]{\renewcommand{\ps@title}{#1}}
 \newcommand{\studysubtitle}[1]{\renewcommand{\ps@subtitle}{#1}}
 \newcommand{\studyshorttitle}[1]{\renewcommand{\ps@shorttitle}{#1}}
+\newcommand{\studycategory}[1]{\renewcommand{\ps@category}{#1}}
+\newcommand{\studymeta}[1]{\renewcommand{\ps@meta}{#1}}
 
-% Compact step/index micro-badge
+% Quiet micro-badge (soft fill, crisp typography — zero visual shout)
 \NewDocumentCommand{\badge}{O{psPrimary} m}{%
   \tikz[baseline=(b.base)]{
     \node[
-      inner xsep=3.8pt, inner ysep=1.2pt,
-      rounded corners=1.2pt,
+      inner xsep=4pt, inner ysep=1.2pt,
+      rounded corners=2pt,
       fill=#1,
-      font=\sffamily\bfseries\fontsize{7.4}{8.5}\selectfont\color{white}
+      font=\sffamily\bfseries\fontsize{7.4}{8.8}\selectfont\color{white}
     ] (b) {#2};
   }%
 }
 
-% Compact inline code span (laser-safe tint + 0.5pt border, raw underscores ok)
+% Understated status tag (barely-there tint + quiet colored text)
+\NewDocumentCommand{\tagpill}{O{psPrimaryLight} m}{%
+  \tikz[baseline=(p.base)]{
+    \node[
+      inner xsep=4.2pt, inner ysep=1.2pt,
+      rounded corners=2pt,
+      fill=#1!8!white,
+      font=\sffamily\bfseries\fontsize{7.5}{9}\selectfont\color{#1!85!black}
+    ] (p) {#2};
+  }%
+}
+
+% Borderless soft-tint inline code span (blends cleanly; never creates box clutter)
 \newcommand{\codeinline}[1]{%
   \tikz[baseline=(c.base)]{
     \node[
-      inner xsep=2.8pt, inner ysep=1pt,
-      rounded corners=1.2pt,
-      fill=psTint, draw=psRule, line width=0.5pt,
-      font=\ttfamily\fontsize{8.2}{9.5}\selectfont\color{psPrimary!85!black}
+      inner xsep=2.8pt, inner ysep=1.0pt,
+      rounded corners=1.8pt,
+      fill=psSurfaceAlt,
+      font=\ttfamily\fontsize{8.2}{9.6}\selectfont\color{psPrimary}
     ] (c) {\detokenize{#1}};
   }%
 }
 
-% Strong key term emphasis (bold sans in deep slate-navy)
-\newcommand{\keyterm}[1]{{\sffamily\bfseries\color{psPrimary!80!black}#1}}
+% Clean key-term emphasis (bold sans in deep editorial steel-navy)
+\newcommand{\keyterm}[1]{{\sffamily\bfseries\color{psPrimary}#1}}
 
 % ----------------------------------------------------------------------------
-% 7. Clean Centered Editorial Title Block (\makestudyheader)
+% 7. Clean Editorial Masthead (\makestudyheader) — Gallery-White & Dignified
 % ----------------------------------------------------------------------------
-\newcommand{\makestudyheader}{%
+% No heavy dark block or decorative background clutter; crisp typography and
+% a refined two-tone accent rule set an authoritative editorial tone while
+% keeping page 1 airy and effortless to annotate.
+\NewDocumentCommand{\makestudyheader}{O{clean}}{%
   \thispagestyle{plain.scrheadings}%
   \begingroup
-    \centering
-    {\sffamily\bfseries\fontsize{17}{21}\selectfont\color{psPrimary!85!black}\ps@title\par}
+    \setlength{\parskip}{0pt}%
+    \ifdefempty{\ps@category}{}{%
+      {\raggedright\sffamily\bfseries\fontsize{8.0}{10}\selectfont\color{psPrimaryLight}\ps@category\par\vspace{4pt}}%
+    }%
+    {\raggedright\sffamily\bfseries\fontsize{19}{24}\selectfont\color{psInk}\ps@title\par}%
     \ifdefempty{\ps@subtitle}{}{%
-      \vspace{3.5pt}
-      {\sffamily\fontsize{9.5}{12.5}\selectfont\color{psInkSoft}\ps@subtitle\par}
-    }
-    \vspace{6.5pt}
-    {\color{psPrimary}\hrule height 1.2pt}
-    \vspace{7.5pt}
+      \vspace{4.5pt}%
+      {\raggedright\sffamily\fontsize{10.2}{14}\selectfont\color{psInkSoft}\ps@subtitle\par}%
+    }%
+    \ifdefempty{\ps@meta}{}{%
+      \vspace{5.5pt}%
+      {\raggedright\sffamily\fontsize{8.0}{10.5}\selectfont\color{psMuted}\ps@meta\par}%
+    }%
+    \vspace{7.5pt}%
+    \noindent\begin{tikzpicture}
+      \fill[psPrimary] (0,0) rectangle (26mm,1.8pt);
+      \fill[psRule] (26mm,0.5pt) rectangle (\linewidth,1.2pt);
+    \end{tikzpicture}\par
+    \vspace{9pt}%
   \endgroup
 }
 
 % ----------------------------------------------------------------------------
-% 8. Running Headers & Minimal Page Counter (1/N)
+% 8. Quiet Running Header & Minimal Page Counter
 % ----------------------------------------------------------------------------
 \clearpairofpagestyles
 \automark[section]{section}
 \renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace #1}{\thesection\enspace #1}}
 
 \setkomafont{pageheadfoot}{\sffamily\fontsize{7.8}{9.5}\selectfont\color{psMuted}}
-\setkomafont{pagenumber}{\sffamily\bfseries\fontsize{8}{9.5}\selectfont\color{psPrimary}}
+\setkomafont{pagenumber}{\sffamily\fontsize{8}{9.5}\selectfont\color{psMuted}}
 
-% Keep top running header line >= 0.5pt (solid on 600 DPI laser); clean bottom
-\KOMAoptions{headsepline=0.55pt, footsepline=false}
+\KOMAoptions{headsepline=0.45pt, footsepline=false}
 \addtokomafont{headsepline}{\color{psRule}}
 
 \newcommand{\ps@headtitle}{\ifdefempty{\ps@shorttitle}{\ps@title}{\ps@shorttitle}}
-\newcommand{\ps@pagestr}{{\sffamily\bfseries\color{psPrimary}\pagemark}{\sffamily\color{psMuted}/\pageref{LastPage}}}
+\newcommand{\ps@pagestr}{{\sffamily\bfseries\color{psInkSoft}\pagemark}{\sffamily\color{psMuted}\,/\,\pageref{LastPage}}}
 
-\ifps@twoside
-  \lehead{\ps@headtitle}
-  \rohead{\headmark}
-  \lefoot[\ps@pagestr]{\ps@pagestr}
-  \rofoot[\ps@pagestr]{\ps@pagestr}
-\else
-  \ihead{\ps@headtitle}
-  \ohead{\headmark}
-  \ofoot[\ps@pagestr]{\ps@pagestr}
-\fi
+\ihead{\ps@headtitle}
+\ohead{\headmark}
+\ofoot[\ps@pagestr]{\ps@pagestr}
 
 % Language-localized default titles
 \ifps@english
-  \newcommand{\ps@lblsummarytitle}{Core Conclusions}
-  \newcommand{\ps@lblconcepttitle}{Mechanism}
+  \newcommand{\ps@lblsummarytitle}{Executive Summary}
+  \newcommand{\ps@lblconcepttitle}{Core Mechanism}
   \newcommand{\ps@lblpitfalltitle}{Boundaries \& Failure Modes}
+  \newcommand{\ps@lblinsighttitle}{Key Trade-Off \& Insight}
 \else
   \newcommand{\ps@lblsummarytitle}{核心结论}
   \newcommand{\ps@lblconcepttitle}{核心机制}
   \newcommand{\ps@lblpitfalltitle}{边界条件与工程约束}
+  \newcommand{\ps@lblinsighttitle}{关键权衡与洞察}
 \fi
 
 % ----------------------------------------------------------------------------
-% 9. Sectioning Hierarchy (Native KOMA-Script + Crisp Navy Underline)
+% 9. Refined Sectioning Hierarchy (Clean Typographic Index + Whisper Divider)
 % ----------------------------------------------------------------------------
 \setcounter{secnumdepth}{3}
 
-\newcommand{\ps@secnum}[1]{%
-  \tikz[baseline=(n.base)]{
-    \node[
-      fill=psPrimary, text=white,
-      rounded corners=1.2pt,
-      inner xsep=4.5pt, inner ysep=1.7pt,
-      minimum width=17pt, align=center,
-      font=\sffamily\bfseries\fontsize{8.4}{10}\selectfont
-    ] (n) {\ifnum\value{section}<10 0\fi#1};
-  }%
-}
-
-\setkomafont{section}{\sffamily\bfseries\fontsize{11.5}{14}\selectfont\color{psPrimary!90!black}}
-\setkomafont{subsection}{\sffamily\bfseries\fontsize{10}{13}\selectfont\color{psInk}}
-\setkomafont{subsubsection}{\sffamily\bfseries\fontsize{9.2}{12}\selectfont\color{psInkSoft}}
+\setkomafont{section}{\sffamily\bfseries\fontsize{12.2}{15.5}\selectfont\color{psInk}}
+\setkomafont{subsection}{\sffamily\bfseries\fontsize{10.3}{13.5}\selectfont\color{psPrimary}}
+\setkomafont{subsubsection}{\sffamily\bfseries\fontsize{9.4}{12.5}\selectfont\color{psInkSoft}}
+\setkomafont{paragraph}{\sffamily\bfseries\fontsize{9.6}{12.5}\selectfont\color{psPrimary}}
 
 \RedeclareSectionCommand[
-  beforeskip=-11pt plus -3pt minus -2pt,
-  afterskip=5.5pt plus 1.5pt
+  beforeskip=-14pt plus -3pt minus -2pt,
+  afterskip=6pt plus 1.5pt
 ]{section}
 
 \RedeclareSectionCommand[
-  beforeskip=-7.5pt plus -2pt minus -1pt,
-  afterskip=3pt plus 1pt
+  beforeskip=-9pt plus -2pt minus -1pt,
+  afterskip=3.5pt plus 1pt
 ]{subsection}
 
 \RedeclareSectionCommand[
-  beforeskip=-5pt plus -1.5pt minus -1pt,
-  afterskip=1.8pt
+  beforeskip=-6pt plus -1.5pt minus -1pt,
+  afterskip=2pt plus 0.8pt
 ]{subsubsection}
 
-\renewcommand*{\sectionformat}{\ps@secnum{\thesection}\hspace{6pt}}
-\renewcommand*{\subsectionformat}{{\color{psPrimary}\thesubsection}\hspace{5.5pt}}
-\renewcommand*{\subsubsectionformat}{{\color{psTeal}\rule[0.18ex]{3.2pt}{3.2pt}}\hspace{4.5pt}}
+\renewcommand*{\sectionformat}{{\color{psPrimaryLight}\ifnum\value{section}<10 0\fi\thesection}\hspace{6.5pt}}
+\renewcommand*{\subsectionformat}{{\color{psMuted}\thesubsection}\hspace{5.5pt}}
+\renewcommand*{\subsubsectionformat}{{\color{psTeal}\rule[0.25ex]{3pt}{3pt}}\hspace{5pt}}
 
 \renewcommand{\sectionlinesformat}[4]{%
   \Ifstr{#1}{section}{%
-    \needspace{4\baselineskip}%
+    \needspace{4.5\baselineskip}%
     {\setlength{\parskip}{0pt}%
      \@hangfrom{\hskip #2#3}{#4}%
-     \par\nobreak\vspace{3.5pt}\color{psPrimary!75}\hrule height 0.8pt\vspace{1pt}}%
+     \par\nobreak\nointerlineskip\vspace{4.5pt}%
+     \noindent\begin{tikzpicture}
+       \fill[psPrimaryLight] (0,0) rectangle (16mm,1.2pt);
+       \fill[psRule] (16mm,0.35pt) rectangle (\linewidth,0.85pt);
+     \end{tikzpicture}\par\vspace{1pt}}%
   }{%
     \needspace{3\baselineskip}%
     \@hangfrom{\hskip #2#3}{#4}%
@@ -568,32 +580,51 @@
 }
 
 % ----------------------------------------------------------------------------
-% 10. Compact Lists (enumitem)
+% 10. Clean Modern Lists (enumitem)
 % ----------------------------------------------------------------------------
 \setlist{
-  topsep=2.5pt,
+  topsep=3pt,
   partopsep=0pt,
-  parsep=1.2pt,
-  itemsep=1.8pt,
-  leftmargin=1.55em
+  parsep=1.5pt,
+  itemsep=2.2pt,
+  leftmargin=1.65em
 }
-\setlist[itemize,1]{label=\raisebox{0.18ex}{\tiny\color{psPrimary}$\blacksquare$}}
-\setlist[itemize,2]{label=\raisebox{0.1ex}{\scriptsize\color{psTeal}$\circ$}}
-\setlist[enumerate,1]{label=\sffamily\bfseries\color{psPrimary}\arabic*.}
+\setlist[itemize,1]{label=\raisebox{0.18ex}{\tiny\color{psPrimaryLight}$\blacksquare$}}
+\setlist[itemize,2]{label=\raisebox{0.12ex}{\scriptsize\color{psMuted}$\bullet$}}
+\setlist[enumerate,1]{label=\sffamily\bfseries\color{psPrimaryLight}\arabic*.}
 
 % ----------------------------------------------------------------------------
-% 11. Tables & Captions (Publication Three-Line Booktabs)
+% 11. Clean Editorial Tables & Frameless Vector Figures
 % ----------------------------------------------------------------------------
-\renewcommand{\arraystretch}{1.24}
-\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.26}
+\setlength{\tabcolsep}{6pt}
 \heavyrulewidth=1.0pt
-\lightrulewidth=0.5pt
+\lightrulewidth=0.45pt
 \cmidrulewidth=0.35pt
 
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 \newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Light-slate table header cell (\thcell{Title}) — \leavevmode prevents extra top blank line in p/X cols
+\newcommand{\thcell}[1]{\leavevmode{\sffamily\bfseries\color{psPrimary}#1}}
+% Header row background token (light cool slate instead of heavy dark block)
+\colorlet{psTableHeader}{psSurfaceAlt}
+
+% Styled table wrapper: tight balanced row rhythm + whisper zebra stripes + clean rules
+\newenvironment{studytable}[1][htbp]{%
+  \begin{table}[#1]%
+  \centering%
+  \linespread{1.16}\selectfont%
+  \setlength{\aboverulesep}{2pt}%
+  \setlength{\belowrulesep}{2pt}%
+  \renewcommand{\arraystretch}{1.30}%
+  \arrayrulecolor{psBorder}%
+  \rowcolors{2}{white}{psSurface}%
+}{%
+  \end{table}%
+}
 
 \captionsetup{
   font={sf,small},
@@ -613,10 +644,7 @@
   \renewcommand{\lstlistingname}{代码}
 \fi
 
-\colorlet{psTintHead}{psTintPrimary}
-
-% Helper: Clean academic figure block; star variant (\studyfigure*) extends 26mm
-% into the right margin ONLY in `margin` mode
+% Clean frameless figure block (no extra outer box or shadow competing with the diagram)
 \NewDocumentCommand{\studyfigure}{s O{\linewidth} m m g}{%
   \begin{figure}[htbp]
     \IfBooleanTF{#1}{%
@@ -624,136 +652,264 @@
         \begin{addmargin}[0mm]{-26mm}
           \centering
           \includegraphics[width=#2]{#3}\par
-          \vspace{2pt}
+          \vspace{3pt}
           \caption{#4}%
-          \IfValueT{#5}{\vspace{-3pt}{\raggedright\sffamily\fontsize{7.8}{10.5}\selectfont\color{psMuted}#5\par}}%
+          \IfValueT{#5}{\vspace{-3pt}{\raggedright\sffamily\fontsize{7.9}{10.8}\selectfont\color{psMuted}#5\par}}%
         \end{addmargin}
       \else
         \centering
         \includegraphics[width=#2]{#3}\par
-        \vspace{2pt}
+        \vspace{3pt}
         \caption{#4}%
-        \IfValueT{#5}{\vspace{-3pt}{\raggedright\sffamily\fontsize{7.8}{10.5}\selectfont\color{psMuted}#5\par}}%
+        \IfValueT{#5}{\vspace{-3pt}{\raggedright\sffamily\fontsize{7.9}{10.8}\selectfont\color{psMuted}#5\par}}%
       \fi
     }{%
       \centering
       \includegraphics[width=#2]{#3}\par
-      \vspace{2pt}
+      \vspace{3pt}
       \caption{#4}%
       \IfValueT{#5}{%
-        \vspace{-3pt}
-        {\raggedright\sffamily\fontsize{7.8}{10.5}\selectfont\color{psMuted}#5\par}%
+        \vspace{-3pt}%
+        {\raggedright\sffamily\fontsize{7.9}{10.8}\selectfont\color{psMuted}#5\par}%
       }%
     }%
   \end{figure}
 }
 
 % ----------------------------------------------------------------------------
-% 12. Semantic Editorial Callout Boxes (tcolorbox, breakable)
+% 12. Quiet, High-Craft Editorial Layout Components (Zero Visual Noise)
 % ----------------------------------------------------------------------------
+% Every component uses clean white or barely-there surfaces and fine rules
+% (no heavy shadows, no loud saturated fills) so reader highlights stay razor-clear.
 \tcbset{
-  psBase/.style={
+  psQuietBase/.style={
     enhanced, breakable,
     lines before break=4,
     sharp corners,
+    frame hidden,
     boxsep=0pt,
-    left=8.5pt, right=8.5pt, top=6pt, bottom=6pt,
-    before skip=6.5pt plus 2pt,
-    after skip=6.5pt plus 2pt,
-    fonttitle=\sffamily\bfseries\fontsize{8.8}{11}\selectfont,
-    coltitle=psPrimary!90!black,
+    left=11pt, right=9pt, top=6pt, bottom=6pt,
+    before skip=7.5pt plus 2pt,
+    after skip=7.5pt plus 2pt,
+    fonttitle=\sffamily\bfseries\fontsize{9.0}{11.5}\selectfont,
     coltext=psInk,
     parbox=false
   }
 }
 
-% 12.1 Core Conclusions / Abstract Box
+% 12.1 Executive Summary / Key Conclusions (Whisper ice wash + thin left accent)
 \newtcolorbox{summarybox}[1][\ps@lblsummarytitle]{
-  psBase,
-  colback=psTintPrimary,
-  frame hidden,
-  borderline north={1.2pt}{0pt}{psPrimary},
-  borderline south={0.85pt}{0pt}{psPrimary},
+  psQuietBase,
+  colback=psPrimarySoft,
+  borderline west={2.2pt}{0pt}{psPrimaryLight},
+  borderline north={0.45pt}{0pt}{psPrimaryBorder},
+  borderline south={0.45pt}{0pt}{psPrimaryBorder},
+  coltitle=psPrimary,
+  attach title to upper={\par\nobreak\vspace{3pt}},
+  title={#1}
+}
+
+% 12.2 Core Mechanism / Invariant (Pure white interior + thin teal left bar)
+\newtcolorbox{conceptbox}[1][\ps@lblconcepttitle]{
+  psQuietBase,
+  colback=white,
+  borderline west={2.2pt}{0pt}{psTeal},
+  coltitle=psTeal,
   attach title to upper={\par\nobreak\vspace{2.5pt}},
   title={#1}
 }
 
-% 12.2 Core Mechanism / Definition / Invariant Box
-\newtcolorbox{conceptbox}[1][\ps@lblconcepttitle]{
-  psBase,
-  colback=white,
-  frame hidden,
-  coltitle=psTeal!90!black,
-  borderline west={2.5pt}{0pt}{psTeal},
-  borderline north={0.55pt}{0pt}{psRule},
-  borderline east={0.55pt}{0pt}{psRule},
-  borderline south={0.55pt}{0pt}{psRule},
-  attach title to upper={\par\nobreak\vspace{2pt}},
-  title={#1}
-}
-
-% 12.3 Boundaries / Constraints / Failure Modes Box
+% 12.3 Boundaries / Risks / Failure Modes (Pure white interior + thin muted-crimson left bar)
 \newtcolorbox{pitfallbox}[1][\ps@lblpitfalltitle]{
-  psBase,
-  colback=white,
-  colbacktitle=psTintAlert,
-  coltitle=psAlert!90!black,
-  colframe=psAlert!70,
-  boxrule=0.6pt,
-  leftrule=2.8pt,
-  toptitle=3.5pt, bottomtitle=3.5pt,
+  psQuietBase,
+  colback=psAlertSoft!65!white,
+  borderline west={2.2pt}{0pt}{psAlert},
+  borderline north={0.45pt}{0pt}{psAlertBorder},
+  borderline south={0.45pt}{0pt}{psAlertBorder},
+  coltitle=psAlert,
+  attach title to upper={\par\nobreak\vspace{3pt}},
   title={#1}
 }
 
-% 12.4 Formula / Quantitative Model Card
+% 12.4 Trade-Off / Strategic Insight (Ultra-light parchment tint + thin amber left bar)
+\newtcolorbox{insightbox}[1][\ps@lblinsighttitle]{
+  psQuietBase,
+  colback=psAmberSoft,
+  borderline west={2.2pt}{0pt}{psAmberBright},
+  coltitle=psAmber,
+  attach title to upper={\par\nobreak\vspace{2.5pt}},
+  title={#1}
+}
+
+% 12.5 Quantitative Formula / Model Block (Barely-there mist tint + quiet teal left bar)
 \newtcolorbox{formulabox}[1][]{
-  psBase,
-  colback=psTintTeal,
+  psQuietBase,
+  colback=psTealSoft,
+  borderline west={2.0pt}{0pt}{psTeal},
+  left=11pt, right=10pt, top=6pt, bottom=6pt,
+  before upper={\ifstrempty{#1}{}{{\sffamily\bfseries\fontsize{8.8}{11}\selectfont\color{psTeal}#1}\par\vspace{2pt}}}
+}
+
+% 12.6 Editorial Lead-In Abstract (Open clean white + quiet left rule)
+\newtcolorbox{leadbox}{
+  enhanced, breakable,
+  colback=white,
   frame hidden,
-  borderline west={2.3pt}{0pt}{psTeal},
-  borderline north={0.55pt}{0pt}{psTeal!55},
-  borderline south={0.55pt}{0pt}{psTeal!55},
-  left=10pt, right=10pt, top=5.5pt, bottom=5.5pt,
-  before upper={\ifstrempty{#1}{}{{\sffamily\bfseries\fontsize{8.8}{11}\selectfont\color{psTeal!90!black}#1}\par\vspace{2pt}}}
+  sharp corners,
+  borderline west={2.0pt}{0pt}{psBorder},
+  left=11pt, right=6pt, top=3pt, bottom=3pt,
+  before skip=2pt, after skip=8pt,
+  fontupper=\fontsize{10.2}{15.2}\selectfont\color{psInkSoft}
+}
+
+% 12.7 Editorial Pull-Quote (Clean white + quiet indigo left rule)
+\newtcolorbox{pullquote}[1][]{
+  enhanced, breakable,
+  colback=white,
+  frame hidden,
+  sharp corners,
+  borderline west={2.2pt}{0pt}{psViolet},
+  left=12pt, right=10pt, top=4pt, bottom=4pt,
+  before skip=7pt, after skip=7pt,
+  fontupper=\sffamily\fontsize{9.8}{14.5}\selectfont\color{psInkSoft},
+  after upper={\ifstrempty{#1}{}{\par\vspace{3pt}\raggedleft\sffamily\fontsize{8}{10.5}\selectfont\color{psMuted}— #1}}
+}
+
+% 12.8 Economist-Style KPI Metric Strip (Crisp typographic top-rule columns — NO bulky boxes!)
+\newenvironment{metricgrid}[1][3]{%
+  \begin{tcbraster}[
+    raster columns=#1,
+    raster equal height=rows,
+    raster column skip=12pt,
+    raster row skip=6pt,
+    raster before skip=6pt,
+    raster after skip=8pt
+  ]%
+}{%
+  \end{tcbraster}%
+}
+
+\NewDocumentCommand{\metriccard}{O{psPrimary} m m m}{%
+  \begin{tcolorbox}[
+    enhanced,
+    colback=white,
+    frame hidden,
+    sharp corners,
+    borderline north={1.4pt}{0pt}{#1},
+    borderline south={0.45pt}{0pt}{psRule},
+    left=2pt, right=2pt, top=6pt, bottom=6pt
+  ]
+    {\sffamily\bfseries\fontsize{14}{17}\selectfont\color{#1}#2\par}%
+    \vspace{2pt}%
+    {\sffamily\bfseries\fontsize{8.6}{11}\selectfont\color{psInk}#3\par}%
+    \ifstrempty{#4}{}{%
+      \vspace{1.5pt}%
+      {\sffamily\fontsize{7.8}{10.5}\selectfont\color{psMuted}#4\par}%
+    }%
+  \end{tcolorbox}%
+}
+
+% 12.9 Clean Side-by-Side Comparison Columns (Crisp white + subtle top rule, no heavy boxes)
+\newenvironment{comparegrid}[1][2]{%
+  \begin{tcbraster}[
+    raster columns=#1,
+    raster equal height=rows,
+    raster column skip=12pt,
+    raster row skip=8pt,
+    raster before skip=7pt,
+    raster after skip=8pt
+  ]%
+}{%
+  \end{tcbraster}%
+}
+
+\NewDocumentCommand{\comparecard}{O{psPrimary} m +m}{%
+  \begin{tcolorbox}[
+    enhanced,
+    colback=psSurface,
+    frame hidden,
+    arc=2.5pt,
+    borderline north={1.6pt}{0pt}{#1},
+    borderline south={0.45pt}{0pt}{psRule},
+    left=9pt, right=9pt, top=7pt, bottom=7pt
+  ]
+    {\sffamily\bfseries\fontsize{9.1}{11.5}\selectfont\color{#1}#2\par}%
+    \vspace{3.5pt}%
+    {\color{psInk}#3}%
+  \end{tcolorbox}%
+}
+
+% 12.10 Open Numbered Stepper (Clean white flow — NO gray box wrapping every step!)
+\newcounter{ps@step}
+\newenvironment{steplist}{%
+  \setcounter{ps@step}{0}%
+  \par\vspace{3pt}%
+}{%
+  \par\vspace{3pt}%
+}
+
+\NewDocumentCommand{\stepitem}{O{psPrimaryLight} m +m}{%
+  \stepcounter{ps@step}%
+  \noindent\begin{tcolorbox}[
+    enhanced, breakable=false,
+    colback=white,
+    frame hidden,
+    sharp corners,
+    borderline south={0.4pt}{0pt}{psRule},
+    left=24pt, right=2pt, top=4.5pt, bottom=5.5pt,
+    before skip=1pt, after skip=1pt,
+    overlay={%
+      \node[
+        circle, draw=#1, line width=1.0pt, fill=#1!8!white, text=#1,
+        minimum size=15pt, inner sep=0pt,
+        font=\sffamily\bfseries\fontsize{8.2}{9.5}\selectfont
+      ] at ([xshift=8.5pt, yshift=-11.5pt]frame.north west) {\arabic{ps@step}};
+    }
+  ]
+    {\sffamily\bfseries\fontsize{9.4}{12}\selectfont\color{psInk}#2\par}%
+    \vspace{1.5pt}%
+    {\color{psInkSoft}#3}%
+  \end{tcolorbox}%
 }
 
 % ----------------------------------------------------------------------------
-% 13. Margin Annotations (Active in `margin` mode; inline fallback otherwise)
+% 13. Margin Annotations (Active in `margin` mode; quiet inline fallback otherwise)
 % ----------------------------------------------------------------------------
 \newcommand{\sidenote}[2][]{%
   \ifps@margin
     \marginnote{%
-      \raggedright\sffamily\fontsize{7.5}{9.8}\selectfont\color{psInkSoft}%
-      \ifstrempty{#1}{}{\textbf{\color{psPrimary}#1}\par\vspace{1pt}}%
+      \raggedright\sffamily\fontsize{7.6}{10.2}\selectfont\color{psInkSoft}%
+      \ifstrempty{#1}{}{\textbf{\color{psPrimary}#1}\par\vspace{1.2pt}}%
       #2%
     }%
   \else
     \ifps@english
-      {\sffamily\fontsize{8.2}{10.5}\selectfont\color{psMuted} (\ifstrempty{#1}{}{#1: }#2)}%
+      {\sffamily\fontsize{8.2}{10.6}\selectfont\color{psMuted} (\ifstrempty{#1}{}{#1: }#2)}%
     \else
-      {\sffamily\fontsize{8.2}{10.5}\selectfont\color{psMuted}（\ifstrempty{#1}{}{#1：}#2）}%
+      {\sffamily\fontsize{8.2}{10.6}\selectfont\color{psMuted}（\ifstrempty{#1}{}{#1：}#2）}%
     \fi
   \fi
 }
 
 % ----------------------------------------------------------------------------
-% 14. Restrained Editorial Code Listings (Color + Weight/Style Redundancy)
+% 14. Clean Editorial Code Listings & Light-Header Code Blocks
 % ----------------------------------------------------------------------------
 \lstdefinestyle{psCode}{
-  backgroundcolor=\color{psTint},
-  basicstyle=\ttfamily\fontsize{7.8}{10.2}\selectfont\color{psInk},
-  keywordstyle=\bfseries\color{psPrimary},
+  backgroundcolor=\color{psSurface},
+  basicstyle=\ttfamily\fontsize{8.0}{10.8}\selectfont\color{psInk},
+  keywordstyle=\bfseries\color{psPrimaryLight},
   commentstyle=\itshape\color{psMuted},
-  stringstyle=\color{psTeal!90!black},
+  stringstyle=\color{psTeal},
+  identifierstyle=\color{psInk},
   numbers=none,
   frame=tb,
-  framerule=0.6pt,
-  rulecolor=\color{psPrimary!65},
-  framesep=5pt,
+  framerule=0.5pt,
+  rulecolor=\color{psBorder},
+  framesep=6pt,
   xleftmargin=2pt,
   xrightmargin=2pt,
-  aboveskip=6pt,
-  belowskip=6pt,
+  aboveskip=7pt,
+  belowskip=7pt,
   tabsize=4,
   showstringspaces=false,
   breaklines=true,
@@ -767,12 +923,39 @@
 \lstset{style=psCode}
 \AtBeginEnvironment{lstlisting}{\needspace{7\baselineskip}}
 
+% Light-header clean code block (zero heavy black bar; effortless to read & annotate)
+\newtcblisting{codeblock}[2][]{
+  enhanced, breakable,
+  listing only,
+  listing options={
+    style=psCode,
+    frame=none,
+    aboveskip=0pt,
+    belowskip=0pt,
+    xleftmargin=0pt,
+    xrightmargin=0pt,
+    framesep=0pt,
+    #1
+  },
+  colback=psSurface,
+  colbacktitle=psSurfaceAlt,
+  coltitle=psPrimary,
+  colframe=psBorder,
+  boxrule=0.5pt,
+  arc=2.5pt,
+  fonttitle=\sffamily\bfseries\fontsize{8.1}{10}\selectfont,
+  toptitle=3.5pt, bottomtitle=3.5pt,
+  left=9pt, right=9pt, top=5pt, bottom=5pt,
+  before skip=7pt, after skip=7pt,
+  title={#2}
+}
+
 % ----------------------------------------------------------------------------
-% 15. Hyperref (Clean Editorial Navy Links — No Colored Boxes on Print)
+% 15. Hyperref (Quiet Editorial Links & Structured PDF Bookmarks)
 % ----------------------------------------------------------------------------
 \hypersetup{
   colorlinks=true,
-  linkcolor=psPrimary,
+  linkcolor=psPrimaryLight,
   urlcolor=psTeal,
   citecolor=psPrimary,
   pdfborder={0 0 0},

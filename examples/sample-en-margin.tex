@@ -1,18 +1,20 @@
 % ============================================================================
-% Showcase Example 2: English-Primary Technical Monograph (Tufte Margin Mode)
-% Mode: [margin,en]
+% Showcase Example 3: English-Primary Technical Monograph (Tufte Margin Mode)
+% Mode: [margin,en] — Clean Masthead, Summary, Formula, Sidenotes & Zebra Table
 % ============================================================================
-\documentclass[fontsize=9.5pt,paper=a4]{scrartcl}
+\documentclass[fontsize=9.6pt,paper=a4]{scrartcl}
 \usepackage[margin,en]{print-study}
 
+\studycategory{DISTRIBUTED CONSENSUS}
 \studytitle{Raft Consensus: Log Safety \& Election Mechanics}
 \studysubtitle{Quorum Intersection, Log Matching Invariants, and Operational Failure Modes}
+\studymeta{Reference: Ongaro \& Ousterhout (2014) · Production notes from etcd \& TiKV}
 \studyshorttitle{Raft Consensus Mechanics}
 
 \begin{document}
 \makestudyheader
 
-\begin{summarybox}[Core Conclusions]
+\begin{summarybox}[Executive Summary]
 \begin{itemize}
   \item \keyterm{Strong leadership constrains state flow}: all log entries propagate unidirectionally from Leader to Followers via \codeinline{AppendEntries} RPCs; Followers never initiate mutations.
   \item \keyterm{Safety is independent of wall-clock timing}: split votes and network delays affect only liveness; quorum intersection enforces at most one leader per term.
@@ -46,28 +48,31 @@ A voter grants \codeinline{RequestVote} only if the candidate's log is at least 
 Combined with quorum intersection, every newly elected leader is guaranteed to contain all entries committed in earlier terms, eliminating reverse log transfer from followers.
 \end{conceptbox}
 
-\begin{table}[htbp]
-  \centering
+\begin{studytable}[htbp]
   \caption{Raft RPC Contracts, Synchronous Persistence Requirements, and Safety Roles}
-  \begin{tabularx}{\linewidth}{L{2.3cm} L{2.4cm} Y}
+  \begin{tabularx}{\linewidth}{L{2.5cm} L{2.5cm} Y}
     \toprule
-    \rowcolor{psTintHead}
-    \sffamily\bfseries RPC & \sffamily\bfseries Sync Disk Write & \sffamily\bfseries Safety Role \& Boundary \\
+    \rowcolor{psTableHeader}
+    \thcell{RPC} & \thcell{Sync Disk Write} & \thcell{Safety Role \& Boundary} \\
     \midrule
     \codeinline{RequestVote} & \codeinline{currentTerm}, \codeinline{votedFor} & Prevents double-voting across crash-restart cycles within a single term. \\
     \codeinline{AppendEntries} & New log entries before ACK & Enforces inductive log matching; empty payload acts as leader heartbeat. \\
     \codeinline{InstallSnapshot} & Snapshot + last included index & Bounds log growth when lagging followers fall behind the compaction window. \\
     \bottomrule
   \end{tabularx}
-\end{table}
+\end{studytable}
 
 \section{Operational Failure Modes \& Production Mitigations}
+
+\begin{insightbox}[Read Linearizability Without Clock-Drift Risk]
+Serving linearizable reads locally without a quorum heartbeat round (\keyterm{ReadIndex} or bounded-drift \keyterm{Leader Lease}) risks returning stale state from a partitioned leader.\sidenote[Production Default]{etcd and TiKV default to \codeinline{ReadIndex} to avoid clock-drift assumptions.}
+\end{insightbox}
 
 \begin{pitfallbox}[Boundaries \& Failure Modes]
 \begin{enumerate}
   \item \keyterm{Direct commitment of prior-term entries}: if a crashed leader replicated a Term 2 entry to a majority without committing it, a Term 4 leader must replicate a \emph{Term 4} entry to a majority before advancing \codeinline{commitIndex}, which safely commits the Term 2 entry indirectly.
-  \item \keyterm{Stale reads from a partitioned leader}: serving linearizable reads locally without a quorum heartbeat round (\keyterm{ReadIndex} or bounded-drift \keyterm{Leader Lease}) risks returning stale state during network partitions.\sidenote[Production Default]{etcd and TiKV default to \codeinline{ReadIndex} to avoid clock-drift assumptions.}
   \item \keyterm{Disruptive rejoining nodes}: an isolated follower repeatedly increments \codeinline{currentTerm}; upon reconnection, it forces a healthy leader to step down unless the \keyterm{Pre-Vote} protocol is enabled.
+  \item \keyterm{fsync tail-latency spikes}: when leader disk \codeinline{fsync} stalls beyond the election timeout (typically 150--300\,ms), followers trigger spurious elections; isolate WAL I/O onto dedicated NVMe volumes.
 \end{enumerate}
 \end{pitfallbox}
 

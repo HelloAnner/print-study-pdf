@@ -1,8 +1,8 @@
-# `print-study-pdf` — Print-Ready Editorial Study PDF Agent Skill
+# `print-study-pdf` — Modern Digital Editorial A4 PDF Agent Skill
 
-An [Agent Skill](https://agentskills.io/) that generates **MIT-handout-grade, typography-led, B&W-laser-safe A4 PDFs** using **KOMA-Script (`scrartcl`) + Tectonic (XeTeX)**, with cross-platform English & Chinese font fallbacks, optional lossless vector SVG-to-PDF diagrams, and an automated **Print Preflight & Grayscale QA** pipeline.
+An [Agent Skill](https://agentskills.io/) that generates **clean, publication-grade, annotation-friendly digital A4 PDFs** using **KOMA-Script (`scrartcl`) + Tectonic / XeLaTeX**, pairing rich structural typography and cross-platform English/Chinese font fallbacks with **modern vector SVG diagrams & data charts**.
 
-> **Composable workflow:** Pair with [`HelloAnner/tech-narrative`](https://github.com/HelloAnner/tech-narrative) to first lock the causal technical narrative and quantitative substance, then hand it to `print-study-pdf` for publication-grade A4 typesetting.
+> **Composable workflow:** Pair with [`HelloAnner/tech-narrative`](https://github.com/HelloAnner/tech-narrative) to first lock the causal technical narrative and quantitative substance, then hand it to `print-study-pdf` for crisp digital A4 typesetting.
 
 ---
 
@@ -10,20 +10,20 @@ An [Agent Skill](https://agentskills.io/) that generates **MIT-handout-grade, ty
 
 <table>
   <tr>
-    <th width="50%">English Monograph — Tufte Margin Mode (<code>[margin,en]</code>)</th>
-    <th width="50%">Chinese Text-First — Zero-Box Typography (<code>[study,zh]</code>)</th>
+    <th width="50%">Bilingual Monograph — Masthead, KPI Strip &amp; Formula (<code>[study,zh]</code>)</th>
+    <th width="50%">Modern Vector SVG Diagram, Compare Columns &amp; Zebra Table</th>
   </tr>
   <tr>
+    <td><img src="./assets/preview-zh-masthead.png" alt="Chinese InnoDB monograph masthead, KPI strip, summary and formula block" /></td>
+    <td><img src="./assets/preview-zh-diagram-color.png" alt="Modern clean MVCC SVG diagram, side-by-side compare columns and zebra table" /></td>
+  </tr>
+  <tr>
+    <th>Concise Engineering Guide — Lead, Compare Columns &amp; Open Stepper</th>
+    <th>English Monograph — Tufte Sidenote Mode (<code>[margin,en]</code>)</th>
+  </tr>
+  <tr>
+    <td><img src="./assets/preview-zh-prose.png" alt="Chinese caching engineering guide with clean editorial masthead and comparison cards" /></td>
     <td><img src="./assets/preview-en-margin.png" alt="English Raft consensus monograph in Tufte margin mode" /></td>
-    <td><img src="./assets/preview-zh-prose.png" alt="Chinese text-first technical note without boxes or diagrams" /></td>
-  </tr>
-  <tr>
-    <th>Bilingual Technical Note + Vector SVG (Color Screen View)</th>
-    <th>600 DPI B&amp;W Laser Simulation (Lossless Grayscale Preflight)</th>
-  </tr>
-  <tr>
-    <td><img src="./assets/preview-zh-diagram-color.png" alt="Chinese InnoDB MVCC diagram and three-line table in color" /></td>
-    <td><img src="./assets/preview-zh-diagram-bw.png" alt="Grayscale print simulation verifying zero information loss in B&W" /></td>
   </tr>
 </table>
 
@@ -31,28 +31,32 @@ An [Agent Skill](https://agentskills.io/) that generates **MIT-handout-grade, ty
 
 ## Key Capabilities
 
-- **Substance-First, Zero-Fluff Editorial Discipline**: enforces concrete anchors (real identifiers, exact parameters/units, configs, trade-offs, failure boundaries) and bans hollow platitudes, decorative pill badges, metadata clutter, and reader-coaching filler.
-- **Typography-Led Restraint**: inspired by MIT lecture notes, MIT Press monographs, and Butterick's *Practical Typography*. Clean serif/sans/mono contrast, `\keyterm` scan anchors, `\codeinline` tokens, `booktabs` three-line tables, display math, and strictly optional callout boxes & diagrams.
+- **Substance-First, Zero-Fluff Editorial Discipline**: enforces concrete anchors (real identifiers, exact parameters/units, configs, trade-offs, failure boundaries) and bans hollow platitudes and reader-coaching filler.
+- **Clean, Annotation-Friendly Digital Aesthetic**: crafted purely for high-DPI screen reading and active annotation (Zotero, Preview, iPad). Gallery-white canvas, calm low-noise editorial palette, zero heavy dark blocks or drop-shadow clutter—so the reader's own highlights, underlines, and drawn boxes always stand out cleanly.
+- **Rich Structural Component Toolkit**:
+  - **Editorial Masthead** (`\makestudyheader` with optional category eyebrow, subtitle, metadata, and crisp two-tone accent rule)
+  - **Economist-Style KPI Metric Strips** (`metricgrid` + `\metriccard`)
+  - **Side-by-Side Comparison Columns** (`comparegrid` + `\comparecard`)
+  - **Quiet Left-Bar Semantic Callouts** (`summarybox`, `conceptbox`, `insightbox`, `pitfallbox`, `formulabox`, `leadbox`, `pullquote`)
+  - **Open Numbered Steppers** (`steplist` + `\stepitem`)
+  - **Light-Header Zebra Tables** (`studytable` + `\thcell`) & **Light-Header Syntax-Highlighted Code Blocks** (`codeblock`)
+- **Modern Vector Diagrams & Data Charts**: standalone SVG compiled losslessly to vector PDF via `rsvg-convert` (or `cairosvg` fallback), featuring crisp rounded panels, soft light header strips, harmonious pastel semantics, smooth Bezier/rounded-elbow routing, and direct data labels.
 - **Four A4 Layout Modes + Bilingual Support**: combine freely in `\usepackage[...]{print-study}`:
 
 | Option | Geometry & Leading | Best For |
 | :--- | :--- | :--- |
-| `study` *(default)* | Symmetric centered `166 mm` body (`22 mm` L/R, `20/19 mm` T/B) | Paper study & annotation with balanced proportions |
-| `compact` | High-density `176 mm` body (`18 mm` L, `16 mm` R) | Reference handouts maximizing information per sheet |
-| `margin` | Tufte asymmetric (`135 mm` body + `58 mm` right sidenote column) | Monographs with explicit printed `\sidenote` commentary |
-| `twocol` | 2-column reference sheet (`14 mm` printer-safe margins) | Multi-topic quick-reference sheets |
-| `twoside` | Duplex binding gutter + mirrored running headers/footers | Double-sided printing & binding |
+| `study` *(default)* | Symmetric `168 mm` body (`21 mm` L/R, `19 mm` T/B) | Technical monographs, research reports, architecture specs |
+| `compact` | High-density `178 mm` body (`16 mm` L/R, `17 mm` T/B) | Dense reference briefs and multi-table comparisons |
+| `margin` | Tufte asymmetric (`135 mm` body + `58 mm` right sidenote column) | Monographs with `\sidenote` commentary alongside prose |
+| `twocol` | 2-column executive layout (`15 mm` margins, `7 mm` gutter) | Compact multi-topic reference briefs |
 | `en` / `zh` | Calibrated line spread, hyphenation, and `Figure/Table` vs. `图/表` labels | English-primary or Chinese/bilingual typesetting |
 
-- **600 DPI B&W Laser Print Engineering**:
-  - Restrained 3-hue palette (**Oxford Navy `#16325B`**, **Deep Teal `#165B63`**, **Deep Rust `#8F301B`**) calibrated at `L <= 34%` for crisp text and `90%–93%` luminance washes so nothing speckles or turns muddy in grayscale.
-  - Zero large solid black blocks; diagrams pair color with redundant non-color encoding (stroke weight, dash patterns, `<pattern>` hatches, explicit `✓`/`✗` markers).
-- **Automated Build & Print Preflight (`scripts/build_pdf.py`)**:
-  - Compiles via **Tectonic** (single binary; no 4 GB TeX Live install required).
-  - Automatically converts sibling/figure `.svg` diagrams to vector `.pdf` via `rsvg-convert` (with `cairosvg` fallback).
-  - Renders both color (`page-*.png`) and B&W print simulation (`gray-*.png`) previews for visual QA.
-  - Runs automated **Print Preflight**: exact A4 geometry (`595.28 x 841.89 pts`), 100% embedded fonts with `ToUnicode` mappings (`pdffonts`), and per-page pixel dark-ink & `heavy-dark-blocks=0` checks.
-- **Cross-Platform Font Fallbacks**: layered `\IfFontExistsTF` chains in [`templates/print-study.sty`](./templates/print-study.sty) compile cleanly across macOS, Linux, and Windows (down to Tectonic built-in fonts if optional system fonts are absent).
+- **Automated Build & Visual QA (`scripts/build_pdf.py`)**:
+  - Compiles via **Tectonic** (or automatic **XeLaTeX** fallback if TeX Live is installed).
+  - Automatically converts `.svg` figures to lossless vector `.pdf` via `rsvg-convert` (with `cairosvg` fallback).
+  - Renders crisp color PNG previews (`pdftoppm`, with automatic macOS PDFKit fallback) for visual QA.
+  - Runs automated **PDF Preflight** verifying exact A4 dimensions and 100% embedded fonts with `ToUnicode` mappings.
+- **Cross-Platform Font Fallbacks**: layered `\IfFontExistsTF` chains in [`templates/print-study.sty`](./templates/print-study.sty) compile cleanly across macOS, Linux, and Windows.
 
 ---
 
@@ -84,10 +88,9 @@ ln -s ~/skills/print-study-pdf ~/.gemini/skills/print-study-pdf
 
 | Tool | Required? | Purpose | macOS | Ubuntu / Debian | Windows |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `tectonic` | **Required** | XeTeX-compatible LaTeX compiler | `brew install tectonic` | `cargo install tectonic` | `winget install tectonic-typesetting.tectonic` |
+| `tectonic` or `xelatex` | **Required** | Unicode/OpenType LaTeX compiler | `brew install tectonic` | `cargo install tectonic` | `winget install tectonic-typesetting.tectonic` |
 | `rsvg-convert` or `cairosvg` | Only for SVG diagrams | Lossless SVG → vector PDF | `brew install librsvg` | `sudo apt install librsvg2-bin` | `pip install cairosvg` |
-| `poppler` (`pdftoppm`, `pdfinfo`, `pdffonts`) | Recommended | Color/B&W QA PNGs & font preflight | `brew install poppler` | `sudo apt install poppler-utils` | `winget install oschwartz10612.Poppler` |
-| `Pillow` | Optional | Grayscale ink-density & heavy-block check | `pip install pillow` | `pip install pillow` | `pip install pillow` |
+| `poppler` (`pdftoppm`, `pdfinfo`, `pdffonts`) | Recommended | Color QA PNGs & font preflight (macOS also supports built-in PDFKit previews) | `brew install poppler` | `sudo apt install poppler-utils` | `winget install oschwartz10612.Poppler` |
 
 ### Environment & Font Check
 
@@ -105,24 +108,23 @@ sudo apt install fonts-noto-core fonts-noto-cjk fonts-jetbrains-mono
 
 ## Quick Start
 
-Compile any bundled example and inspect both color and B&W print simulation previews:
+Compile any bundled example and inspect the rendered color previews:
 
 ```bash
+# Bilingual technical monograph with KPI cards, modern SVG diagrams, zebra table & stepper
+python3 scripts/build_pdf.py examples/sample-study-note.tex \
+  -o ./output/innodb-mvcc.pdf \
+  --preview-dir /tmp/print-study-qa
+
+# Concise Chinese engineering guide with comparison columns & open stepper
+python3 scripts/build_pdf.py examples/sample-plain-prose.tex \
+  -o ./output/cache-consistency.pdf \
+  --preview-dir /tmp/print-study-qa
+
 # English Tufte margin monograph
 python3 scripts/build_pdf.py examples/sample-en-margin.tex \
   -o ./output/raft-consensus.pdf \
-  --preview-dir /tmp/print-study-qa \
-  --gray-preview
-
-# Chinese text-first technical note (zero boxes, zero diagrams)
-python3 scripts/build_pdf.py examples/sample-plain-prose.tex \
-  -o ./output/cache-consistency.pdf
-
-# Bilingual monograph with vector SVG diagrams
-python3 scripts/build_pdf.py examples/sample-study-note.tex \
-  -o ./output/innodb-mvcc.pdf \
-  --preview-dir /tmp/print-study-qa \
-  --gray-preview
+  --preview-dir /tmp/print-study-qa
 ```
 
 ---
@@ -131,20 +133,20 @@ python3 scripts/build_pdf.py examples/sample-study-note.tex \
 
 ```text
 .
-├── SKILL.md                                  # Editorial discipline, layout options & QA workflow
+├── SKILL.md                                  # Editorial discipline, layout toolkit & QA workflow
 ├── scripts/
-│   └── build_pdf.py                          # --check-env, SVG->PDF, Tectonic compile & print preflight
+│   └── build_pdf.py                          # --check-env, SVG->PDF, Tectonic/XeLaTeX build & QA
 ├── templates/
-│   ├── print-study.sty                       # KOMA-Script style package & cross-platform font chains
+│   ├── print-study.sty                       # KOMA-Script digital editorial style & font chains
 │   ├── document-template.tex                 # English starter skeleton ([study,en])
 │   └── document-template-zh.tex              # Chinese starter skeleton ([study,zh])
 ├── references/
-│   ├── typography-and-components.md          # Macros, tables, listings & semantic boxes reference
-│   └── diagram-spec.md                       # 600 DPI print-calibrated SVG diagram specification
+│   ├── typography-and-components.md          # Macros, KPI grids, compare cards, tables & steppers
+│   └── diagram-spec.md                       # Clean modern vector SVG diagram & chart spec
 ├── examples/
+│   ├── sample-study-note.tex                 # Bilingual InnoDB monograph with modern vector SVGs
+│   ├── sample-plain-prose.tex                # Chinese engineering guide ([study,zh])
 │   ├── sample-en-margin.tex                  # English Raft monograph ([margin,en])
-│   ├── sample-plain-prose.tex                # Chinese text-first example ([study,zh])
-│   ├── sample-study-note.tex                 # Bilingual InnoDB deep dive with vector SVGs
 │   └── figures/
 │       ├── fig1-mvcc-readview.svg
 │       └── fig2-btree-lock-model.svg

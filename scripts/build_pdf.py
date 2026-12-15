@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-Build pipeline for print-study-pdf skill:
-1. Optional `--check-env` preflight to verify external tools and recommended fonts.
+Build pipeline for print-study-pdf skill (digital-first editorial A4 PDFs):
+1. Optional `--check-env` preflight to verify LaTeX engine, SVG renderer, preview tools, and fonts.
 2. Convert all SVG figures referenced in (or sibling to) the .tex project into
    crisp vector PDFs via `rsvg-convert -f pdf` (with `cairosvg` fallback).
-3. Compile the LaTeX document with `tectonic` while injecting templates/ into TEXINPUTS.
+3. Compile the LaTeX document with `tectonic` (or automatic `xelatex` fallback)
+   while injecting templates/ into TEXINPUTS.
 4. Copy the final PDF to the requested output path (defaults to ./<stem>.pdf).
-5. Optionally render color and grayscale (B&W print simulation) PNG previews via `pdftoppm`.
-6. Run print preflight checks (A4 geometry, 100% embedded fonts + ToUnicode, dark-ink density).
+5. Optionally render color PNG previews via `pdftoppm` (with macOS PDFKit fallback).
+6. Run lightweight PDF quality preflight (page count, A4 geometry, 100% embedded fonts + ToUnicode).
 """
 
 from __future__ import annotations
@@ -32,6 +33,24 @@ def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = No
         sys.exit(proc.returncode)
 
 
+def _find_tool(name: str) -> str | None:
+    found = shutil.which(name)
+    if found:
+        return found
+    # Check common macOS/Linux TeX & Homebrew locations when invoked from minimal shells
+    extra_dirs = (
+        "/opt/homebrew/bin",
+        "/usr/local/bin",
+        "/Library/TeX/texbin",
+        str(Path.home() / ".cargo" / "bin"),
+    )
+    for d in extra_dirs:
+        candidate = Path(d) / name
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
 def _install_hint(tool: str) -> str:
     system = platform.system()
     hints = {
@@ -50,17 +69,12 @@ def _install_hint(tool: str) -> str:
             "Linux": "sudo apt install poppler-utils",
             "Windows": "winget install oschwartz10612.Poppler  # or scoop install poppler",
         },
-        "pillow": {
-            "Darwin": "python3 -m pip install pillow",
-            "Linux": "python3 -m pip install pillow",
-            "Windows": "python -m pip install pillow",
-        },
     }
     return hints.get(tool, {}).get(system, hints.get(tool, {}).get("Linux", ""))
 
 
 def check_environment() -> int:
-    """Inspect required/optional binaries, Python modules, and system fonts."""
+    """Inspect required/optional binaries and system fonts."""
     print(f"[Environment Check] OS={platform.system()} ({platform.machine()})")
     missing_required = False
 
@@ -69,15 +83,18 @@ def check_environment() -> int:
             return "OK"
         return "MISSING (REQUIRED)" if required else "MISSING (optional)"
 
-    # 1. Core compiler
-    tectonic = shutil.which("tectonic")
-    print(f"  tectonic     : {_status(bool(tectonic), required=True)}")
-    if not tectonic:
+    # 1. Core LaTeX compiler (tectonic preferred, xelatex supported)
+    tectonic = _find_tool("tectonic")
+    xelatex = _find_tool("xelatex")
+    engine = "tectonic" if tectonic else ("xelatex" if xelatex else "none")
+    engine_ok = bool(tectonic or xelatex)
+    print(f"  latex engine : {_status(engine_ok, required=True)} ({engine})")
+    if not engine_ok:
         missing_required = True
         print(f"    install -> {_install_hint('tectonic')}")
 
-    # 2. SVG -> Vector PDF (only required when compiling documents with SVG diagrams)
-    rsvg = shutil.which("rsvg-convert")
+    # 2. SVG -> Vector PDF
+    rsvg = _find_tool("rsvg-convert")
     has_cairosvg = False
     try:
         import cairosvg  # type: ignore # noqa: F401
@@ -91,28 +108,21 @@ def check_environment() -> int:
     if not svg_ok:
         print(f"    install -> {_install_hint('librsvg')}")
 
-    # 3. Poppler utilities (Visual QA & font embedding preflight)
+    # 3. Preview & PDF inspection tools (poppler preferred; macOS PDFKit fallback for previews)
     poppler_tools = ("pdftoppm", "pdfinfo", "pdffonts")
-    poppler_found = [t for t in poppler_tools if shutil.which(t)]
+    poppler_found = [t for t in poppler_tools if _find_tool(t)]
     poppler_ok = len(poppler_found) == len(poppler_tools)
-    print(f"  poppler      : {_status(poppler_ok)} ({', '.join(poppler_found) or 'none'})")
-    if not poppler_ok:
+    macos_pdfkit = platform.system() == "Darwin" and bool(_find_tool("swift"))
+    if poppler_ok:
+        print(f"  preview/qa   : OK ({', '.join(poppler_found)})")
+    elif macos_pdfkit:
+        print(f"  preview/qa   : OK (macOS PDFKit preview; optional poppler: {', '.join(poppler_found) or 'none'})")
+    else:
+        print(f"  preview/qa   : {_status(False)} ({', '.join(poppler_found) or 'none'})")
         print(f"    install -> {_install_hint('poppler')}")
 
-    # 4. Pillow (Grayscale ink-density & heavy-dark-block preflight)
-    has_pil = False
-    try:
-        from PIL import Image  # type: ignore # noqa: F401
-
-        has_pil = True
-    except Exception:
-        pass
-    print(f"  pillow       : {_status(has_pil)}")
-    if not has_pil:
-        print(f"    install -> {_install_hint('pillow')}")
-
-    # 5. Font availability probe via fc-list (when available)
-    fc_list = shutil.which("fc-list")
+    # 4. Font availability probe via fc-list (when available)
+    fc_list = _find_tool("fc-list")
     if fc_list:
         res = subprocess.run([fc_list, ":", "family"], capture_output=True, text=True)
         if res.returncode == 0:
@@ -172,7 +182,7 @@ def convert_svgs(source_dir: Path) -> list[Path]:
     if not svg_files:
         return []
 
-    rsvg = shutil.which("rsvg-convert")
+    rsvg = _find_tool("rsvg-convert")
     if not rsvg:
         try:
             import cairosvg  # type: ignore # noqa: F401
@@ -195,10 +205,11 @@ def convert_svgs(source_dir: Path) -> list[Path]:
 
 
 def compile_tex(tex_path: Path, build_dir: Path) -> Path:
-    tectonic = shutil.which("tectonic")
-    if not tectonic:
+    tectonic = _find_tool("tectonic")
+    xelatex = _find_tool("xelatex")
+    if not tectonic and not xelatex:
         print(
-            f"[ERROR] tectonic not found. Install via: {_install_hint('tectonic')}",
+            f"[ERROR] Neither tectonic nor xelatex found. Install via: {_install_hint('tectonic')}",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -207,24 +218,37 @@ def compile_tex(tex_path: Path, build_dir: Path) -> Path:
     env = os.environ.copy()
     existing_texinputs = env.get("TEXINPUTS", "")
     sep = os.pathsep
-    # Trailing separator keeps Tectonic's default search paths intact
+    # Trailing separator keeps TeX's default search paths intact
     env["TEXINPUTS"] = f"{tex_path.parent}{sep}{TEMPLATES_DIR}{sep}{existing_texinputs}{sep}"
 
-    print(f"[Tectonic] Compiling {tex_path.name} ...")
-    run(
-        [
-            tectonic,
-            "-Z",
-            f"search-path={TEMPLATES_DIR}",
-            "-Z",
-            "paper-size=a4",
-            "-o",
-            str(build_dir),
+    if tectonic:
+        print(f"[Tectonic] Compiling {tex_path.name} ...")
+        run(
+            [
+                tectonic,
+                "-Z",
+                f"search-path={TEMPLATES_DIR}",
+                "-Z",
+                "paper-size=a4",
+                "-o",
+                str(build_dir),
+                str(tex_path),
+            ],
+            env=env,
+            cwd=tex_path.parent,
+        )
+    else:
+        assert xelatex is not None
+        print(f"[XeLaTeX] Compiling {tex_path.name} (2 passes for refs & LastPage) ...")
+        cmd = [
+            xelatex,
+            "-interaction=nonstopmode",
+            "-halt-on-error",
+            f"-output-directory={build_dir}",
             str(tex_path),
-        ],
-        env=env,
-        cwd=tex_path.parent,
-    )
+        ]
+        run(cmd, env=env, cwd=tex_path.parent)
+        run(cmd, env=env, cwd=tex_path.parent)
 
     out_pdf = build_dir / tex_path.with_suffix(".pdf").name
     if not out_pdf.exists():
@@ -233,36 +257,100 @@ def compile_tex(tex_path: Path, build_dir: Path) -> Path:
     return out_pdf
 
 
-def render_preview(pdf_path: Path, preview_dir: Path, dpi: int = 150, grayscale: bool = False) -> list[Path]:
-    pdftoppm = shutil.which("pdftoppm")
-    if not pdftoppm:
-        print(
-            f"[WARN] pdftoppm not found; skipping PNG preview. Install poppler: {_install_hint('poppler')}",
-            file=sys.stderr,
-        )
+def _render_preview_macos_pdfkit(pdf_path: Path, preview_dir: Path, dpi: int) -> list[Path]:
+    swift = _find_tool("swift")
+    if not swift:
         return []
+    scale = dpi / 72.0
+    swift_code = """
+import Foundation
+import PDFKit
+import AppKit
 
+let args = CommandLine.arguments
+let pdfURL = URL(fileURLWithPath: args[1])
+let outDir = URL(fileURLWithPath: args[2])
+let scale = CGFloat(Double(args[3]) ?? 2.0)
+
+guard let doc = PDFDocument(url: pdfURL) else {
+    fputs("[ERROR] PDFKit could not open PDF\\n", stderr)
+    exit(1)
+}
+
+for i in 0..<doc.pageCount {
+    guard let page = doc.page(at: i) else { continue }
+    let box = page.bounds(for: .mediaBox)
+    let width = Int(ceil(box.width * scale))
+    let height = Int(ceil(box.height * scale))
+    guard let rep = NSBitmapImageRep(
+        bitmapDataPlanes: nil,
+        pixelsWide: width,
+        pixelsHigh: height,
+        bitsPerSample: 8,
+        samplesPerPixel: 4,
+        hasAlpha: true,
+        isPlanar: false,
+        colorSpaceName: .calibratedRGB,
+        bytesPerRow: 0,
+        bitsPerPixel: 0
+    ) else { continue }
+
+    NSGraphicsContext.saveGraphicsState()
+    if let ctx = NSGraphicsContext(bitmapImageRep: rep) {
+        NSGraphicsContext.current = ctx
+        let cg = ctx.cgContext
+        cg.setFillColor(NSColor.white.cgColor)
+        cg.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        cg.scaleBy(x: scale, y: scale)
+        page.draw(with: .mediaBox, to: cg)
+    }
+    NSGraphicsContext.restoreGraphicsState()
+
+    if let data = rep.representation(using: .png, properties: [:]) {
+        let filename = String(format: "page-%d.png", i + 1)
+        try? data.write(to: outDir.appendingPathComponent(filename))
+    }
+}
+"""
+    with tempfile.NamedTemporaryFile("w", suffix=".swift", delete=False) as tf:
+        tf.write(swift_code)
+        script_path = Path(tf.name)
+    try:
+        print(f"[Preview] Rendering Color PNG pages at {dpi} DPI via macOS PDFKit -> {preview_dir}")
+        run([swift, str(script_path), str(pdf_path), str(preview_dir), f"{scale:.4f}"])
+    finally:
+        script_path.unlink(missing_ok=True)
+    return sorted(preview_dir.glob("page-*.png"))
+
+
+def render_preview(pdf_path: Path, preview_dir: Path, dpi: int = 150) -> list[Path]:
     preview_dir.mkdir(parents=True, exist_ok=True)
-    tag = "gray" if grayscale else "page"
-    for old in preview_dir.glob(f"{tag}-*.png"):
+    for old in preview_dir.glob("page-*.png"):
         old.unlink()
 
-    prefix = preview_dir / tag
-    mode_label = "B&W Print Simulation (Grayscale)" if grayscale else "Color"
-    print(f"[Preview] Rendering {mode_label} PNG pages at {dpi} DPI -> {preview_dir}")
-    cmd = [pdftoppm, "-png", "-r", str(dpi)]
-    if grayscale:
-        cmd.append("-gray")
-    cmd.extend([str(pdf_path), str(prefix)])
-    run(cmd)
-    return sorted(preview_dir.glob(f"{tag}-*.png"))
+    pdftoppm = _find_tool("pdftoppm")
+    if pdftoppm:
+        prefix = preview_dir / "page"
+        print(f"[Preview] Rendering Color PNG pages at {dpi} DPI -> {preview_dir}")
+        run([pdftoppm, "-png", "-r", str(dpi), str(pdf_path), str(prefix)])
+        return sorted(preview_dir.glob("page-*.png"))
+
+    if platform.system() == "Darwin":
+        pages = _render_preview_macos_pdfkit(pdf_path, preview_dir, dpi)
+        if pages:
+            return pages
+
+    print(
+        f"[WARN] pdftoppm not found; skipping PNG preview. Install poppler: {_install_hint('poppler')}",
+        file=sys.stderr,
+    )
+    return []
 
 
-def run_print_preflight(pdf_path: Path, gray_pages: list[Path]) -> None:
-    """Verify physical print readiness: A4 size, 100% embedded fonts, and ink density."""
-    print("[Print Preflight]")
-    # 1. Exact A4 page geometry check
-    pdfinfo = shutil.which("pdfinfo")
+def run_pdf_preflight(pdf_path: Path) -> None:
+    """Verify PDF health: exact A4 geometry and 100% embedded fonts with ToUnicode."""
+    print("[PDF Preflight]")
+    pdfinfo = _find_tool("pdfinfo")
     if pdfinfo:
         res = subprocess.run([pdfinfo, str(pdf_path)], capture_output=True, text=True)
         if res.returncode == 0:
@@ -271,9 +359,11 @@ def run_print_preflight(pdf_path: Path, gray_pages: list[Path]) -> None:
                     print(f"  {line}")
                 if line.startswith("Page size:") and "A4" not in line and "595.28 x 841.89" not in line:
                     print("  [WARN] Page size is not standard A4 (595.28 x 841.89 pts)!", file=sys.stderr)
+    else:
+        size_kb = pdf_path.stat().st_size / 1024.0
+        print(f"  File size:       {size_kb:.1f} KB")
 
-    # 2. 100% embedded fonts & ToUnicode check (safe across printers and web/built-in PDF viewers)
-    pdffonts = shutil.which("pdffonts")
+    pdffonts = _find_tool("pdffonts")
     if pdffonts:
         res = subprocess.run([pdffonts, str(pdf_path)], capture_output=True, text=True)
         if res.returncode == 0:
@@ -296,40 +386,11 @@ def run_print_preflight(pdf_path: Path, gray_pages: list[Path]) -> None:
                     file=sys.stderr,
                 )
             if not unembedded and not missing_uni:
-                print("  Fonts:           100% embedded with ToUnicode (universal viewer & print safe)")
-
-    # 3. Grayscale ink density & heavy-black-block check (if grayscale PNGs rendered)
-    if gray_pages:
-        try:
-            from PIL import Image  # type: ignore
-
-            for gp in gray_pages:
-                img = Image.open(gp).convert("L")
-                w, h = img.size
-                pixels = list(img.getdata())
-                total = len(pixels)
-                dark_ink = sum(1 for p in pixels if p < 80) / total * 100.0
-                mid_tint = sum(1 for p in pixels if 80 <= p < 245) / total * 100.0
-                # Check coarse 40x40px blocks (~6.7mm squares at 150 DPI) for concentrated black areas
-                block = 40
-                heavy_blocks = 0
-                for y in range(0, h - block, block):
-                    for x in range(0, w - block, block):
-                        crop = img.crop((x, y, x + block, y + block))
-                        mean_l = sum(crop.getdata()) / (block * block)
-                        if mean_l < 65:
-                            heavy_blocks += 1
-                status = "OK" if heavy_blocks == 0 and dark_ink < 12.0 else "CHECK HEAVY INK"
-                print(
-                    f"  {gp.name}: dark-ink={dark_ink:.1f}%, light-tint={mid_tint:.1f}%, "
-                    f"heavy-dark-blocks={heavy_blocks} [{status}]"
-                )
-        except ImportError:
-            print(f"  [INFO] Pillow not installed; skipping pixel ink-coverage analysis ({_install_hint('pillow')}).")
+                print("  Fonts:           100% embedded with ToUnicode (universal viewer safe)")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build A4 print-ready editorial study PDF.")
+    parser = argparse.ArgumentParser(description="Build modern digital-first editorial A4 PDF.")
     parser.add_argument("tex_file", nargs="?", help="Path to the .tex file to compile")
     parser.add_argument(
         "--check-env",
@@ -343,12 +404,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--preview-dir",
-        help="Optional directory to export per-page PNGs for visual QA",
-    )
-    parser.add_argument(
-        "--gray-preview",
-        action="store_true",
-        help="Also export grayscale PNGs (B&W laser print simulation) into --preview-dir",
+        help="Optional directory to export per-page color PNGs for visual QA",
     )
     parser.add_argument("--dpi", type=int, default=150, help="Preview PNG DPI (default: 150)")
     args = parser.parse_args()
@@ -382,18 +438,13 @@ def main() -> None:
         shutil.copy2(compiled_pdf, dest)
         print(f"[OK] PDF generated: {dest}")
 
-        gpages: list[Path] = []
         if args.preview_dir:
             pdir = Path(args.preview_dir).expanduser().resolve()
-            pages = render_preview(dest, pdir, dpi=args.dpi, grayscale=False)
+            pages = render_preview(dest, pdir, dpi=args.dpi)
             for p in pages:
                 print(f"  [Preview PNG] {p}")
-            if args.gray_preview:
-                gpages = render_preview(dest, pdir, dpi=args.dpi, grayscale=True)
-                for p in gpages:
-                    print(f"  [Grayscale QA] {p}")
 
-        run_print_preflight(dest, gpages)
+        run_pdf_preflight(dest)
 
 
 if __name__ == "__main__":

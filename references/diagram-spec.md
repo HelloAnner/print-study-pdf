@@ -1,51 +1,74 @@
-# Editorial Color & 600 DPI Print-Calibrated Diagram Specification
+# Clean Modern Vector Diagram & Data Chart Specification
 
-Diagrams in `print-study-pdf` are authored as **standalone SVG** and compiled to **vector PDF** via `rsvg-convert -f pdf`. Every diagram must satisfy two simultaneous standards:
-1. **Refined on screen**: calm, publication-grade editorial color harmony.
-2. **Engineered for real 600–1200 DPI B&W laser printing**: readable physical font sizes after scaling to A4, unbroken strokes, halftone-clean tints, zero heavy solid dark blocks, and zero information loss when printed in grayscale.
+Diagrams and charts in `print-study-pdf` are authored as **standalone vector SVG** (or exported as vector SVG/PDF from plotting tools such as `mint`, Matplotlib, or ggplot2) and compiled to **lossless vector PDF** via `rsvg-convert -f pdf`. Every figure is designed for **crisp high-DPI digital reading and effortless annotation**—modern, airy, and refined (think **Apple Design, Nature Reviews, Edward Tufte, and Stripe Clean Docs**), without flashy gradients, heavy dark banners, drop-shadow clutter, or noisy hatch/stipple fills.
 
-## 1. Visual Principle: Mechanism First, Concrete Signal Only
+---
 
-- Represent **topology, causality, flow direction, boundaries, proportions, and state transitions** spatially.
-- Put hard signal inside diagrams: real module/service/protocol names, concrete thresholds/latencies/formulas, payload schemas, state labels, and decision outcomes (`✓` / `✗`).
-- **Zero hollow conceptual boxes**: never draw abstract buzzword diagrams made of vague labels such as `核心引擎`, `智能调度层`, `能力中台`, `数据闭环`, or `价值赋能` without real identifiers, numeric bounds, or concrete branching conditions. If a diagram cannot be populated with specific names, numbers, or state transitions, **omit the diagram completely**.
-- Fail-test: if removing borders and fills leaves a plain bullet list—or if swapping the topic name leaves the diagram unchanged—redesign it as a genuine domain-specific structural graphic, or drop it.
+## 1. Visual Principle: High Signal, Zero Buzzword Clutter
 
-## 2. Print-Calibrated 3-Hue Editorial Palette
+- Represent **architecture, causality, flow direction, state transitions, boundaries, and quantitative comparisons** spatially.
+- Populate every node, axis, and bar with hard signal: real module/service/protocol names, concrete thresholds, latencies, formulas, payload schemas, and explicit outcomes (`✓` / `✗`).
+- **Zero hollow conceptual boxes**: never draw abstract boxes filled with empty labels such as `核心引擎`, `智能调度层`, `能力中台`, `数据闭环`, or `价值赋能`. If a box cannot name a concrete component, number, or condition, redesign or omit it.
+- **Direct labeling over legend chasing**: label bars, branches, and zones directly so readers absorb the graphic immediately without bouncing back and forth to a legend.
 
-Laser printers use 1-bit halftoning: colors lighter than 94% luminance vanish or speckle, while colored text lighter than ~35% luminance prints fuzzy/dithered. Every token below is luminance-calibrated for real paper:
+---
 
-| Semantic Role | Text / Stroke (`L <= 34%`) | Halftone-Safe Wash (`L ~ 90–93%`) | Usage |
-| :--- | :--- | :--- | :--- |
-| **Primary Structure (Oxford Navy)** | `#16325B` (`L~20%`) | `#E6EDF5` (`L~91.5%`) | Zone headers (light wash + `2.4px` top Navy bar), primary flow, core borders |
-| **Target / Verified (Deep Teal)** | `#165B63` (`L~32%`) | `#E6F2F3` / `#D8ECEE` | Matched/visible nodes, target leaves, memory/cache hits |
-| **Blocked / Risk (Deep Rust)** | `#8F301B` (`L~27%`) | `#F7EAE6` (`L~92%`) | Blocked paths, conflicts, future/invalid states, latency bottlenecks |
-| **Neutral Ink & Borders** | `#111827` / `#273449` / `#475569` | `#EEF1F5` / `#F8FAFC` | Labels, secondary arrows; structural borders use `#94A3B8` (`L~65%`, never pale `#E2E8F0`!) |
+## 2. Calm, Harmonious Digital Palette (Matched to `print-study.sty`)
 
-### Anti-Heavy-Ink Rule (Mandatory)
-- **NEVER** draw wide solid black or dark-filled header banners, boxes, or large bars.
-- Style zone headers with a **light wash (`#E6EDF5`) + `2.4px` top Oxford Navy bar + bold Navy text**.
-- Dark inverted fills are allowed **only** on tiny micro-badges (`<= 18x18px` step indices `1, 2, 3` or compact status pills).
+Use whisper-light pastel fills paired with refined muted accent borders and crisp dark charcoal typography (`#18202C`). Never use heavy dark solid header banners, garish neon fills, or noisy diagonal hatch/dot-stipple patterns.
 
-## 3. Physical Print Scale & Typography Floor (Critical!)
+| Semantic Role | Accent / Text / Stroke | Whisper-Light Fill | Subtle Border | Usage |
+| :--- | :--- | :--- | :--- | :--- |
+| **Steel Blue (Primary Flow)** | `#1E3A5F` / `#2B5B9E` | `#F4F7FB` | `#CBD8E8` | Root/active nodes, primary flow arrows, decision steps, baseline bars |
+| **Sage Teal (Verified / Hit)** | `#1D6B73` | `#F3FAFA` / `#E3F4F4` | `#7CC0C4` | Matched/visible states, cache hits, optimal paths, target metrics |
+| **Warm Ochre (Concurrent / Caution)** | `#9A5B13` | `#FDFBF6` | `#DFC48C` | Concurrent/pending states, intermediate tiers, queues, warm paths |
+| **Muted Crimson (Blocked / Risk)** | `#A63437` / `#C4494D` | `#FDF7F7` / `#F7E4E5` | `#E2B8BA` | Blocked paths, conflicts, future/invalid states, latency bottlenecks |
+| **Neutral Ink & Surfaces** | `#18202C` / `#3B4758` / `#64748B` | `#FFFFFF` / `#F8FAFC` / `#F1F5F9` | `#D5DCE6` / `#E5E9F0` | Pure white canvas (`#FFFFFF`), soft `#F1F5F9` panel headers, crisp neutral text |
 
-On compact A4 (`left=18mm, right=16mm`), printable width is `176 mm = 499 pt`.
-- **Standard canvas width**: **`viewBox="0 0 700 H"`** (scale `0.713 pt/px`) or **`viewBox="0 0 640 H"`** (scale `0.78 pt/px`). Avoid oversized `900+ px` canvases that shrink text below readable paper sizes.
-- **Physical font floor (`>= 6.6–7.0 pt` printed on paper)**:
-  - On a `700px` canvas:
-    - Zone headers: **`11.0px–11.5px` Bold** (`~8.0 pt` physical)
-    - Primary node labels: **`9.8px–10.5px` Bold** (`~7.2–7.5 pt` physical)
-    - Metrics / code / legend: **`9.2px–9.8px`** (`~6.6–7.0 pt` physical — **never below `8.9px`!**)
-- **Minimum safe stroke width**: **`>= 0.9px`** (`~0.64 pt` physical) on a `700px` canvas so 600 DPI laser printers never drop hairlines.
-- **Font stacks** (list cross-platform sans/mono fonts with CJK coverage so both `rsvg-convert` and `cairosvg` resolve glyphs with full `ToUnicode` embedding across macOS, Linux, and Windows):
+---
+
+## 3. Clean Vector Craft & Geometry
+
+### Canvas & Typography Scale
+- **Recommended canvas width**: **`viewBox="0 0 820 H"`** or **`viewBox="0 0 800 H"`** for airy, legible proportions inside the `168mm` A4 body width.
+- **Outer canvas**: pure `#FFFFFF` background with `10–12px` outer margin so the figure blends seamlessly onto the white page without creating an extra box frame.
+- **Typography scale (on an `820px` canvas)**:
+  - Panel Header Title: **`12.0px–12.5px` Bold** (`#18202C` on soft `#F1F5F9` header strip with a small `3.5px` colored accent dot)
+  - Primary Node Title: **`10.5px–11.2px` Bold**
+  - Code / Metrics / Sublabels: **`9.6px–10.6px`**
+  - Edge Labels & Legend: **`9.4px–10.2px`**
+- **Cross-platform font stacks**:
   - Labels: `font-family="Noto Sans CJK SC, STHeiti, Inter, Helvetica Neue, sans-serif"`
-  - Code / metrics: `font-family="Maple Mono NF CN, JetBrains Mono, DejaVu Sans Mono, monospace"`
+  - Code / Metrics: `font-family="Maple Mono NF CN, JetBrains Mono, DejaVu Sans Mono, monospace"`
 
-## 4. Redundant Non-Color Encoding (Zero Information Loss in B&W)
+### Clean Rounded Geometry & Routing
+- **Refined corner radii**: `rx="8"` for outer panels, `rx="5"`–`6"` for inner cards/nodes, `rx="3"`–`4"` for status tags and chart bars.
+- **Flush light panel headers**: Draw a top-only rounded `<path>` (`M x+r,y H x+w-r Q x+w,y x+w,y+r V y+h H x V y+r Q x,y x+r,y Z`) filled with `#F1F5F9` and separated from the white panel body by a `1px` `#E2E8F0` bottom hairline.
+- **Zero drop-shadow clutter**: Keep vectors crisp, flat, and razor-sharp (`100%` vector paths and text) so figures look publication-clean at any zoom level and never distract from reader annotations.
+- **Smooth connectors**:
+  - Use orthogonal paths with rounded elbows (`Q` quadratic turns) or smooth cubic Bezier curves (`C`) rather than jagged sharp polylines.
+  - Keep strokes refined: `1.5px–1.7px` for primary paths, `1.4px` dashed (`4,2.5`) for backtrack/blocked paths, `1.0px` (`#D5DCE6`) for panel frames, and `1.1px` dotted (`3,3`) for subtle alignment guides.
 
-Always pair hue with at least one non-color visual channel:
-- **Stroke weight & dash**: solid `1.6px` primary path vs dashed `4,2` (`1.3px`) backtrack/blocked path vs dotted `2.5,2.5` (`0.9px`) boundary lines.
-- **Vector `<pattern>` textures** (calibrated for laser clarity):
-  - Diagonal hatch: `#A65543` (`1.15px`) on `#F7EAE6` background (with white `0.92` opacity text halo behind any overlaid text).
-  - Dot stipple: `#64748B` (`r=0.95`) on `#EEF3F8` background (with white `0.94` opacity text halo).
-- **Explicit symbols & arrowheads**: pair states with `✓`, `✗`, `★`, and filled vs hollow arrowheads.
+---
+
+## 4. Quantitative Data Charts (Benchmarks, Economics & Trends)
+
+Whenever a document presents numeric comparisons (latency percentiles, throughput scaling, cost structure, funnel conversion, timeline milestones), include a **clean publication-grade vector chart**:
+
+- **Chart craft rules**:
+  - **Zero chartjunk**: remove top and right spines; use whisper-light `#E5E9F0` horizontal guide rules; never use 3D effects or heavy frames.
+  - **Direct value labels**: print exact values (`0.05 ms`, `0.25 ms`, `8.0 ms`, `35%`) directly beside bar ends or line points in bold monospace/sans.
+  - **Calm semantic color coding**: highlight optimal/target series in Sage Teal (`#1D6B73`), baseline/primary series in Steel Blue (`#2B5B9E`), bottlenecks/regressions in Muted Crimson (`#C4494D`), and context series in Slate (`#94A3B8`).
+  - **Two authoring workflows**:
+    1. **Hand-crafted Vector SVG** (ideal for crisp horizontal bars, latency comparisons, waterfall/funnel breakdowns, and architecture diagrams with embedded mini-charts).
+    2. **Chart CLI / Plotting Script (`mint`, Matplotlib, ggplot2)**: for statistical plots, multi-series time series, scatter plots, or heatmaps, export directly to vector `.svg` or `.pdf` using matching hex tokens and embed via `\studyfigure`.
+
+---
+
+## 5. Pre-Flight Checklist for Every SVG Figure
+
+Before finalizing a document:
+1. Compile via `scripts/build_pdf.py --preview-dir ...` and inspect the rendered PDF page PNG visually via `read_file`.
+2. Confirm **zero text overflow or clipping** inside rounded boxes (keep `>= 10–14px` horizontal padding inside every node).
+3. Confirm **zero overlapping arrows and labels** and generous whitespace between panels (`>= 16px` gutters).
+4. Confirm calm, cohesive visual weight matching the clean gallery-white page.
