@@ -100,7 +100,7 @@ Pass options to `\usepackage[...]{print-study}`:
 
 ## End-to-End Workflow
 
-> **Composable workflow:** For complex technical monographs, RFCs, or post-mortems, apply `tech-narrative` (when available) first to lock the causal arc and concrete specifics. Then use `print-study-pdf` below to typeset the bilingual editorial A4 PDF with warm-stone storytelling diagrams.
+> **Composable workflow:** Pair with `tech-narrative` (for causal structure & concrete substance) and `editorial-diagram` (for unified Warm-Stone SVG/PNG diagrams and charts) before typesetting the final bilingual editorial A4 PDF below.
 
 ### Step 1: Concrete Fact Inventory & Narrative / Visual Blueprint (Before Writing `.tex`)
 1. **Inventory All Concrete Details**: List every hard fact, number, threshold, named system/tool/company, bug example, config/SQL, and failure mode from the source material.

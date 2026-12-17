@@ -2,7 +2,7 @@
 
 An [Agent Skill](https://agentskills.io/) that generates **clean, publication-grade, annotation-friendly bilingual A4 digital PDFs** modeled on **Anthropic Engineering's monograph aesthetic**—using **KOMA-Script (`scrartcl`) + Tectonic / XeLaTeX** and **warm-stone storytelling vector SVG diagrams & charts**.
 
-> **Composable workflow:** Pair with [`HelloAnner/tech-narrative`](https://github.com/HelloAnner/tech-narrative) to lock the causal technical arc and concrete substance first, then hand it to `print-study-pdf` for crisp bilingual A4 typesetting and warm-stone diagrams.
+> **Composable workflow:** Pair with [`HelloAnner/tech-narrative`](https://github.com/HelloAnner/tech-narrative) (causal technical narrative) and [`HelloAnner/editorial-diagram`](https://github.com/HelloAnner/editorial-diagram) (shared Warm-Stone SVG & Retina PNG diagrams/charts), then hand off to `print-study-pdf` for bilingual A4 typesetting.
 
 ---
 
