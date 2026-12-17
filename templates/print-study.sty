@@ -1,45 +1,36 @@
 % ============================================================================
-% print-study.sty — Bilingual Editorial A4 Monograph & Engineering Report Style
-% Engine: Tectonic / XeLaTeX (Unicode + OpenType CJK/Latin fonts)
+% print-study.sty — Pure English Digital Editorial A4 Monograph & Report Style
+% Engine: Tectonic / XeLaTeX (Unicode + OpenType Latin/Math/Mono fonts)
 % Design System:
-%   - Modeled on Anthropic Engineering long-form bilingual monographs:
-%     clean gallery-white canvas, zero noisy callout boxes or dark banners,
+%   - Modeled on Anthropic Engineering long-form technical monographs:
+%     pure gallery-white canvas, zero noisy callout boxes or dark banners,
 %     effortless reader annotation (Zotero/PDF highlights & drawn boxes).
-%   - Primary English prose paired cleanly with quiet left-bar Chinese
-%     companion translations (\bipara, \bilead, \bisection, \bisubsection,
-%     \biitem, \bifigure), plus full support for monolingual [en] or [zh].
-%   - Cross-platform CJK/Latin/Math/Mono typography with automatic fallbacks.
+%   - Strictly English-only editorial structure: clean masthead, numbered
+%     sections with two-tone hairline, crisp serif body prose, bold run-in
+%     lead-ins, frameless warm-stone vector figures, and clean zebra tables.
 % ============================================================================
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{print-study}[2026/12/17 v4.0 Bilingual Digital Editorial A4 Style]
+\ProvidesPackage{print-study}[2026/12/17 v5.0 English Digital Editorial A4 Style]
 
 % ----------------------------------------------------------------------------
-% 1. Package Options (Layout Modes & Language)
+% 1. Package Options (Layout Modes)
 % ----------------------------------------------------------------------------
 % Modes:
-%   study     (default): Balanced single-column editorial layout (164mm body)
-%   compact            : Higher-density single-column layout (176mm body)
-%   margin             : Wide-margin Tufte sidenote layout (135mm body + 58mm notes)
-%   twocol             : 2-column reference layout
-% Languages:
-%   bilingual (default): English-primary + quiet left-bar Chinese companion
-%   en                 : English-only (CJK still supported)
-%   zh                 : Chinese-only
-\newif\ifps@study     \ps@studytrue
-\newif\ifps@compact   \ps@compactfalse
-\newif\ifps@margin    \ps@marginfalse
-\newif\ifps@twocol    \ps@twocolfalse
-\newif\ifps@bilingual \ps@bilingualtrue
-\newif\ifps@english   \ps@englishtrue
+%   study   (default): Balanced single-column editorial layout (164mm body)
+%   compact          : Higher-density single-column layout (176mm body)
+%   margin           : Wide-margin Tufte sidenote layout (135mm body + 58mm notes)
+%   twocol           : 2-column executive/reference layout
+\newif\ifps@study   \ps@studytrue
+\newif\ifps@compact \ps@compactfalse
+\newif\ifps@margin  \ps@marginfalse
+\newif\ifps@twocol  \ps@twocolfalse
 
 \DeclareOption{study}{\ps@studytrue\ps@compactfalse\ps@marginfalse\ps@twocolfalse}
 \DeclareOption{compact}{\ps@studyfalse\ps@compacttrue\ps@marginfalse\ps@twocolfalse}
 \DeclareOption{margin}{\ps@studyfalse\ps@compactfalse\ps@margintrue\ps@twocolfalse}
 \DeclareOption{twocol}{\ps@studyfalse\ps@compactfalse\ps@marginfalse\ps@twocoltrue}
+\DeclareOption{en}{}      % Accepted silently (English-only by default)
 \DeclareOption{twoside}{} % Retained silently for backward compatibility
-\DeclareOption{bilingual}{\ps@bilingualtrue\ps@englishtrue}
-\DeclareOption{en}{\ps@bilingualfalse\ps@englishtrue}
-\DeclareOption{zh}{\ps@bilingualfalse\ps@englishfalse}
 \ProcessOptions\relax
 
 % ----------------------------------------------------------------------------
@@ -53,9 +44,9 @@
 \RequirePackage{lastpage}
 \RequirePackage{graphicx}
 \RequirePackage{float}
+\RequirePackage[section]{placeins}
 \RequirePackage{amsmath,amssymb}
 \RequirePackage{fontspec}
-\RequirePackage{xeCJK}
 \RequirePackage{unicode-math}
 \RequirePackage{microtype}
 \RequirePackage[table]{xcolor}
@@ -82,22 +73,19 @@
 % ----------------------------------------------------------------------------
 % 3. Gallery-White, Annotation-Friendly Editorial Palette
 % ----------------------------------------------------------------------------
-% Keeps 95%+ of the page pure white with crisp ink and whisper-light accents
-% so the reader's own Zotero highlights and drawn boxes always stand out.
-\definecolor{psInk}{HTML}{14171F}           % Deep editorial charcoal (English primary text)
-\definecolor{psZhInk}{HTML}{4A5568}         % Quiet slate ink (Chinese companion text)
-\definecolor{psInkSoft}{HTML}{334155}       % Secondary titles & English figure captions
-\definecolor{psMuted}{HTML}{64748B}         % Metadata, running headers, Chinese captions
-\definecolor{psZhRule}{HTML}{CBD5E1}        % Signature thin left bar for Chinese companion
-\definecolor{psBorder}{HTML}{D5DCE6}        % Fine structural border
-\definecolor{psRule}{HTML}{E5E9F0}          % Whisper-light divider hairline
+\definecolor{psInk}{HTML}{14171F}           % Deep editorial charcoal (primary body prose)
+\definecolor{psInkSoft}{HTML}{334155}       % Secondary prose, subtitles & figure captions
+\definecolor{psMuted}{HTML}{64748B}         % Metadata, running headers, code comments
+\definecolor{psLeadRule}{HTML}{CBD5E1}      % Subtle vertical accent rule for lead-in abstract
+\definecolor{psBorder}{HTML}{D5DCE6}        % Fine structural hairline
+\definecolor{psRule}{HTML}{E5E9F0}          % Whisper-light divider rule
 \definecolor{psRuleDark}{HTML}{94A3B8}      % Secondary accent hairline
 \definecolor{psSurface}{HTML}{F8FAFC}       % Barely-there cool surface (code, zebra rows)
 \definecolor{psSurfaceAlt}{HTML}{F1F5F9}    % Soft table header & inline-code tint
 
-% Warm Stone & Anthropic-Aligned Editorial Accents
-\definecolor{psPrimary}{HTML}{1E3A5F}       % Deep Steel Navy: masthead accent & section index
-\definecolor{psPrimaryLight}{HTML}{2B5B9E}  % Editorial Steel Blue: eyebrow, links, numbering
+% Warm-Stone-Aligned Editorial Accents
+\definecolor{psPrimary}{HTML}{1E3A5F}       % Deep Steel Navy: masthead rule & primary accent
+\definecolor{psPrimaryLight}{HTML}{2B5B9E}  % Editorial Steel Blue: eyebrow, links, section index
 \definecolor{psPrimarySoft}{HTML}{F4F7FB}   % Whisper ice tint
 \definecolor{psPrimaryBorder}{HTML}{CBD8E8} % Quiet steel hairline
 
@@ -120,12 +108,12 @@
 \definecolor{psVioletSoft}{HTML}{F8F7FC}    % Whisper lavender mist
 \definecolor{psVioletBorder}{HTML}{DCD7ED}  % Quiet lavender hairline
 
-% Warm Stone tokens (for matching diagrams & tables if needed)
-\definecolor{psStoneMat}{HTML}{E8E5DC}      % Warm stone diagram mat
-\definecolor{psStoneStage}{HTML}{FAF9F5}    % Warm cream-white stage
-\definecolor{psStonePanel}{HTML}{EAE7DF}    % Warm oatmeal sub-panel
+% Warm Stone reference tokens
+\definecolor{psStoneMat}{HTML}{E8E5DC}
+\definecolor{psStoneStage}{HTML}{FAF9F5}
+\definecolor{psStonePanel}{HTML}{EAE7DF}
 
-% Legacy & convenience aliases
+% Convenience & compatibility aliases
 \colorlet{psNavyDeep}{psPrimary}
 \colorlet{psTint}{psSurfaceAlt}
 \colorlet{psTintPrimary}{psPrimarySoft}
@@ -142,7 +130,7 @@
     a4paper, twoside=false,
     left=17mm, right=58mm,
     top=19mm, bottom=19mm,
-    headheight=16pt, headsep=6mm, footskip=8mm,
+    headheight=18pt, headsep=6mm, footskip=8.5mm,
     marginparwidth=43mm, marginparsep=5.5mm
   }
 \else\ifps@twocol
@@ -150,7 +138,7 @@
     a4paper, twoside=false,
     left=15mm, right=15mm,
     top=18mm, bottom=18mm,
-    headheight=16pt, headsep=5mm, footskip=7.5mm,
+    headheight=18pt, headsep=5mm, footskip=8mm,
     columnsep=7mm
   }
   \setlength{\columnseprule}{0.5pt}
@@ -160,10 +148,10 @@
     a4paper, twoside=false,
     left=17mm, right=17mm,
     top=18mm, bottom=18mm,
-    headheight=16pt, headsep=5.5mm, footskip=8mm
+    headheight=18pt, headsep=5.5mm, footskip=8mm
   }
 \else
-  % DEFAULT (`study`): Classic generous 164mm editorial reading measure (23mm L/R)
+  % DEFAULT (`study`): Generous 164mm editorial reading measure (23mm L/R)
   \geometry{
     a4paper, twoside=false,
     left=23mm, right=23mm,
@@ -171,17 +159,17 @@
     headheight=18pt, headsep=6.5mm, footskip=8.5mm
   }
 \fi\fi\fi
-\KOMAoptions{footheight=16pt}
+\KOMAoptions{footheight=18pt}
 
 % ----------------------------------------------------------------------------
-% 5. Typography & Cross-Platform Bilingual Font Pairing
+% 5. Typography & Cross-Platform Font Pairing (Latin Serif / Sans / Mono / Math)
 % ----------------------------------------------------------------------------
-% Latin Serif (Primary English Prose — Charter / Source Serif 4)
+% Serif (Primary Body Prose — Charter / Source Serif 4)
 \IfFontExistsTF{Charter}{%
-  \setmainfont{Charter}[Scale=0.97]%
+  \setmainfont{Charter}[Scale=0.98]%
 }{%
   \IfFontExistsTF{Source Serif 4}{%
-    \setmainfont{Source Serif 4}[Scale=0.97]%
+    \setmainfont{Source Serif 4}[Scale=0.98]%
   }{%
     \IfFontExistsTF{Noto Serif}{%
       \setmainfont{Noto Serif}[Scale=0.96]%
@@ -199,7 +187,7 @@
   }%
 }
 
-% Latin Sans (Masthead, Headings, Captions, Running Chrome)
+% Sans (Masthead, Headings, Captions, Tables, Running Chrome)
 \IfFontExistsTF{Helvetica Neue}{%
   \setsansfont{Helvetica Neue}[
     UprightFont    = {Helvetica Neue},
@@ -255,113 +243,6 @@
   }%
 }
 
-% CJK Serif (Chinese Companion Prose)
-\IfFontExistsTF{Noto Serif CJK SC}{%
-  \IfFontExistsTF{Kaiti SC}{%
-    \setCJKmainfont{Noto Serif CJK SC}[
-      UprightFont = {Noto Serif CJK SC},
-      BoldFont    = {Noto Serif CJK SC SemiBold},
-      ItalicFont  = {Kaiti SC},
-      Scale       = 0.96
-    ]%
-  }{%
-    \setCJKmainfont{Noto Serif CJK SC}[
-      UprightFont = {Noto Serif CJK SC},
-      BoldFont    = {Noto Serif CJK SC SemiBold},
-      Scale       = 0.96
-    ]%
-  }%
-}{%
-  \IfFontExistsTF{Source Han Serif SC}{%
-    \setCJKmainfont{Source Han Serif SC}[
-      UprightFont = {Source Han Serif SC},
-      BoldFont    = {Source Han Serif SC SemiBold},
-      Scale       = 0.96
-    ]%
-  }{%
-    \IfFontExistsTF{Songti SC}{%
-      \setCJKmainfont{Songti SC}[
-        UprightFont = {Songti SC},
-        BoldFont    = {Songti SC Bold},
-        ItalicFont  = {Kaiti SC},
-        Scale       = 0.96
-      ]%
-    }{%
-      \IfFontExistsTF{SimSun}{%
-        \setCJKmainfont{SimSun}[AutoFakeBold=2.0, Scale=0.96]%
-      }{%
-        \setCJKmainfont{FandolSong}[
-          UprightFont = {FandolSong-Regular},
-          BoldFont    = {FandolSong-Bold},
-          Scale       = 0.96
-        ]%
-      }%
-    }%
-  }%
-}
-
-% CJK Sans (Chinese Subheadings, Captions, Running Headers)
-\IfFontExistsTF{Noto Sans CJK SC}{%
-  \setCJKsansfont{Noto Sans CJK SC}[
-    UprightFont = {Noto Sans CJK SC},
-    BoldFont    = {Noto Sans CJK SC Bold},
-    Scale       = 0.93
-  ]%
-}{%
-  \IfFontExistsTF{Source Han Sans SC}{%
-    \setCJKsansfont{Source Han Sans SC}[
-      UprightFont = {Source Han Sans SC},
-      BoldFont    = {Source Han Sans SC Bold},
-      Scale       = 0.93
-    ]%
-  }{%
-    \IfFontExistsTF{STHeiti}{%
-      \IfFontExistsTF{Heiti SC Medium}{%
-        \setCJKsansfont{STHeiti}[
-          UprightFont = {STHeiti},
-          BoldFont    = {Heiti SC Medium},
-          Scale       = 0.94
-        ]%
-      }{%
-        \setCJKsansfont{STHeiti}[AutoFakeBold=1.8, Scale=0.94]%
-      }%
-    }{%
-      \IfFontExistsTF{Microsoft YaHei}{%
-        \setCJKsansfont{Microsoft YaHei}[Scale=0.93]%
-      }{%
-        \IfFontExistsTF{WenQuanYi Micro Hei}{%
-          \setCJKsansfont{WenQuanYi Micro Hei}[AutoFakeBold=1.8, Scale=0.93]%
-        }{%
-          \setCJKsansfont{FandolHei}[
-            UprightFont = {FandolHei-Regular},
-            BoldFont    = {FandolHei-Bold},
-            Scale       = 0.94
-          ]%
-        }%
-      }%
-    }%
-  }%
-}
-
-% CJK Monospace
-\IfFontExistsTF{Maple Mono NF CN}{%
-  \setCJKmonofont{Maple Mono NF CN}[Scale=0.83]%
-}{%
-  \IfFontExistsTF{Noto Sans Mono CJK SC}{%
-    \setCJKmonofont{Noto Sans Mono CJK SC}[Scale=0.84]%
-  }{%
-    \IfFontExistsTF{Sarasa Mono SC}{%
-      \setCJKmonofont{Sarasa Mono SC}[Scale=0.84]%
-    }{%
-      \IfFontExistsTF{Noto Sans CJK SC}{%
-        \setCJKmonofont{Noto Sans CJK SC}[Scale=0.85]%
-      }{%
-        \setCJKmonofont{FandolFang}[Scale=0.88]%
-      }%
-    }%
-  }%
-}
-
 % Math Font
 \IfFontExistsTF{STIX Two Math}{%
   \setmathfont{STIX Two Math}[Scale=MatchLowercase]%
@@ -385,32 +266,16 @@
 \newunicodechar{±}{\ensuremath{\pm}}
 \newunicodechar{×}{\ensuremath{\times}}
 
-\xeCJKsetup{
-  CJKecglue    = {\hskip 0.16em plus 0.08em minus 0.05em},
-  PunctStyle   = quanjiao,
-  AutoFakeBold = false
-}
-
-% Global text color & refined editorial reading rhythm
+% Global text color & crisp English reading rhythm
 \color{psInk}
-\ifps@english
-  \ifps@compact
-    \linespread{1.26}
-    \setlength{\parskip}{5.0pt plus 1.0pt minus 0.6pt}
-  \else
-    \linespread{1.34}
-    \setlength{\parskip}{6.0pt plus 1.2pt minus 0.6pt}
-  \fi
-  \hyphenpenalty=150
+\ifps@compact
+  \linespread{1.26}
+  \setlength{\parskip}{5.2pt plus 1.0pt minus 0.6pt}
 \else
-  \ifps@compact
-    \linespread{1.36}
-    \setlength{\parskip}{4.8pt plus 1.2pt minus 0.8pt}
-  \else
-    \linespread{1.42}
-    \setlength{\parskip}{5.6pt plus 1.4pt minus 0.8pt}
-  \fi
+  \linespread{1.34}
+  \setlength{\parskip}{6.5pt plus 1.2pt minus 0.6pt}
 \fi
+\hyphenpenalty=150
 \setlength{\parindent}{0pt}
 \widowpenalty=10000
 \clubpenalty=10000
@@ -419,8 +284,8 @@
 \emergencystretch=1.5em
 
 % Generous modern float proportions (prevents awkward half-empty pages)
-\setlength{\intextsep}{11pt plus 2pt minus 2pt}
-\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{13pt plus 2pt minus 2pt}
 \setlength{\abovecaptionskip}{6pt}
 \setlength{\belowcaptionskip}{4pt}
 \renewcommand{\topfraction}{0.88}
@@ -433,19 +298,17 @@
 % ----------------------------------------------------------------------------
 \newcommand{\ps@title}{Untitled Document}
 \newcommand{\ps@subtitle}{}
-\newcommand{\ps@titlezh}{}
 \newcommand{\ps@shorttitle}{}
 \newcommand{\ps@category}{}
 \newcommand{\ps@meta}{}
 
 \newcommand{\studytitle}[1]{\renewcommand{\ps@title}{#1}}
-\newcommand{\studytitlezh}[1]{\renewcommand{\ps@titlezh}{#1}}
 \newcommand{\studysubtitle}[1]{\renewcommand{\ps@subtitle}{#1}}
 \newcommand{\studyshorttitle}[1]{\renewcommand{\ps@shorttitle}{#1}}
 \newcommand{\studycategory}[1]{\renewcommand{\ps@category}{#1}}
 \newcommand{\studymeta}[1]{\renewcommand{\ps@meta}{#1}}
 
-% Quiet inline code span (borderless soft tint — zero visual clutter)
+% Borderless soft-tint inline code span (zero visual box clutter)
 \newcommand{\codeinline}[1]{%
   \tikz[baseline=(c.base)]{
     \node[
@@ -457,7 +320,7 @@
   }%
 }
 
-% Editorial key-term emphasis (crisp bold charcoal/navy)
+% Editorial key-term emphasis
 \newcommand{\keyterm}[1]{{\bfseries\color{psInk}#1}}
 
 % Quiet micro-badge & understated status tag (use sparingly)
@@ -484,14 +347,8 @@
 }
 
 % ----------------------------------------------------------------------------
-% 7. Clean Bilingual Editorial Masthead (\makestudyheader)
+% 7. Clean English Editorial Masthead (\makestudyheader)
 % ----------------------------------------------------------------------------
-% Reference layout:
-%   CATEGORY · TOPIC · DATE  (small uppercase steel-blue sans)
-%   English Main Title       (20pt bold charcoal sans)
-%   中文副标题 / 译题          (13pt bold deep-navy CJK sans, optional)
-%   Metadata line            (8pt muted sans, optional)
-%   ─── two-tone accent rule ──────────────────────────
 \NewDocumentCommand{\makestudyheader}{O{clean}}{%
   \thispagestyle{plain.scrheadings}%
   \begingroup
@@ -499,19 +356,10 @@
     \ifdefempty{\ps@category}{}{%
       {\raggedright\sffamily\bfseries\fontsize{8.0}{10}\selectfont\color{psPrimaryLight}\ps@category\par\vspace{6pt}}%
     }%
-    {\raggedright\sffamily\bfseries\fontsize{20}{25}\selectfont\color{psInk}\ps@title\par}%
-    \ifdefempty{\ps@titlezh}{%
-      \ifdefempty{\ps@subtitle}{}{%
-        \vspace{5pt}%
-        {\raggedright\sffamily\fontsize{10.4}{14.2}\selectfont\color{psInkSoft}\ps@subtitle\par}%
-      }%
-    }{%
+    {\raggedright\sffamily\bfseries\fontsize{20.5}{25.5}\selectfont\color{psInk}\ps@title\par}%
+    \ifdefempty{\ps@subtitle}{}{%
       \vspace{5pt}%
-      {\raggedright\sffamily\bfseries\fontsize{12.8}{16.8}\selectfont\color{psPrimary}\ps@titlezh\par}%
-      \ifdefempty{\ps@subtitle}{}{%
-        \vspace{4pt}%
-        {\raggedright\sffamily\fontsize{9.6}{13.2}\selectfont\color{psInkSoft}\ps@subtitle\par}%
-      }%
+      {\raggedright\sffamily\fontsize{10.6}{14.5}\selectfont\color{psInkSoft}\ps@subtitle\par}%
     }%
     \ifdefempty{\ps@meta}{}{%
       \vspace{6pt}%
@@ -547,23 +395,23 @@
 \ofoot[\ps@pagestr]{\ps@pagestr}
 
 % ----------------------------------------------------------------------------
-% 9. Bilingual & Monolingual Sectioning Hierarchy
+% 9. Refined English Sectioning Hierarchy
 % ----------------------------------------------------------------------------
 \setcounter{secnumdepth}{3}
 
-\setkomafont{section}{\sffamily\bfseries\fontsize{12.6}{15.8}\selectfont\color{psInk}}
-\setkomafont{subsection}{\sffamily\bfseries\fontsize{10.5}{13.8}\selectfont\color{psInk}}
+\setkomafont{section}{\sffamily\bfseries\fontsize{12.8}{16}\selectfont\color{psInk}}
+\setkomafont{subsection}{\sffamily\bfseries\fontsize{10.6}{13.8}\selectfont\color{psInk}}
 \setkomafont{subsubsection}{\sffamily\bfseries\fontsize{9.6}{12.8}\selectfont\color{psInkSoft}}
 \setkomafont{paragraph}{\sffamily\bfseries\fontsize{9.8}{12.8}\selectfont\color{psInk}}
 
 \RedeclareSectionCommand[
   beforeskip=-15pt plus -3pt minus -2pt,
-  afterskip=6pt plus 1.5pt
+  afterskip=6.5pt plus 1.5pt
 ]{section}
 
 \RedeclareSectionCommand[
   beforeskip=-10pt plus -2pt minus -1pt,
-  afterskip=4pt plus 1pt
+  afterskip=4.5pt plus 1pt
 ]{subsection}
 
 \RedeclareSectionCommand[
@@ -591,151 +439,22 @@
   }%
 }
 
-% Bilingual Section: \bisection{English Title}{中文标题}
-% Renders:
-%   01 English Title
-%   中文标题
-%   ─── short accent + whisper divider ───
-% And sets the running right-header to "1 中文标题" (or English if #2 empty).
-\NewDocumentCommand{\bisection}{m m}{%
-  \needspace{6\baselineskip}%
-  \par\vspace{14pt plus 3pt minus 2pt}%
-  \refstepcounter{section}%
-  \ifstrempty{#2}{%
-    \addcontentsline{toc}{section}{\protect\numberline{\thesection}#1}%
-    \markboth{\thesection\enspace #1}{\thesection\enspace #1}%
-  }{%
-    \addcontentsline{toc}{section}{\protect\numberline{\thesection}#1 — #2}%
-    \markboth{\thesection\enspace #2}{\thesection\enspace #2}%
-  }%
-  \begingroup
-    \setlength{\parskip}{0pt}%
-    {\raggedright\sffamily\bfseries\fontsize{12.6}{15.8}\selectfont%
-      {\color{psPrimaryLight}\ifnum\value{section}<10 0\fi\thesection}\hspace{6.5pt}{\color{psInk}#1}\par}%
-    \ifstrempty{#2}{}{%
-      \vspace{2.5pt}%
-      {\raggedright\sffamily\bfseries\fontsize{10.0}{13.2}\selectfont\color{psPrimary}#2\par}%
-    }%
-    \nobreak\nointerlineskip\vspace{4.5pt}%
-    \noindent\begin{tikzpicture}
-      \fill[psPrimaryLight] (0,0) rectangle (16mm,1.2pt);
-      \fill[psRule] (16mm,0.35pt) rectangle (\linewidth,0.85pt);
-    \end{tikzpicture}\par
-    \nobreak\vspace{6pt}%
-  \endgroup
-  \@afterheading
-}
-
-% Bilingual Subsection: \bisubsection{English Subtitle}{中文小节}
-\NewDocumentCommand{\bisubsection}{m m}{%
-  \needspace{4.5\baselineskip}%
-  \par\vspace{10pt plus 2pt minus 1pt}%
-  \refstepcounter{subsection}%
-  \ifstrempty{#2}{%
-    \addcontentsline{toc}{subsection}{\protect\numberline{\thesubsection}#1}%
-  }{%
-    \addcontentsline{toc}{subsection}{\protect\numberline{\thesubsection}#1 — #2}%
-  }%
-  \begingroup
-    \setlength{\parskip}{0pt}%
-    {\raggedright\sffamily\bfseries\fontsize{10.5}{13.6}\selectfont%
-      {\color{psPrimary}\thesubsection}\hspace{5.5pt}{\color{psInk}#1}\par}%
-    \ifstrempty{#2}{}{%
-      \vspace{2pt}%
-      {\raggedright\sffamily\bfseries\fontsize{9.2}{12.2}\selectfont\color{psPrimary!90!psInkSoft}#2\par}%
-    }%
-    \nobreak\vspace{4.5pt}%
-  \endgroup
-  \@afterheading
-}
-
 % ----------------------------------------------------------------------------
-% 10. Signature Bilingual Paired-Block Components (English Top + Quiet Chinese Below)
+% 10. Clean Lists (enumitem)
 % ----------------------------------------------------------------------------
-% 10.1 Quiet Left-Bar Chinese Companion Box (used internally by \bipara & \zhnote)
-\newtcolorbox{ps@zhbar}{
-  enhanced, breakable,
-  lines before break=2,
-  colback=white,
-  frame hidden,
-  sharp corners,
-  borderline west={1.5pt}{0pt}{psZhRule},
-  boxsep=0pt,
-  left=9pt, right=0pt, top=0.5pt, bottom=0.5pt,
-  before skip=3.2pt,
-  after skip=8.5pt plus 1.5pt minus 1pt,
-  fontupper=\fontsize{9.2}{14.4}\selectfont\color{psZhInk},
-  parbox=false
-}
-
-% Standalone Chinese companion block (if writing raw English paragraphs followed by \zhnote{...})
-\newcommand{\zhnote}[1]{%
-  \begin{ps@zhbar}#1\end{ps@zhbar}%
-}
-
-% Core Bilingual Paragraph: \bipara{English prose (supports \textbf{Lead.} etc.)}{中文对照}
-% Keeps English paragraph attached to the start of its Chinese companion across page breaks.
-\NewDocumentCommand{\bipara}{+m +m}{%
-  \par{\color{psInk}#1\par}%
-  \ifstrempty{#2}{}{%
-    \nopagebreak[4]%
-    \begin{ps@zhbar}#2\end{ps@zhbar}%
-  }%
-}
-
-% Opening Bilingual Lead / Abstract Block: \bilead{English abstract}{中文导语}
-\NewDocumentCommand{\bilead}{+m +m}{%
-  \begin{tcolorbox}[
-    enhanced, breakable,
-    colback=white,
-    frame hidden,
-    sharp corners,
-    borderline west={2.0pt}{0pt}{psZhRule},
-    boxsep=0pt,
-    left=11pt, right=4pt, top=2.5pt, bottom=2.5pt,
-    before skip=2pt, after skip=10pt,
-    parbox=false
-  ]
-    {\fontsize{10.1}{15.2}\selectfont\color{psInk}#1\par}%
-    \ifstrempty{#2}{}{%
-      \vspace{5pt}%
-      {\fontsize{9.3}{14.6}\selectfont\color{psZhInk}#2\par}%
-    }%
-  \end{tcolorbox}%
-}
-
-% Bilingual Editorial Bullet List:
-%   \begin{bilist}
-%     \biitem{Checkpointing.}{Both API versions handle a request...}{检查点（Checkpointing）。两个版本...}
-%   \end{bilist}
-\newenvironment{bilist}{%
-  \begin{itemize}[leftmargin=1.35em, itemsep=6pt, topsep=4pt, parsep=2pt]%
-}{%
-  \end{itemize}%
-}
-
-\NewDocumentCommand{\biitem}{m +m +m}{%
-  \item {\textbf{\color{psInk}#1} {\color{psInk}#2}}%
-  \ifstrempty{#3}{}{%
-    \par\vspace{2.5pt}%
-    {\fontsize{9.2}{14.2}\selectfont\color{psZhInk}#3}%
-  }%
-}
-
-% Clean Modern Lists (for standard itemize/enumerate)
 \setlist{
-  topsep=3.5pt,
+  topsep=4pt,
   partopsep=0pt,
-  parsep=1.5pt,
-  itemsep=2.5pt,
-  leftmargin=1.55em
+  parsep=2pt,
+  itemsep=4pt,
+  leftmargin=1.45em
 }
 \setlist[itemize,1]{label=\raisebox{0.18ex}{\tiny\color{psPrimary}$\blacksquare$}}
 \setlist[itemize,2]{label=\raisebox{0.12ex}{\scriptsize\color{psMuted}$\bullet$}}
 \setlist[enumerate,1]{label=\sffamily\bfseries\color{psPrimaryLight}\arabic*.}
 
 % ----------------------------------------------------------------------------
-% 11. Bilingual Figures & Clean Editorial Tables
+% 11. Frameless Warm-Stone Figures & Clean Editorial Tables
 % ----------------------------------------------------------------------------
 \captionsetup{
   font={sf,small},
@@ -745,64 +464,47 @@
   justification=raggedright,
   singlelinecheck=false
 }
-\ifps@english
-  \renewcommand{\figurename}{Figure}
-  \renewcommand{\tablename}{Table}
-  \renewcommand{\lstlistingname}{Listing}
-\else
-  \renewcommand{\figurename}{图}
-  \renewcommand{\tablename}{表}
-  \renewcommand{\lstlistingname}{代码}
-\fi
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Table}
+\renewcommand{\lstlistingname}{Listing}
 
-% Signature Bilingual Figure:
-%   \bifigure[0.96\linewidth]{figures/fig1.pdf}{English narrative caption.\label{fig:1}}{中文对照图注。}
-% Renders frameless warm-stone graphic + clean English caption + Chinese caption underneath.
-\NewDocumentCommand{\bifigure}{O{0.96\linewidth} m +m +m}{%
-  \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=#1]{#2}\par
-    \vspace{5pt}
-    \refstepcounter{figure}%
-    \begin{minipage}{\linewidth}
-      \raggedright
-      {\sffamily\fontsize{8.5}{12.2}\selectfont\color{psInkSoft}{\bfseries\color{psPrimary}Figure~\thefigure.}\enspace #3\par}%
-      \ifstrempty{#4}{}{%
-        \vspace{2.5pt}%
-        {\sffamily\fontsize{8.3}{12.0}\selectfont\color{psMuted}#4\par}%
-      }%
-    \end{minipage}
-  \end{figure}
-}
-
-% Standard Monolingual Figure (kept for [zh]/[en] compatibility)
-\NewDocumentCommand{\studyfigure}{s O{\linewidth} m m g}{%
+% Clean Frameless Figure Block (\studyfigure[0.97\linewidth]{figures/fig1.pdf}{Narrative caption.\label{fig:1}})
+\NewDocumentCommand{\studyfigure}{s O{0.97\linewidth} m +m g}{%
   \begin{figure}[htbp]
     \IfBooleanTF{#1}{%
       \ifps@margin
         \begin{addmargin}[0mm]{-26mm}
           \centering
           \includegraphics[width=#2]{#3}\par
-          \vspace{3pt}
-          \caption{#4}%
-          \IfValueT{#5}{\vspace{-3pt}{\raggedright\sffamily\fontsize{7.9}{10.8}\selectfont\color{psMuted}#5\par}}%
+          \vspace{5pt}
+          \refstepcounter{figure}%
+          \begin{minipage}{\linewidth}
+            \raggedright
+            {\sffamily\fontsize{8.5}{12.4}\selectfont\color{psInkSoft}{\bfseries\color{psPrimary}Figure~\thefigure.}\enspace #4\par}%
+            \IfValueT{#5}{\vspace{2pt}{\sffamily\fontsize{8.0}{11.2}\selectfont\color{psMuted}#5\par}}%
+          \end{minipage}
         \end{addmargin}
       \else
         \centering
         \includegraphics[width=#2]{#3}\par
-        \vspace{3pt}
-        \caption{#4}%
-        \IfValueT{#5}{\vspace{-3pt}{\raggedright\sffamily\fontsize{7.9}{10.8}\selectfont\color{psMuted}#5\par}}%
+        \vspace{5pt}
+        \refstepcounter{figure}%
+        \begin{minipage}{\linewidth}
+          \raggedright
+          {\sffamily\fontsize{8.5}{12.4}\selectfont\color{psInkSoft}{\bfseries\color{psPrimary}Figure~\thefigure.}\enspace #4\par}%
+          \IfValueT{#5}{\vspace{2pt}{\sffamily\fontsize{8.0}{11.2}\selectfont\color{psMuted}#5\par}}%
+        \end{minipage}
       \fi
     }{%
       \centering
       \includegraphics[width=#2]{#3}\par
-      \vspace{3pt}
-      \caption{#4}%
-      \IfValueT{#5}{%
-        \vspace{-3pt}%
-        {\raggedright\sffamily\fontsize{7.9}{10.8}\selectfont\color{psMuted}#5\par}%
-      }%
+      \vspace{5pt}
+      \refstepcounter{figure}%
+      \begin{minipage}{\linewidth}
+        \raggedright
+        {\sffamily\fontsize{8.5}{12.4}\selectfont\color{psInkSoft}{\bfseries\color{psPrimary}Figure~\thefigure.}\enspace #4\par}%
+        \IfValueT{#5}{\vspace{2pt}{\sffamily\fontsize{8.0}{11.2}\selectfont\color{psMuted}#5\par}}%
+      \end{minipage}
     }%
   \end{figure}
 }
@@ -835,19 +537,21 @@
 }
 
 % ----------------------------------------------------------------------------
-% 12. Optional Quiet Editorial Components (Use Sparingly — Prefer Clean Prose + Diagrams)
+% 12. Editorial Lead-In & Optional Quiet Components
+%     (Default monographs stay box-free: clean prose + warm-stone figures)
 % ----------------------------------------------------------------------------
-\ifps@english
-  \newcommand{\ps@lblsummarytitle}{Executive Summary}
-  \newcommand{\ps@lblconcepttitle}{Core Mechanism}
-  \newcommand{\ps@lblpitfalltitle}{Boundaries \& Failure Modes}
-  \newcommand{\ps@lblinsighttitle}{Key Trade-Off \& Insight}
-\else
-  \newcommand{\ps@lblsummarytitle}{核心结论}
-  \newcommand{\ps@lblconcepttitle}{核心机制}
-  \newcommand{\ps@lblpitfalltitle}{边界条件与工程约束}
-  \newcommand{\ps@lblinsighttitle}{关键权衡与洞察}
-\fi
+\newtcolorbox{leadbox}{
+  enhanced, breakable,
+  colback=white,
+  frame hidden,
+  sharp corners,
+  borderline west={2.0pt}{0pt}{psLeadRule},
+  boxsep=0pt,
+  left=11pt, right=4pt, top=2.5pt, bottom=2.5pt,
+  before skip=2pt, after skip=10pt,
+  fontupper=\fontsize{10.2}{15.4}\selectfont\color{psInkSoft},
+  parbox=false
+}
 
 \tcbset{
   psQuietBase/.style={
@@ -865,7 +569,7 @@
   }
 }
 
-\newtcolorbox{summarybox}[1][\ps@lblsummarytitle]{
+\newtcolorbox{summarybox}[1][Executive Summary]{
   psQuietBase,
   colback=psPrimarySoft,
   borderline west={2.2pt}{0pt}{psPrimaryLight},
@@ -876,7 +580,7 @@
   title={#1}
 }
 
-\newtcolorbox{conceptbox}[1][\ps@lblconcepttitle]{
+\newtcolorbox{conceptbox}[1][Core Mechanism]{
   psQuietBase,
   colback=white,
   borderline west={2.2pt}{0pt}{psTeal},
@@ -885,7 +589,7 @@
   title={#1}
 }
 
-\newtcolorbox{pitfallbox}[1][\ps@lblpitfalltitle]{
+\newtcolorbox{pitfallbox}[1][Boundaries \& Failure Modes]{
   psQuietBase,
   colback=psAlertSoft!65!white,
   borderline west={2.2pt}{0pt}{psAlert},
@@ -896,7 +600,7 @@
   title={#1}
 }
 
-\newtcolorbox{insightbox}[1][\ps@lblinsighttitle]{
+\newtcolorbox{insightbox}[1][Key Trade-Off \& Insight]{
   psQuietBase,
   colback=psAmberSoft,
   borderline west={2.2pt}{0pt}{psAmberBright},
@@ -911,17 +615,6 @@
   borderline west={2.0pt}{0pt}{psTeal},
   left=11pt, right=10pt, top=6pt, bottom=6pt,
   before upper={\ifstrempty{#1}{}{{\sffamily\bfseries\fontsize{8.8}{11}\selectfont\color{psTeal}#1}\par\vspace{2pt}}}
-}
-
-\newtcolorbox{leadbox}{
-  enhanced, breakable,
-  colback=white,
-  frame hidden,
-  sharp corners,
-  borderline west={2.0pt}{0pt}{psZhRule},
-  left=11pt, right=6pt, top=3pt, bottom=3pt,
-  before skip=2pt, after skip=8pt,
-  fontupper=\fontsize{10.1}{15.2}\selectfont\color{psInkSoft}
 }
 
 \newtcolorbox{pullquote}[1][]{
@@ -1041,11 +734,7 @@
       #2%
     }%
   \else
-    \ifps@english
-      {\sffamily\fontsize{8.2}{10.6}\selectfont\color{psMuted} (\ifstrempty{#1}{}{#1: }#2)}%
-    \else
-      {\sffamily\fontsize{8.2}{10.6}\selectfont\color{psMuted}（\ifstrempty{#1}{}{#1：}#2）}%
-    \fi
+    {\sffamily\fontsize{8.2}{10.6}\selectfont\color{psMuted} (\ifstrempty{#1}{}{#1: }#2)}%
   \fi
 }
 

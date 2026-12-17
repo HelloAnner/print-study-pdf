@@ -1,60 +1,49 @@
 % ============================================================================
-% Bilingual Editorial A4 Monograph — Default Starter Skeleton ([study,bilingual])
-% English-primary prose + quiet left-bar Chinese companion + warm-stone SVGs
+% English Editorial A4 Monograph — Default Starter Skeleton ([study])
+% Pure English prose + warm-stone storytelling vector SVG diagrams & charts
 % Compile via: python3 <skill-dir>/scripts/build_pdf.py <this.tex> -o out.pdf
 % ============================================================================
 \documentclass[fontsize=10pt,paper=a4]{scrartcl}
-\usepackage[study,bilingual]{print-study}
+\usepackage[study]{print-study}
 
 \studycategory{ENGINEERING MONOGRAPH · 2026-12-17}
 \studytitle{Main Document Title: Direct Engineering Subject}
-\studytitlezh{主标题中文对照：直击核心工程主题}
-\studymeta{Published: 2026-12-17 \enspace · \enspace Scope: Systems Architecture \enspace · \enspace Bilingual Edition (English + 中文对照)}
-\studyshorttitle{2026-12-17 · 主标题短名称}
+\studysubtitle{Concise scope statement grounding the architecture, metrics, and failure boundaries}
+\studymeta{Published: 2026-12-17 \enspace · \enspace Scope: Production Systems}
+\studyshorttitle{2026-12-17 · Short Running Header}
 
 \begin{document}
 \makestudyheader
 
-\bilead
-  {Open with a crisp, concrete summary of the core mechanism and measurable outcome—naming the exact system, the primary tension, and the empirical result.}
-  {开篇用一两句话直击核心机制与量化结果：点明具体系统、核心工程矛盾以及实测收益，不写空泛导语。}
+\begin{leadbox}
+Open with a crisp, concrete summary of the core mechanism and measurable outcome—naming the exact system, the governing tension, and the empirical result.
+\end{leadbox}
 
-\bipara
-  {Begin with a sharp first-principles mental model, then flip it to expose the real-world tension. Anchor the stakes with concrete numbers (traffic growth, latency ceiling, error rate, or cost) rather than abstract slogans.}
-  {以直观的第一性原理心智模型起笔，随即翻转揭示生产系统中的真实张力；用具体量化指标（流量增幅、延迟上限、故障率或成本）锚定背景，严禁泛泛而谈。}
+Begin with a sharp first-principles mental model, then flip it to expose the live-system tension. Anchor the stakes with concrete numbers (traffic growth, latency ceiling, error rate, or unit cost) rather than abstract slogans.
 
-\bisection{Why the existing design hit its ceiling}{为什么原有设计触及瓶颈}
+\section{Why the existing design hit its ceiling}
 
-\bipara
-  {Explain why the legacy choice originally made sense, and what changed as scale or complexity grew. Show the concrete bottleneck in the hot path.}
-  {先交代历史方案在早期为何合理，再说明随着流量或业务复杂度演进后，热路径上的具体性能或可靠性瓶颈如何暴露。}
+Explain why the legacy choice originally made sense, and what changed as scale or complexity grew. Show the concrete bottleneck in the hot path with real units and parameters.
 
-\bisubsection{Why the incremental fix wasn't enough}{为什么渐进式修补不够用}
+\subsection{Why the incremental fix wasn't enough}
 
-\bipara
-  {\textbf{The textbook approach added hidden overhead.} Quantify what happened when trying the obvious partial fix (e.g., only 8--10\% improvement while introducing extra boundary crossings or operational complexity).}
-  {标准教科书式的局部优化引入了隐性开销。量化说明尝试局部改造后的真实结果（例如仅换来 8--10\% 收益，却制造了额外的跨界开销或运维复杂度）。}
+\textbf{The textbook approach added hidden overhead.} Quantify what happened when attempting the obvious partial fix (e.g., cutting CPU by only 8--10\% while forcing extra boundary crossings or operational complexity).
 
-% Pair each major turning point with a warm-stone Anthropic-style SVG diagram:
-% \bifigure[0.97\linewidth]{figures/fig1-pipeline.pdf}
+% Pair each major turning point with a warm-stone editorial SVG diagram:
+% \studyfigure[0.97\linewidth]{figures/fig1-pipeline.pdf}
 %   {Concise narrative caption describing what the reader sees in the graphic.\label{fig:pipeline}}
-%   {简洁准确的中文图注，直接解释图中展示的机制与关键标记。}
 
-\bisection{Core mechanism and verification}{核心机制与验证路径}
+\section{Core mechanisms and verification}
 
-\begin{bilist}
-  \biitem{Mechanism A (Concrete Name).}
-    {State the exact component, data structure, or rule and how it isolates the root cause.}
-    {机制 A（具体名称）。写清精确的组件、数据结构或判定规则，以及它如何隔离根因。}
-  \biitem{Mechanism B (Concrete Name).}
-    {State the quantitative threshold, failure boundary, and fallback behavior.}
-    {机制 B（具体名称）。写清具体量化阈值、失效边界与兜底路径。}
-\end{bilist}
+Break the solution into 2--3 orthogonal mechanisms and anchor each with exact parameters, data structures, or state traces:
 
-\bisection{Lessons learned}{核心工程启示}
+\begin{itemize}
+  \item \textbf{Mechanism A (Concrete Name).} State the exact component, data structure, or rule and how it isolates the root cause.
+  \item \textbf{Mechanism B (Concrete Name).} State the quantitative threshold, failure boundary, and fallback path.
+\end{itemize}
 
-\bipara
-  {\textbf{State a crisp, falsifiable engineering principle.} Back it immediately with concrete evidence and numbers from the preceding sections so it passes the Subject-Swap Test.}
-  {提炼一条清晰、可证伪的工程原则，并立即用前文的真实数据与案例佐证，确保换一个主题便不再成立。}
+\section{Lessons learned}
+
+\textbf{State a crisp, falsifiable engineering principle.} Back it immediately with concrete evidence and numbers from the preceding sections so it passes the Subject-Swap Test.
 
 \end{document}

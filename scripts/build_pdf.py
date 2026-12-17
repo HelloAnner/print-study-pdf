@@ -136,8 +136,6 @@ def check_environment() -> int:
                 ("Latin Serif", ["Charter", "Source Serif 4", "Noto Serif", "Georgia", "Liberation Serif"]),
                 ("Latin Sans ", ["Helvetica Neue", "Inter", "Noto Sans", "Liberation Sans", "Arial"]),
                 ("Monospace  ", ["Maple Mono NF CN", "JetBrains Mono", "Fira Code", "Cascadia Mono", "DejaVu Sans Mono", "Menlo"]),
-                ("CJK Serif  ", ["Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun"]),
-                ("CJK Sans   ", ["Noto Sans CJK SC", "Source Han Sans SC", "STHeiti", "Microsoft YaHei", "WenQuanYi Micro Hei"]),
                 ("Math       ", ["STIX Two Math", "Libertinus Math"]),
             ]
             print("[Font Resolution Preview]")

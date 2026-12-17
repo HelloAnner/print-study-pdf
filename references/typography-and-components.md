@@ -1,107 +1,87 @@
-# Typography & Component Reference (`print-study.sty` v4.0)
+# Typography & Component Reference (`print-study.sty` v5.0)
 
-## 1. Cross-Platform Bilingual Font Architecture
+## 1. Cross-Platform English Font Architecture
 
 `print-study.sty` uses layered `\IfFontExistsTF` fallbacks so the exact same `.tex` source compiles cleanly on macOS, Linux, and Windows:
 
-| Slot | Latin / Math Fallback Chain | CJK Fallback Chain | Purpose |
-| :--- | :--- | :--- | :--- |
-| Main (Serif) | `Charter` $\to$ `Source Serif 4` $\to$ `Noto Serif` $\to$ `Georgia` $\to$ `Liberation Serif` $\to$ `TeX Gyre Termes` | `Noto Serif CJK SC` $\to$ `Source Han Serif SC` $\to$ `Songti SC` $\to$ `SimSun` $\to$ `FandolSong` | English primary prose (`#14171F`) & Chinese companion prose (`#4A5568`) |
-| Sans | `Helvetica Neue` $\to$ `Inter` $\to$ `Noto Sans` $\to$ `Liberation Sans` $\to$ `Arial` $\to$ `TeX Gyre Heros` | `Noto Sans CJK SC` $\to$ `Source Han Sans SC` $\to$ `STHeiti`/`Heiti SC Medium` $\to$ `Microsoft YaHei` $\to$ `WenQuanYi Micro Hei` $\to$ `FandolHei` | Masthead, headings, figure captions, running headers, table headers |
-| Monospace | `Maple Mono NF CN` $\to$ `JetBrains Mono` $\to$ `Fira Code` $\to$ `Cascadia Mono` $\to$ `DejaVu Sans Mono` $\to$ `Menlo` $\to$ `Latin Modern Mono` | `Maple Mono NF CN` $\to$ `Noto Sans Mono CJK SC` $\to$ `Sarasa Mono SC` $\to$ `Noto Sans CJK SC` $\to$ `FandolFang` | Inline code spans, code blocks, SQL/CLI, aligned metrics |
-| Math | `STIX Two Math` $\to$ `Libertinus Math` $\to$ `Latin Modern Math` | — | Equations, operators, subscripts/superscripts |
+| Slot | Fallback Chain | Purpose |
+| :--- | :--- | :--- |
+| Main (Serif) | `Charter` $\to$ `Source Serif 4` $\to$ `Noto Serif` $\to$ `Georgia` $\to$ `Liberation Serif` $\to$ `TeX Gyre Termes` | Primary body prose (`#14171F`) — warm, authoritative screen readability |
+| Sans | `Helvetica Neue` $\to$ `Inter` $\to$ `Noto Sans` $\to$ `Liberation Sans` $\to$ `Arial` $\to$ `TeX Gyre Heros` | Masthead, headings, figure captions, running headers, table headers |
+| Monospace | `Maple Mono NF CN` $\to$ `JetBrains Mono` $\to$ `Fira Code` $\to$ `Cascadia Mono` $\to$ `DejaVu Sans Mono` $\to$ `Menlo` $\to$ `Latin Modern Mono` | Inline code spans, code blocks, SQL/CLI, aligned metrics |
+| Math | `STIX Two Math` $\to$ `Libertinus Math` $\to$ `Latin Modern Math` | Equations, operators, subscripts/superscripts |
 
 Run `python3 scripts/build_pdf.py --check-env` to inspect font resolution on your current host.
 
 ---
 
-## 2. Bilingual Masthead & Running Chrome
+## 2. Clean Editorial Masthead & Running Chrome
 
 ```latex
 \studycategory{SYSTEMS ENGINEERING · 2026-12-17}
 \studytitle{Migrating a High-Throughput API Without Downtime}
-\studytitlezh{高吞吐 API 无停机迁移工程实践}
-\studymeta{Published: 2026-12-17 \enspace · \enspace Bilingual Edition (English + 中文对照)}
-\studyshorttitle{2026-12-17 · 高吞吐 API 无停机迁移}
+\studysubtitle{Optional concise scope statement grounding the architecture and metrics}
+\studymeta{Published: 2026-12-17 \enspace · \enspace Scope: Production Infrastructure}
+\studyshorttitle{2026-12-17 · High-Throughput API Migration}
 
 \begin{document}
 \makestudyheader
 ```
 
-- **Masthead**: Left-aligned quiet uppercase steel-blue eyebrow, bold `20pt` English title, bold `12.8pt` deep-navy Chinese secondary title, quiet muted metadata line, and crisp two-tone horizontal rule (`26mm` steel-navy + whisper `#E5E9F0` rule). Zero dark banner blocks.
-- **Running Header (Pages 2..N)**: Left = `\studyshorttitle`; Right = current section number + Chinese title (automatically set by `\bisection`); separated by a subtle `0.45pt` `#E5E9F0` hairline.
+- **Masthead**: Left-aligned quiet uppercase steel-blue eyebrow, bold `20.5pt` charcoal title, optional calm slate subtitle, quiet muted metadata line, and crisp two-tone horizontal rule (`26mm` steel-navy + whisper `#E5E9F0` rule). Zero dark banner blocks.
+- **Running Header (Pages 2..N)**: Left = `\studyshorttitle`; Right = current section number & title; separated by a subtle `0.45pt` `#E5E9F0` hairline.
 - **Footer (All Pages)**: Right-aligned minimal `1/N` page counter.
 
 ---
 
-## 3. Core Bilingual Paired-Block Macros (Signature Style)
+## 3. Core Pure-English Editorial Building Blocks
 
-Keep body pages pure white, airy, and free of noisy callout boxes. Build every page using these six clean primitives:
+Keep body pages pure white, airy, and free of noisy callout boxes. Build flagship monographs using these clean primitives:
 
-### 3.1 Opening Bilingual Lead (`\bilead`)
-Left-ruled opening scope statement (English on top, quiet Chinese below):
+### 3.1 Opening Lead Abstract (`leadbox`)
+Clean white opening scope statement with a quiet `2pt` vertical left bar:
 ```latex
-\bilead
-  {How we verified a live storage migration using production traffic itself, cutting P99 latency from 180\,ms to 2\,ms without freezing feature delivery.}
-  {我们如何以生产流量本身作为验证基准推进存储引擎迁移，在不冻结业务迭代的前提下将 P99 延迟从 180\,ms 压降至 2\,ms。}
+\begin{leadbox}
+How we verified a live storage migration using production traffic itself, pushing sub-5\,ms lock-free reads from 24\% to 99.6\% without freezing feature delivery.
+\end{leadbox}
 ```
 
-### 3.2 Bilingual Section & Subsection Headings (`\bisection`, `\bisubsection`)
-```latex
-\bisection{Why migrate?}{为什么选择迁移？}
-\bisubsection{Incremental or all at once?}{渐进式改造，还是一步到位？}
-```
-`\bisection` renders `01 Why migrate?` over `为什么选择迁移？` with a short steel-blue accent bar fading into a whisper hairline, and automatically updates both PDF bookmarks and the running header.
+### 3.2 Sectioning Hierarchy (`\section`, `\subsection`, `\subsubsection`)
+- `\section{Why staging tests missed the bottlenecks}` renders `01 Why staging tests missed the bottlenecks` underscored by a short steel-blue accent bar fading into a whisper hairline.
+- `\subsection{Two silent traps in the default configuration}` renders `1.1 Two silent traps in the default configuration`.
 
-### 3.3 Bilingual Body Paragraphs (`\bipara`)
-Primary English serif prose directly on white canvas, tightly paired with a quiet `9.2pt` left-bar Chinese companion underneath (smoothly breakable across pages):
-```latex
-\bipara
-  {\textbf{The tests were incomplete.} Just 20 binary options make over a million combinations—12 days of tests at one second each, before even varying payloads.}
-  {测试覆盖并不完整。仅仅 20 个二元开关就能产生超过一百万种组合——哪怕每条测试只需一秒，在尚未变化请求负载之前全部跑完也需要整整 12 天。}
-```
-Use `\bipara{\textbf{Bold thesis sentence.} Supporting details...}{...}` for **run-in lead paragraphs** (ideal for failure analyses and closing principles).
+### 3.3 Prose, Run-In Thesis Paragraphs & Editorial Lists
+- Write crisp serif paragraphs directly on pure white paper.
+- Use **bold run-in lead sentences** (`\textbf{Measure the exact path you are changing, not cluster averages.} Aggregate database CPU hid...`) for failure modes and closing principles.
+- Use standard `itemize` (clean steel-navy square bullet) with bold lead-ins (`\item \textbf{Checkpointing.} ...`) for mechanism breakdowns.
 
-### 3.4 Bilingual Editorial Bullet Lists (`bilist` + `\biitem`)
-Clean square bullet with bold English lead, English prose, and quiet indented Chinese underneath (zero redundant boxes):
+### 3.4 Frameless Warm-Stone Figures (`\studyfigure`)
+Embed warm-stone SVG-to-PDF figures cleanly without extra borders or drop shadows:
 ```latex
-\begin{bilist}
-  \biitem{Checkpointing.}
-    {Both versions process a request through identical stages: validate, resolve limits, build prompt. Comparing outputs stage-by-stage pinpoints the first divergence (Figure~\ref{fig:checkpoint}).}
-    {检查点（Checkpointing）。两个版本按完全相同的阶段处理请求：校验、解析限额、构造提示词。逐阶段比对输出即可定位首次出现分歧的环节（图~\ref{fig:checkpoint}）。}
-\end{bilist}
-```
-
-### 3.5 Bilingual Narrative Figures (`\bifigure`)
-Frameless placement of a warm-stone SVG-to-PDF graphic with English narrative caption + Chinese caption directly beneath:
-```latex
-\bifigure[0.97\linewidth]{figures/fig1-pipeline.pdf}
+\studyfigure[0.97\linewidth]{figures/fig1-pipeline.pdf}
   {The request input and output paths. Filled crimson dots mark observed bugs; hollow dots mark failure modes designed against.\label{fig:pipeline}}
-  {请求的输入与输出路径。实心红点表示线上发现的差异 Bug，空心红点表示在架构设计阶段提前规避的风险。}
 ```
-
-### 3.6 Standalone Chinese Companion (`\zhnote`)
-When mixing math equations or code blocks between English and Chinese, attach a left-bar Chinese note anywhere via `\zhnote{...}`.
+In `[margin]` mode, `\studyfigure*` extends `26mm` into the right margin for wide graphics.
 
 ---
 
-## 4. Tables, Code Blocks, Math & Optional Components
+## 4. Tables, Code Blocks, Inline Helpers & Optional Components
 
 - **Inline semantics**:
   - `\codeinline{SELECT ... FOR UPDATE}` — borderless soft Slate-100 inline code span (raw `_` supported via `\detokenize`)
   - `\keyterm{Term}` — clean bold charcoal emphasis
   - `\tagpill[psTeal]{Recommended}` — understated pastel status tag (use sparingly in tables)
 - **Editorial Tables (`studytable` + `\thcell`)**:
-  Light-slate header (`\rowcolor{psTableHeader}` + `\thcell{...}`), tight `1.16` table leading, and whisper `#F8FAFC` zebra rows—easy to read and annotate:
+  Light-slate header (`\rowcolor{psTableHeader}` + `\thcell{...}`), tight `1.16` table leading, and whisper `#F8FAFC` zebra rows:
   ```latex
   \begin{studytable}[htbp]
     \caption{Isolation levels, locking behavior, and production trade-offs}
-    \begin{tabularx}{\linewidth}{L{3.0cm} Y L{3.2cm}}
+    \begin{tabularx}{\linewidth}{L{3.0cm} Y L{3.6cm}}
       \toprule
       \rowcolor{psTableHeader}
-      \thcell{Level} & \thcell{Read / Write Mechanism} & \thcell{Production Trade-Off} \\
+      \thcell{Isolation Level} & \thcell{Read / Write Implementation} & \thcell{Production Trade-Off} \\
       \midrule
-      \textbf{Read Committed} & New ReadView per statement; Record Lock only & Lower deadlock rate under bursty writes \\
+      \textbf{Read Committed} & Fresh ReadView per statement; Record Lock only & Lower deadlock rate under bursty writes \\
       \textbf{Repeatable Read} & Reuses first ReadView; Next-Key Lock on writes & Consistent batch snapshots; gap-lock risk \\
       \bottomrule
     \end{tabularx}
@@ -115,5 +95,5 @@ When mixing math equations or code blocks between English and Chinese, attach a 
   INSERT INTO orders(user_id, amt) VALUES (20, 99);
   \end{codeblock}
   ```
-- **Optional Monolingual Components** (retained for `[zh]` / `[en]` or special layouts, omit in default bilingual essays to keep pages clean):
-  `leadbox`, `summarybox`, `conceptbox`, `insightbox`, `pitfallbox`, `formulabox`, `pullquote`, `metricgrid`/`\metriccard`, `comparegrid`/`\comparecard`, `steplist`/`\stepitem`, and `\sidenote` (active in `[margin]` mode).
+- **Optional Quiet Components** (omit in default box-free monographs; available for special layouts such as `[margin]`):
+  `summarybox`, `conceptbox`, `insightbox`, `pitfallbox`, `formulabox`, `pullquote`, `metricgrid`/`\metriccard`, `comparegrid`/`\comparecard`, `steplist`/`\stepitem`, and `\sidenote`.

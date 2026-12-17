@@ -1,8 +1,8 @@
-# `print-study-pdf` — Bilingual Editorial A4 PDF Agent Skill
+# `print-study-pdf` — English Editorial A4 Digital PDF Agent Skill
 
-An [Agent Skill](https://agentskills.io/) that generates **clean, publication-grade, annotation-friendly bilingual A4 digital PDFs** modeled on **Anthropic Engineering's monograph aesthetic**—using **KOMA-Script (`scrartcl`) + Tectonic / XeLaTeX** and **warm-stone storytelling vector SVG diagrams & charts**.
+An [Agent Skill](https://agentskills.io/) that generates **clean, publication-grade, annotation-friendly, strictly English-only A4 digital PDFs** modeled on **Anthropic Engineering's monograph aesthetic**—using **KOMA-Script (`scrartcl`) + Tectonic / XeLaTeX** and **warm-stone storytelling vector SVG diagrams & charts**.
 
-> **Composable workflow:** Pair with [`HelloAnner/tech-narrative`](https://github.com/HelloAnner/tech-narrative) (causal technical narrative) and [`HelloAnner/editorial-diagram`](https://github.com/HelloAnner/editorial-diagram) (shared Warm-Stone SVG & Retina PNG diagrams/charts), then hand off to `print-study-pdf` for bilingual A4 typesetting.
+> **Composable suite:** Pair with [`HelloAnner/tech-narrative`](https://github.com/HelloAnner/tech-narrative) (causal technical narrative) and [`HelloAnner/editorial-diagram`](https://github.com/HelloAnner/editorial-diagram) (shared Warm-Stone SVG & Retina PNG diagrams/charts), then hand off to `print-study-pdf` for crisp English A4 typesetting.
 
 ---
 
@@ -10,20 +10,20 @@ An [Agent Skill](https://agentskills.io/) that generates **clean, publication-gr
 
 <table>
   <tr>
-    <th width="50%">Bilingual Masthead &amp; Paired-Block Prose (<code>[study,bilingual]</code>)</th>
-    <th width="50%">Warm-Stone Pipeline + Failure Lollipops (Archetype A)</th>
+    <th width="50%">Masthead, Lead &amp; Warm-Stone Pipeline (Page 1)</th>
+    <th width="50%">Prose, Run-In Theses &amp; Dot-Grid Matrix (Page 2)</th>
   </tr>
   <tr>
-    <td><img src="./assets/preview-bilingual-p1.png" alt="Bilingual masthead with English primary prose and quiet left-bar Chinese companion" /></td>
-    <td><img src="./assets/preview-bilingual-pipeline.png" alt="Warm-stone annotated pipeline with crimson failure lollipops and bilingual prose" /></td>
+    <td><img src="./assets/preview-en-p1.png" alt="English masthead, lead block, serif prose and warm-stone pipeline diagram" /></td>
+    <td><img src="./assets/preview-en-dotgrid.png" alt="English engineering monograph with warm-stone state-space dot-grid matrix" /></td>
   </tr>
   <tr>
-    <th>State-Space Dot-Grid Matrix (Archetype C)</th>
-    <th>Two-Tier Context Strip + Time-Series Chart (Archetype B)</th>
+    <th>Editorial Lists &amp; Light-Header Zebra Table (Page 3)</th>
+    <th>Two-Tier Context + Time-Series Chart &amp; Lessons (Page 4)</th>
   </tr>
   <tr>
-    <td><img src="./assets/preview-bilingual-dotgrid.png" alt="Warm-stone state-space dot-grid coverage diagram and bilingual bullet list" /></td>
-    <td><img src="./assets/preview-bilingual-timeseries.png" alt="Two-tier pipeline context strip and annotated emerald time-series chart" /></td>
+    <td><img src="./assets/preview-en-table.png" alt="Clean English editorial bullet list and light-header zebra table" /></td>
+    <td><img src="./assets/preview-en-timeseries.png" alt="Warm-stone two-tier context strip, emerald time-series chart and bold run-in lessons" /></td>
   </tr>
 </table>
 
@@ -31,36 +31,33 @@ An [Agent Skill](https://agentskills.io/) that generates **clean, publication-gr
 
 ## Key Capabilities
 
-- **Bilingual Paired-Block Reading Architecture (Default `[study,bilingual]`)**:
-  - Crisp **English primary prose** (`Charter` / `Source Serif 4`, deep charcoal) sits directly on a pure gallery-white canvas, paired immediately underneath with a **quiet Chinese companion translation** (`Songti SC` / `Noto Serif CJK SC`, muted slate) anchored by a subtle `1.5pt` vertical left bar (`#CBD5E1`).
-  - Matching bilingual primitives throughout: `\makestudyheader` (English title + Chinese subtitle), `\bilead`, `\bisection`, `\bisubsection`, `\bipara`, `bilist`/`\biitem`, and `\bifigure`.
-  - Monolingual `[en]` and `[zh]` modes remain supported whenever single-language output is requested.
+- **Strictly English-Only Editorial Structure**:
+  - Crisp **English Charter / Source Serif 4 prose** paired with clean Sans headings, light-header zebra tables (`studytable`), borderless inline code chips (`\codeinline`), and English SVG/figure captions.
+  - Even when source notes or prompts are in another language, all PDF output is synthesized into crisp, idiomatic engineering English—zero bilingual companion blocks or mixed-language clutter.
 - **Built for Active Digital Reading & Annotation**:
-  - Zero heavy dark banners, zero drop shadows on prose, and zero noisy callout boxes—95%+ of the page stays pure white so the reader's own highlights, underlines, and drawn boxes in Zotero / PDF readers always stand out cleanly.
-- **Warm-Stone Editorial Storytelling Diagrams & Charts**:
-  - Signature warm-stone outer mat (`#E8E5DC`) framing a rounded cream-white stage (`#FAF9F5`) with warm oatmeal sub-panels (`#EAE7DF`), putty dot-grid canvases (`#D6D2C7`), and calm organic accents (Forest Emerald `#1B7F5C`, Terracotta Crimson `#B83B35`, Soft Sky Blue `#3B76B8`, Editorial Lavender `#6D4DC7`).
-  - Documented blueprints in [`references/diagram-spec.md`](./references/diagram-spec.md) for **6 storytelling archetypes**: annotated pipelines with failure lollipops, two-tier context + time-series charts, state-space dot-grid matrices, parallel-track diffs, nested feedback loops with dim-and-focus progression, and small-multiples sparklines / terracotta bar charts.
+  - Pure gallery-white canvas with zero heavy dark banners, zero drop shadows on prose, and zero noisy callout boxes—so the reader's own highlights, underlines, and drawn boxes in Zotero / PDF readers always stand out cleanly.
+- **Warm-Stone Storytelling Diagrams & Charts (Unified with `editorial-diagram`)**:
+  - Warm stone outer mat (`#E8E5DC`) framing a rounded cream-white stage (`#FAF9F5`) with warm oatmeal sub-panels (`#EAE7DF`), putty dot-grid backdrops (`#D6D2C7`), and calm organic accents (Forest Emerald `#1B7F5C`, Terracotta Crimson `#B83B35`, Soft Sky Blue `#3B76B8`, Editorial Lavender `#6D4DC7`).
+  - Covers all **6 storytelling archetypes** in [`references/diagram-spec.md`](./references/diagram-spec.md) and [`HelloAnner/editorial-diagram`](https://github.com/HelloAnner/editorial-diagram).
 - **Engineering-Narrative Playbook & Anti-Fluff Discipline**:
-  - Enforces a 6-stage monograph arc (mental model hook → causal problem escalation → mechanism decomposition → unifying model → honest metrics & regressions → distilled run-in principles) and strictly bans hollow platitudes.
+  - Enforces a 6-stage monograph arc (mental model hook → causal problem escalation → mechanism decomposition → unifying model → honest metrics & regressions → distilled run-in principles) and strictly bans vague platitudes.
 - **Automated Build & Visual QA (`scripts/build_pdf.py`)**:
   - Compiles via **Tectonic** (or automatic **XeLaTeX** fallback).
-  - Converts sibling/figure `.svg` diagrams losslessly to vector `.pdf` via `rsvg-convert` (with `cairosvg` fallback).
-  - Renders crisp color PNG previews (`pdftoppm`, with built-in macOS PDFKit fallback) and runs A4 / embedded-font preflight checks.
+  - Converts `.svg` figures losslessly to vector `.pdf` via `rsvg-convert` (with `cairosvg` fallback).
+  - Renders color PNG previews (`pdftoppm`, with built-in macOS PDFKit fallback) and runs A4 / embedded-font preflight checks.
 
 ---
 
-## Layout & Language Options
+## Layout Options
 
 Pass options to `\usepackage[...]{print-study}`:
 
-| Option | Purpose | Best For |
+| Option | Geometry & Leading | Best For |
 | :--- | :--- | :--- |
-| `bilingual` *(default)* | English-primary serif prose + quiet left-bar Chinese companion underneath | Technical monographs, research reports, architecture deep dives |
-| `en` / `zh` | Monolingual English or Chinese (`Figure/Table` vs. `图/表`) | Single-language memos or guides |
-| `study` *(default)* | Balanced single-column measure (`164 mm` body, `23 mm` L/R margins) | Deep reading & comfortable Zotero annotation |
-| `compact` | High-density single-column (`176 mm` body) | Dense technical specs and tables |
-| `margin` | Wide-margin Tufte sidenote layout (`135 mm` body + `58 mm` notes) | Monographs with `\sidenote` commentary |
-| `twocol` | 2-column reference layout | Compact multi-topic briefs |
+| `study` *(default)* | Balanced single-column (`164 mm` body, `23 mm` L/R, `1.34` leading) | Technical monographs, research essays, architecture specs & Zotero annotation |
+| `compact` | Higher-density single-column (`176 mm` body, `1.26` leading) | Dense technical specs and multi-table comparisons |
+| `margin` | Wide-margin Tufte sidenote layout (`135 mm` body + `58 mm` right notes) | Essays with explicit `\sidenote` commentary |
+| `twocol` | 2-column executive layout (`15 mm` margins, `7 mm` gutter) | Compact multi-topic reference briefs |
 
 ---
 
@@ -79,11 +76,11 @@ npx skills add HelloAnner/print-study-pdf
 ```bash
 git clone https://github.com/HelloAnner/print-study-pdf.git ~/skills/print-study-pdf
 
-# Symlink to the agent skill directory you use:
-ln -s ~/skills/print-study-pdf ~/.agents/skills/print-study-pdf
-ln -s ~/skills/print-study-pdf ~/.claude/skills/print-study-pdf
-ln -s ~/skills/print-study-pdf ~/.codex/skills/print-study-pdf
-ln -s ~/skills/print-study-pdf ~/.gemini/skills/print-study-pdf
+# Symlink to the agent skill directories you use:
+ln -sfn ~/skills/print-study-pdf ~/.agents/skills/print-study-pdf
+ln -sfn ~/skills/print-study-pdf ~/.claude/skills/print-study-pdf
+ln -sfn ~/skills/print-study-pdf ~/.codex/skills/print-study-pdf
+ln -sfn ~/skills/print-study-pdf ~/.gemini/skills/print-study-pdf
 ```
 
 ---
@@ -105,19 +102,14 @@ python3 scripts/build_pdf.py --check-env
 ## Quick Start
 
 ```bash
-# Flagship bilingual editorial monograph with 3 warm-stone SVG diagrams
+# Flagship English editorial monograph with 3 warm-stone SVG diagrams
 python3 scripts/build_pdf.py examples/sample-study-note.tex \
-  -o ./output/innodb-bilingual.pdf \
+  -o ./output/innodb-monograph.pdf \
   --preview-dir /tmp/print-study-qa
 
-# Monolingual English Tufte margin monograph
+# English Tufte margin monograph
 python3 scripts/build_pdf.py examples/sample-en-margin.tex \
   -o ./output/raft-consensus.pdf \
-  --preview-dir /tmp/print-study-qa
-
-# Monolingual Chinese engineering guide
-python3 scripts/build_pdf.py examples/sample-plain-prose.tex \
-  -o ./output/cache-consistency.pdf \
   --preview-dir /tmp/print-study-qa
 ```
 
@@ -127,20 +119,18 @@ python3 scripts/build_pdf.py examples/sample-plain-prose.tex \
 
 ```text
 .
-├── SKILL.md                                  # Bilingual editorial format, narrative playbook & QA workflow
+├── SKILL.md                                  # English-only editorial format, narrative playbook & QA workflow
 ├── scripts/
 │   └── build_pdf.py                          # --check-env, SVG->PDF, Tectonic/XeLaTeX build & QA
 ├── templates/
-│   ├── print-study.sty                       # KOMA-Script bilingual editorial style & font chains
-│   ├── document-template.tex                 # Default bilingual starter skeleton ([study,bilingual])
-│   └── document-template-zh.tex              # Optional monolingual Chinese skeleton ([study,zh])
+│   ├── print-study.sty                       # KOMA-Script English editorial style & font chains
+│   └── document-template.tex                 # Default English starter skeleton ([study])
 ├── references/
-│   ├── typography-and-components.md          # Bilingual macros (\bipara, \bisection, \bifigure) & tables
+│   ├── typography-and-components.md          # Masthead, sections, figures, tables & code blocks
 │   └── diagram-spec.md                       # Warm-stone editorial SVG diagram & chart spec (6 archetypes)
 ├── examples/
-│   ├── sample-study-note.tex                 # Flagship bilingual InnoDB monograph ([study,bilingual])
-│   ├── sample-en-margin.tex                  # English Raft monograph ([margin,en])
-│   ├── sample-plain-prose.tex                # Chinese engineering guide ([study,zh])
+│   ├── sample-study-note.tex                 # Flagship English InnoDB monograph ([study])
+│   ├── sample-en-margin.tex                  # English Raft monograph ([margin])
 │   └── figures/
 │       ├── fig1-mvcc-readview.svg            # Warm-stone annotated pipeline + failure lollipops
 │       ├── fig2-btree-lock-model.svg         # Warm-stone state-space dot-grid matrix
