@@ -1,157 +1,141 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 332" width="820" height="332">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 384" width="820" height="384">
   <defs>
-    <marker id="arr-blue" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto">
-      <path d="M0.5,0.8 L9,4 L0.5,7.2 Z" fill="#2B5B9E"/>
-    </marker>
-    <marker id="arr-slate" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto">
-      <path d="M0.5,0.8 L9,4 L0.5,7.2 Z" fill="#94A3B8"/>
-    </marker>
-    <marker id="arr-rose" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto">
-      <path d="M0.5,0.8 L9,4 L0.5,7.2 Z" fill="#A63437"/>
-    </marker>
-    <marker id="arr-dbl-l" viewBox="0 0 10 8" refX="1.5" refY="4" markerWidth="5.5" markerHeight="5" orient="auto">
-      <path d="M9,0.8 L1,4 L9,7.2 Z" fill="#1D6B73"/>
-    </marker>
-    <marker id="arr-dbl-r" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="5.5" markerHeight="5" orient="auto">
-      <path d="M1,0.8 L9,4 L1,7.2 Z" fill="#1D6B73"/>
+    <marker id="arr-muted" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto">
+      <path d="M1,1 L8.5,4 L1,7" fill="none" stroke="#6E6B64" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
   </defs>
 
-  <!-- Gallery-White Canvas -->
-  <rect x="0" y="0" width="820" height="332" fill="#FFFFFF"/>
+  <!-- Warm Stone Outer Gallery Mat -->
+  <rect x="0" y="0" width="820" height="384" fill="#E8E5DC"/>
+  <!-- Cream-White Rounded Inner Stage -->
+  <rect x="16" y="16" width="788" height="352" rx="14" fill="#FAF9F5"/>
 
-  <!-- ================= LEFT PANEL: B+Tree 3-Level Fan-Out & Latency Chart ================= -->
-  <rect x="10" y="10" width="392" height="312" rx="8" fill="#FFFFFF" stroke="#D5DCE6" stroke-width="1"/>
-  <path d="M18,10 H394 Q402,10 402,18 V41 H10 V18 Q10,10 18,10 Z" fill="#F1F5F9"/>
-  <line x1="10" y1="41" x2="402" y2="41" stroke="#E2E8F0" stroke-width="1"/>
-  <circle cx="24" cy="25.5" r="3.5" fill="#2B5B9E"/>
-  <text x="34" y="30" font-family="Noto Sans CJK SC, STHeiti, Helvetica Neue, sans-serif" font-size="12.0" font-weight="700" fill="#18202C">A. B+Tree 三层扇出与 I/O 延迟对比（16 KB/页）</text>
+  <!-- ================= LEFT PANEL: Coupled Lock Escalation ================= -->
+  <text x="42" y="52" font-family="Helvetica Neue, Inter, sans-serif" font-size="13.5" font-weight="700" fill="#1F1E1C">Coupled to index structure</text>
+  <text x="42" y="70" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.8" fill="#6E6B64">Row locks live on index records, not physical rows.</text>
 
-  <!-- Level 1: Root Page -->
-  <rect x="104" y="54" width="204" height="38" rx="6" fill="#F4F7FB" stroke="#2B5B9E" stroke-width="1.4"/>
-  <text x="206" y="70" text-anchor="middle" font-family="Noto Sans CJK SC, STHeiti, sans-serif" font-size="10.8" font-weight="700" fill="#1E3A5F">L1 Root Page（常驻内存）</text>
-  <text x="206" y="85" text-anchor="middle" font-family="Maple Mono NF CN, monospace" font-size="9.6" fill="#3B4758">~1,097 指针/页 · 0 Disk I/O</text>
+  <!-- Lavender Wrapper around RR Default -->
+  <rect x="192" y="88" width="160" height="252" rx="12" fill="#F2EEFD" stroke="#6D4DC7" stroke-width="1.4"/>
+  <text x="272" y="109" text-anchor="middle" font-family="Helvetica Neue, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1F1E1C">RR adds Gap Locks</text>
 
-  <!-- Branches L1 -> L2 -->
-  <path d="M166,92 C146,104 108,104 82,116" fill="none" stroke="#CBD5E1" stroke-width="1.3" marker-end="url(#arr-slate)"/>
-  <line x1="206" y1="92" x2="206" y2="116" stroke="#2B5B9E" stroke-width="1.7" marker-end="url(#arr-blue)"/>
-  <path d="M246,92 C266,104 304,104 330,116" fill="none" stroke="#CBD5E1" stroke-width="1.3" marker-end="url(#arr-slate)"/>
+  <!-- Top Pill Boxes -->
+  <rect x="58" y="122" width="102" height="30" rx="8" fill="#FFFFFF" stroke="#9C978B" stroke-width="1.2"/>
+  <text x="109" y="141" text-anchor="middle" font-family="Helvetica Neue, Inter, sans-serif" font-size="11.2" font-weight="600" fill="#1F1E1C">RC isolation</text>
 
-  <!-- Level 2: Internal Pages -->
-  <rect x="24" y="119" width="110" height="36" rx="5" fill="#F8FAFC" stroke="#D5DCE6" stroke-width="1"/>
-  <text x="79" y="134.5" text-anchor="middle" font-family="Noto Sans CJK SC, STHeiti, sans-serif" font-size="10.2" font-weight="700" fill="#3B4758">L2 内部页 #1</text>
-  <text x="79" y="148" text-anchor="middle" font-family="Maple Mono NF CN, monospace" font-size="9.4" fill="#64748B">key [1..10k]</text>
+  <line x1="162" y1="137" x2="218" y2="137" stroke="#6E6B64" stroke-width="1.3" marker-end="url(#arr-muted)"/>
+  <text x="190" y="131" text-anchor="middle" font-family="Helvetica Neue, Inter, sans-serif" font-size="9.6" fill="#6E6B64">default</text>
 
-  <rect x="146" y="119" width="120" height="36" rx="5" fill="#F3FAFA" stroke="#1D6B73" stroke-width="1.4"/>
-  <text x="206" y="134.5" text-anchor="middle" font-family="Noto Sans CJK SC, STHeiti, sans-serif" font-size="10.2" font-weight="700" fill="#18202C">L2 内部页 #k</text>
-  <text x="206" y="148" text-anchor="middle" font-family="Maple Mono NF CN, monospace" font-size="9.4" font-weight="700" fill="#1D6B73">Buffer Pool 命中</text>
+  <rect x="221" y="122" width="102" height="30" rx="8" fill="#FFFFFF" stroke="#6D4DC7" stroke-width="1.3"/>
+  <text x="272" y="141" text-anchor="middle" font-family="Helvetica Neue, Inter, sans-serif" font-size="11.2" font-weight="600" fill="#1F1E1C">RR isolation</text>
 
-  <rect x="278" y="119" width="110" height="36" rx="5" fill="#F8FAFC" stroke="#D5DCE6" stroke-width="1"/>
-  <text x="333" y="134.5" text-anchor="middle" font-family="Noto Sans CJK SC, STHeiti, sans-serif" font-size="10.2" font-weight="700" fill="#3B4758">L2 内部页 #N</text>
-  <text x="333" y="148" text-anchor="middle" font-family="Maple Mono NF CN, monospace" font-size="9.4" fill="#64748B">~1.2×10⁶ 叶页</text>
+  <line x1="109" y1="154" x2="109" y2="196" stroke="#6E6B64" stroke-width="1.3" marker-end="url(#arr-muted)"/>
+  <line x1="272" y1="154" x2="272" y2="196" stroke="#6E6B64" stroke-width="1.3" marker-end="url(#arr-muted)"/>
 
-  <!-- Branches L2 -> L3 -->
-  <path d="M176,155 C156,166 106,167 78,178" fill="none" stroke="#CBD5E1" stroke-width="1.3" marker-end="url(#arr-slate)"/>
-  <line x1="206" y1="155" x2="206" y2="178" stroke="#2B5B9E" stroke-width="1.7" marker-end="url(#arr-blue)"/>
-  <path d="M236,155 C256,166 306,167 334,178" fill="none" stroke="#CBD5E1" stroke-width="1.3" marker-end="url(#arr-slate)"/>
+  <!-- Left Putty Grid: RC (Clean single-record lock) -->
+  <rect x="44" y="176" width="130" height="128" rx="10" fill="#D6D2C7" stroke="#B8B3A6" stroke-width="1"/>
+  <!-- Faint Grid Dots (5x5) -->
+  <g fill="#A6A194">
+    <circle cx="63" cy="196" r="1.9"/><circle cx="86" cy="196" r="1.9"/><circle cx="109" cy="196" r="1.9"/><circle cx="132" cy="196" r="1.9"/><circle cx="155" cy="196" r="1.9"/>
+    <circle cx="63" cy="218" r="1.9"/><circle cx="86" cy="218" r="1.9"/><circle cx="109" cy="218" r="1.9"/><circle cx="132" cy="218" r="1.9"/><circle cx="155" cy="218" r="1.9"/>
+    <circle cx="63" cy="240" r="1.9"/><circle cx="86" cy="240" r="1.9"/><circle cx="109" cy="240" r="1.9"/><circle cx="132" cy="240" r="1.9"/><circle cx="155" cy="240" r="1.9"/>
+    <circle cx="63" cy="262" r="1.9"/><circle cx="86" cy="262" r="1.9"/><circle cx="109" cy="262" r="1.9"/><circle cx="132" cy="262" r="1.9"/><circle cx="155" cy="262" r="1.9"/>
+    <circle cx="63" cy="284" r="1.9"/><circle cx="86" cy="284" r="1.9"/><circle cx="109" cy="284" r="1.9"/><circle cx="132" cy="284" r="1.9"/><circle cx="155" cy="284" r="1.9"/>
+  </g>
+  <!-- Small Clean Green Island (Only matched key locked) -->
+  <rect x="94" y="226" width="30" height="28" rx="6" fill="#FFFFFF" stroke="#1B7F5C" stroke-width="1.6"/>
+  <circle cx="109" cy="240" r="3.4" fill="#1B7F5C"/>
+  <text x="109" y="324" text-anchor="middle" font-family="Helvetica Neue, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1F1E1C">Record Lock</text>
 
-  <!-- Level 3: Leaf Pages -->
-  <rect x="24" y="181" width="102" height="36" rx="5" fill="#F8FAFC" stroke="#D5DCE6" stroke-width="1"/>
-  <text x="75" y="196.5" text-anchor="middle" font-family="Noto Sans CJK SC, STHeiti, sans-serif" font-size="10.0" fill="#3B4758">L3 叶子页</text>
-  <text x="75" y="210" text-anchor="middle" font-family="Maple Mono NF CN, monospace" font-size="9.2" fill="#64748B">~15 行 (1KB/行)</text>
+  <!-- Right Putty Grid: RR (Expanded dashed Next-Key + Gap collisions) -->
+  <rect x="207" y="176" width="130" height="128" rx="10" fill="#D6D2C7" stroke="#3B76B8" stroke-width="1.4"/>
+  <g fill="#A6A194">
+    <circle cx="226" cy="196" r="1.9"/><circle cx="249" cy="196" r="1.9"/><circle cx="272" cy="196" r="1.9"/><circle cx="295" cy="196" r="1.9"/><circle cx="318" cy="196" r="1.9"/>
+    <circle cx="226" cy="218" r="1.9"/><circle cx="249" cy="218" r="1.9"/><circle cx="272" cy="218" r="1.9"/><circle cx="295" cy="218" r="1.9"/><circle cx="318" cy="218" r="1.9"/>
+    <circle cx="226" cy="240" r="1.9"/><circle cx="249" cy="240" r="1.9"/><circle cx="272" cy="240" r="1.9"/><circle cx="295" cy="240" r="1.9"/><circle cx="318" cy="240" r="1.9"/>
+    <circle cx="226" cy="262" r="1.9"/><circle cx="249" cy="262" r="1.9"/><circle cx="272" cy="262" r="1.9"/><circle cx="295" cy="262" r="1.9"/><circle cx="318" cy="262" r="1.9"/>
+    <circle cx="226" cy="284" r="1.9"/><circle cx="249" cy="284" r="1.9"/><circle cx="272" cy="284" r="1.9"/><circle cx="295" cy="284" r="1.9"/><circle cx="318" cy="284" r="1.9"/>
+  </g>
+  <!-- Wide Dashed Gap Lock Footprint -->
+  <rect x="228" y="206" width="88" height="72" rx="7" fill="none" stroke="#5C5A54" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <rect x="257" y="226" width="30" height="28" rx="6" fill="#FFFFFF" stroke="#1B7F5C" stroke-width="1.6"/>
+  <circle cx="272" cy="240" r="3.4" fill="#1B7F5C"/>
+  <!-- Blocked Concurrent Inserts Inside Gap -->
+  <circle cx="249" cy="262" r="4.0" fill="#D6D2C7" stroke="#B83B35" stroke-width="1.9"/>
+  <circle cx="295" cy="252" r="4.0" fill="#D6D2C7" stroke="#B83B35" stroke-width="1.9"/>
+  <circle cx="249" cy="218" r="4.0" fill="#D6D2C7" stroke="#B83B35" stroke-width="1.9"/>
+  <text x="272" y="324" text-anchor="middle" font-family="Helvetica Neue, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1F1E1C">Next-Key + Gap</text>
 
-  <rect x="150" y="181" width="112" height="36" rx="5" fill="#E3F4F4" stroke="#1D6B73" stroke-width="1.6"/>
-  <text x="206" y="196.5" text-anchor="middle" font-family="Noto Sans CJK SC, STHeiti, sans-serif" font-size="10.3" font-weight="700" fill="#18202C">目标数据页</text>
-  <text x="206" y="210" text-anchor="middle" font-family="Maple Mono NF CN, monospace" font-size="9.4" font-weight="700" fill="#1D6B73">≤ 1 次磁盘 I/O</text>
+  <!-- ================= RIGHT PANEL: Production Contention Space ================= -->
+  <text x="392" y="52" font-family="Helvetica Neue, Inter, sans-serif" font-size="13.5" font-weight="700" fill="#1F1E1C">Hidden contention under load</text>
+  <text x="392" y="70" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.8" fill="#6E6B64">Point updates pass; concurrent ranges collide.</text>
 
-  <rect x="286" y="181" width="102" height="36" rx="5" fill="#F8FAFC" stroke="#D5DCE6" stroke-width="1"/>
-  <text x="337" y="196.5" text-anchor="middle" font-family="Noto Sans CJK SC, STHeiti, sans-serif" font-size="10.0" fill="#3B4758">L3 叶子页</text>
-  <text x="337" y="210" text-anchor="middle" font-family="Maple Mono NF CN, monospace" font-size="9.2" fill="#64748B">双向链表范围扫</text>
+  <!-- Legend Top Right -->
+  <circle cx="672" cy="48" r="3.2" fill="#1B7F5C"/>
+  <text x="681" y="52" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.2" fill="#5C5A54">safe point lock</text>
+  <circle cx="672" cy="65" r="3.8" fill="#FAF9F5" stroke="#B83B35" stroke-width="1.8"/>
+  <text x="681" y="69" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.2" fill="#5C5A54">gap deadlock</text>
 
-  <!-- Doubly-linked Leaf Pointers -->
-  <line x1="129" y1="199" x2="147" y2="199" stroke="#1D6B73" stroke-width="1.3" marker-start="url(#arr-dbl-l)" marker-end="url(#arr-dbl-r)"/>
-  <line x1="265" y1="199" x2="283" y2="199" stroke="#1D6B73" stroke-width="1.3" marker-start="url(#arr-dbl-l)" marker-end="url(#arr-dbl-r)"/>
+  <!-- Large Putty Dot-Grid Matrix -->
+  <rect x="392" y="92" width="388" height="212" rx="10" fill="#D6D2C7"/>
 
-  <!-- Clean Horizontal Bar Chart: Single-Read Latency -->
-  <line x1="24" y1="230" x2="388" y2="230" stroke="#E5E9F0" stroke-width="1"/>
-  <text x="24" y="248" font-family="Noto Sans CJK SC, STHeiti, sans-serif" font-size="10.4" font-weight="700" fill="#18202C">3 层容量 ≈ 1,800 万行</text>
-  <text x="388" y="248" text-anchor="end" font-family="Noto Sans CJK SC, STHeiti, sans-serif" font-size="9.6" fill="#64748B">单次点查延迟对比</text>
-
-  <!-- Bar 1: Buffer Pool -->
-  <text x="24" y="268" font-family="Maple Mono NF CN, monospace" font-size="9.6" fill="#3B4758">Buffer Pool</text>
-  <rect x="110" y="259" width="16" height="11" rx="2.5" fill="#1D6B73"/>
-  <text x="132" y="268" font-family="Maple Mono NF CN, monospace" font-size="9.6" font-weight="700" fill="#1D6B73">0.05 ms（L1/L2 常驻）</text>
-
-  <!-- Bar 2: NVMe SSD -->
-  <text x="24" y="288" font-family="Maple Mono NF CN, monospace" font-size="9.6" fill="#3B4758">NVMe SSD</text>
-  <rect x="110" y="279" width="52" height="11" rx="2.5" fill="#2B5B9E"/>
-  <text x="168" y="288" font-family="Maple Mono NF CN, monospace" font-size="9.6" font-weight="700" fill="#2B5B9E">0.25 ms（L3 冷页）</text>
-
-  <!-- Bar 3: Mechanical HDD -->
-  <text x="24" y="308" font-family="Maple Mono NF CN, monospace" font-size="9.6" fill="#3B4758">HDD 随机读</text>
-  <rect x="110" y="299" width="146" height="11" rx="2.5" fill="#C4494D"/>
-  <text x="262" y="308" font-family="Maple Mono NF CN, monospace" font-size="9.6" font-weight="700" fill="#A63437">~8.0 ms（磁盘寻道）</text>
-
-  <!-- ================= RIGHT PANEL: Lock Range Topology (RR vs RC) ================= -->
-  <rect x="418" y="10" width="392" height="312" rx="8" fill="#FFFFFF" stroke="#D5DCE6" stroke-width="1"/>
-  <path d="M426,10 H802 Q810,10 810,18 V41 H418 V18 Q418,10 426,10 Z" fill="#F1F5F9"/>
-  <line x1="418" y1="41" x2="810" y2="41" stroke="#E2E8F0" stroke-width="1"/>
-  <circle cx="432" cy="25.5" r="3.5" fill="#A63437"/>
-  <text x="442" y="30" font-family="Noto Sans CJK SC, STHeiti, Helvetica Neue, sans-serif" font-size="12.0" font-weight="700" fill="#18202C">B. 非唯一二级索引锁范围（RC vs RR 防幻读）</text>
-
-  <!-- SQL Pill -->
-  <rect x="432" y="54" width="364" height="25" rx="5" fill="#F8FAFC" stroke="#D5DCE6" stroke-width="0.9"/>
-  <text x="614" y="70.5" text-anchor="middle" font-family="Maple Mono NF CN, JetBrains Mono, monospace" font-size="10.0" font-weight="700" fill="#1E3A5F">SELECT * FROM t WHERE idx_c = 20 FOR UPDATE</text>
-
-  <!-- Index Record Axis -->
-  <line x1="446" y1="114" x2="782" y2="114" stroke="#CBD5E1" stroke-width="1.8"/>
-  <g font-family="Maple Mono NF CN, monospace" font-size="10.6" font-weight="700">
-    <circle cx="460" cy="114" r="4.2" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4"/>
-    <text x="460" y="100" text-anchor="middle" fill="#64748B">-∞</text>
-
-    <circle cx="537" cy="114" r="4.8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.6"/>
-    <text x="537" y="100" text-anchor="middle" fill="#1E3A5F">10</text>
-
-    <circle cx="614" cy="114" r="6" fill="#2B5B9E"/>
-    <circle cx="614" cy="114" r="9.5" fill="#2B5B9E" fill-opacity="0.12"/>
-    <text x="614" y="99" text-anchor="middle" fill="#2B5B9E">20 ★</text>
-
-    <circle cx="691" cy="114" r="4.8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.6"/>
-    <text x="691" y="100" text-anchor="middle" fill="#1E3A5F">30</text>
-
-    <circle cx="768" cy="114" r="4.2" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4"/>
-    <text x="768" y="100" text-anchor="middle" fill="#64748B">+∞</text>
+  <!-- Subtle Matrix Background Dots (15 cols x 8 rows) -->
+  <g fill="#A6A194">
+    <!-- Row 1 y=111 -->
+    <circle cx="412" cy="111" r="1.8"/><circle cx="437" cy="111" r="1.8"/><circle cx="462" cy="111" r="1.8"/><circle cx="487" cy="111" r="1.8"/><circle cx="512" cy="111" r="1.8"/><circle cx="537" cy="111" r="1.8"/><circle cx="562" cy="111" r="1.8"/><circle cx="587" cy="111" r="1.8"/><circle cx="612" cy="111" r="1.8"/><circle cx="637" cy="111" r="1.8"/><circle cx="662" cy="111" r="1.8"/><circle cx="687" cy="111" r="1.8"/><circle cx="712" cy="111" r="1.8"/><circle cx="737" cy="111" r="1.8"/><circle cx="762" cy="111" r="1.8"/>
+    <!-- Row 2 y=136 -->
+    <circle cx="412" cy="136" r="1.8"/><circle cx="437" cy="136" r="1.8"/><circle cx="462" cy="136" r="1.8"/><circle cx="487" cy="136" r="1.8"/><circle cx="512" cy="136" r="1.8"/><circle cx="537" cy="136" r="1.8"/><circle cx="562" cy="136" r="1.8"/><circle cx="587" cy="136" r="1.8"/><circle cx="612" cy="136" r="1.8"/><circle cx="637" cy="136" r="1.8"/><circle cx="662" cy="136" r="1.8"/><circle cx="687" cy="136" r="1.8"/><circle cx="712" cy="136" r="1.8"/><circle cx="737" cy="136" r="1.8"/><circle cx="762" cy="136" r="1.8"/>
+    <!-- Row 3 y=161 -->
+    <circle cx="412" cy="161" r="1.8"/><circle cx="437" cy="161" r="1.8"/><circle cx="462" cy="161" r="1.8"/><circle cx="487" cy="161" r="1.8"/><circle cx="512" cy="161" r="1.8"/><circle cx="537" cy="161" r="1.8"/><circle cx="562" cy="161" r="1.8"/><circle cx="587" cy="161" r="1.8"/><circle cx="612" cy="161" r="1.8"/><circle cx="637" cy="161" r="1.8"/><circle cx="662" cy="161" r="1.8"/><circle cx="687" cy="161" r="1.8"/><circle cx="712" cy="161" r="1.8"/><circle cx="737" cy="161" r="1.8"/><circle cx="762" cy="161" r="1.8"/>
+    <!-- Row 4 y=186 -->
+    <circle cx="412" cy="186" r="1.8"/><circle cx="437" cy="186" r="1.8"/><circle cx="462" cy="186" r="1.8"/><circle cx="487" cy="186" r="1.8"/><circle cx="512" cy="186" r="1.8"/><circle cx="537" cy="186" r="1.8"/><circle cx="562" cy="186" r="1.8"/><circle cx="587" cy="186" r="1.8"/><circle cx="612" cy="186" r="1.8"/><circle cx="637" cy="186" r="1.8"/><circle cx="662" cy="186" r="1.8"/><circle cx="687" cy="186" r="1.8"/><circle cx="712" cy="186" r="1.8"/><circle cx="737" cy="186" r="1.8"/><circle cx="762" cy="186" r="1.8"/>
+    <!-- Row 5 y=211 -->
+    <circle cx="412" cy="211" r="1.8"/><circle cx="437" cy="211" r="1.8"/><circle cx="462" cy="211" r="1.8"/><circle cx="487" cy="211" r="1.8"/><circle cx="512" cy="211" r="1.8"/><circle cx="537" cy="211" r="1.8"/><circle cx="562" cy="211" r="1.8"/><circle cx="587" cy="211" r="1.8"/><circle cx="612" cy="211" r="1.8"/><circle cx="637" cy="211" r="1.8"/><circle cx="662" cy="211" r="1.8"/><circle cx="687" cy="211" r="1.8"/><circle cx="712" cy="211" r="1.8"/><circle cx="737" cy="211" r="1.8"/><circle cx="762" cy="211" r="1.8"/>
+    <!-- Row 6 y=236 -->
+    <circle cx="412" cy="236" r="1.8"/><circle cx="437" cy="236" r="1.8"/><circle cx="462" cy="236" r="1.8"/><circle cx="487" cy="236" r="1.8"/><circle cx="512" cy="236" r="1.8"/><circle cx="537" cy="236" r="1.8"/><circle cx="562" cy="236" r="1.8"/><circle cx="587" cy="236" r="1.8"/><circle cx="612" cy="236" r="1.8"/><circle cx="637" cy="236" r="1.8"/><circle cx="662" cy="236" r="1.8"/><circle cx="687" cy="236" r="1.8"/><circle cx="712" cy="236" r="1.8"/><circle cx="737" cy="236" r="1.8"/><circle cx="762" cy="236" r="1.8"/>
+    <!-- Row 7 y=261 -->
+    <circle cx="412" cy="261" r="1.8"/><circle cx="437" cy="261" r="1.8"/><circle cx="462" cy="261" r="1.8"/><circle cx="487" cy="261" r="1.8"/><circle cx="512" cy="261" r="1.8"/><circle cx="537" cy="261" r="1.8"/><circle cx="562" cy="261" r="1.8"/><circle cx="587" cy="261" r="1.8"/><circle cx="612" cy="261" r="1.8"/><circle cx="637" cy="261" r="1.8"/><circle cx="662" cy="261" r="1.8"/><circle cx="687" cy="261" r="1.8"/><circle cx="712" cy="261" r="1.8"/><circle cx="737" cy="261" r="1.8"/><circle cx="762" cy="261" r="1.8"/>
+    <!-- Row 8 y=286 -->
+    <circle cx="412" cy="286" r="1.8"/><circle cx="437" cy="286" r="1.8"/><circle cx="462" cy="286" r="1.8"/><circle cx="487" cy="286" r="1.8"/><circle cx="512" cy="286" r="1.8"/><circle cx="537" cy="286" r="1.8"/><circle cx="562" cy="286" r="1.8"/><circle cx="587" cy="286" r="1.8"/><circle cx="612" cy="286" r="1.8"/><circle cx="637" cy="286" r="1.8"/><circle cx="662" cy="286" r="1.8"/><circle cx="687" cy="286" r="1.8"/><circle cx="712" cy="286" r="1.8"/><circle cx="737" cy="286" r="1.8"/><circle cx="762" cy="286" r="1.8"/>
   </g>
 
-  <!-- Vertical Dashed Guides -->
-  <line x1="537" y1="121" x2="537" y2="228" stroke="#E5E9F0" stroke-width="1.1" stroke-dasharray="3,3"/>
-  <line x1="614" y1="124" x2="614" y2="228" stroke="#CBD8E8" stroke-width="1.1" stroke-dasharray="3,3"/>
-  <line x1="691" y1="121" x2="691" y2="228" stroke="#E5E9F0" stroke-width="1.1" stroke-dasharray="3,3"/>
+  <!-- Safe Emerald Islands (Left side: simple PK point updates) -->
+  <rect x="424" y="100" width="76" height="47" rx="7" fill="#FFFFFF" stroke="#1B7F5C" stroke-width="1.5"/>
+  <g fill="#1B7F5C">
+    <circle cx="437" cy="111" r="3"/><circle cx="462" cy="111" r="3"/><circle cx="487" cy="111" r="3"/>
+    <circle cx="437" cy="136" r="3"/><circle cx="462" cy="136" r="3"/><circle cx="487" cy="136" r="3"/>
+  </g>
 
-  <!-- Row 1: RC Mode -->
-  <text x="434" y="149" font-family="Noto Sans CJK SC, STHeiti, sans-serif" font-size="10.4" font-weight="700" fill="#1D6B73">RC 级别</text>
-  <rect x="599" y="134" width="30" height="21" rx="4" fill="#1D6B73"/>
-  <text x="614" y="148.5" text-anchor="middle" font-family="Maple Mono NF CN, monospace" font-size="10.0" font-weight="700" fill="#FFFFFF">20</text>
-  <text x="637" y="148.5" font-family="Noto Sans CJK SC, STHeiti, sans-serif" font-size="10.0" fill="#3B4758">仅锁命中记录（可插 15 / 25）</text>
+  <rect x="401" y="160" width="49" height="42" rx="7" fill="#FFFFFF" stroke="#1B7F5C" stroke-width="1.5"/>
+  <g fill="#1B7F5C">
+    <circle cx="412" cy="171" r="3"/><circle cx="437" cy="171" r="3"/>
+    <circle cx="412" cy="191" r="3"/><circle cx="437" cy="191" r="3"/>
+  </g>
 
-  <!-- Row 2: RR Mode -->
-  <text x="434" y="185" font-family="Noto Sans CJK SC, STHeiti, sans-serif" font-size="10.4" font-weight="700" fill="#A63437">RR 级别</text>
-  <rect x="540" y="169" width="76" height="24" rx="4" fill="#F7E4E5" stroke="#A63437" stroke-width="1.4"/>
-  <text x="578" y="184.5" text-anchor="middle" font-family="Maple Mono NF CN, monospace" font-size="9.6" font-weight="700" fill="#A63437">NK(10, 20]</text>
+  <rect x="427" y="216" width="66" height="24" rx="7" fill="#FFFFFF" stroke="#1B7F5C" stroke-width="1.5"/>
+  <g fill="#1B7F5C">
+    <circle cx="442" cy="228" r="3"/><circle cx="460" cy="228" r="3"/><circle cx="478" cy="228" r="3"/>
+  </g>
 
-  <rect x="620" y="169" width="69" height="24" rx="4" fill="#FDF7F7" stroke="#C4494D" stroke-width="1.3" stroke-dasharray="4,2.5"/>
-  <text x="654.5" y="184.5" text-anchor="middle" font-family="Maple Mono NF CN, monospace" font-size="9.6" font-weight="700" fill="#A63437">Gap(20,30)</text>
+  <rect x="401" y="248" width="22" height="48" rx="7" fill="#FFFFFF" stroke="#1B7F5C" stroke-width="1.5"/>
+  <g fill="#1B7F5C">
+    <circle cx="412" cy="259" r="3"/><circle cx="412" cy="272" r="3"/><circle cx="412" cy="285" r="3"/>
+  </g>
 
-  <!-- Blocked Insert Callouts -->
-  <line x1="569" y1="211" x2="569" y2="196" stroke="#A63437" stroke-width="1.3" marker-end="url(#arr-rose)"/>
-  <text x="569" y="224" text-anchor="middle" font-family="Maple Mono NF CN, monospace" font-size="9.6" font-weight="700" fill="#A63437">INSERT 15 ✗</text>
+  <!-- Scattered Hollow Crimson Rings (Hidden Gap Deadlocks under Real Concurrency) -->
+  <g fill="#D6D2C7" stroke="#B83B35" stroke-width="1.9">
+    <circle cx="512" cy="136" r="4.0"/><circle cx="587" cy="111" r="4.0"/><circle cx="637" cy="111" r="4.0"/>
+    <circle cx="737" cy="111" r="4.0"/><circle cx="712" cy="136" r="4.0"/><circle cx="562" cy="161" r="4.0"/>
+    <circle cx="612" cy="161" r="4.0"/><circle cx="687" cy="161" r="4.0"/><circle cx="762" cy="161" r="4.0"/>
+    <circle cx="537" cy="186" r="4.0"/><circle cx="662" cy="186" r="4.0"/><circle cx="737" cy="186" r="4.0"/>
+    <circle cx="512" cy="211" r="4.0"/><circle cx="587" cy="211" r="4.0"/><circle cx="712" cy="211" r="4.0"/>
+    <circle cx="562" cy="236" r="4.0"/><circle cx="637" cy="236" r="4.0"/><circle cx="737" cy="236" r="4.0"/>
+    <circle cx="462" cy="261" r="4.0"/><circle cx="537" cy="261" r="4.0"/><circle cx="612" cy="261" r="4.0"/>
+    <circle cx="687" cy="261" r="4.0"/><circle cx="762" cy="261" r="4.0"/><circle cx="487" cy="286" r="4.0"/>
+    <circle cx="587" cy="286" r="4.0"/><circle cx="662" cy="286" r="4.0"/><circle cx="737" cy="286" r="4.0"/>
+  </g>
 
-  <line x1="661" y1="211" x2="661" y2="196" stroke="#A63437" stroke-width="1.3" marker-end="url(#arr-rose)"/>
-  <text x="661" y="224" text-anchor="middle" font-family="Maple Mono NF CN, monospace" font-size="9.6" font-weight="700" fill="#A63437">INSERT 25 ✗</text>
-
-  <!-- Bottom Lock Degradation Rule -->
-  <line x1="432" y1="242" x2="796" y2="242" stroke="#E5E9F0" stroke-width="1"/>
-  <text x="434" y="261" font-family="Noto Sans CJK SC, STHeiti, sans-serif" font-size="10.4" font-weight="700" fill="#1E3A5F">锁退化规则（InnoDB 8.0）</text>
-  <text x="434" y="280" font-family="Noto Sans CJK SC, STHeiti, sans-serif" font-size="9.9" fill="#3B4758">① 唯一索引等值命中 → 退化为纯 Record Lock（无间隙锁）</text>
-  <text x="434" y="298" font-family="Noto Sans CJK SC, STHeiti, sans-serif" font-size="9.9" fill="#3B4758">② 非唯一索引或等值未命中 → 保留 Gap Lock，易引发插入死锁</text>
+  <!-- Bottom Directional Axis -->
+  <text x="392" y="330" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.6" fill="#6E6B64">simple PK updates</text>
+  <line x1="498" y1="326" x2="588" y2="326" stroke="#6E6B64" stroke-width="1.3" marker-end="url(#arr-muted)"/>
+  <text x="598" y="330" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.6" fill="#6E6B64">concurrent secondary-key upserts</text>
 </svg>

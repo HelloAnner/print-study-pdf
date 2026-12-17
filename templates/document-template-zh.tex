@@ -1,13 +1,13 @@
 % ============================================================================
-% Modern Digital Editorial A4 Document — Chinese Starter Skeleton
+% Clean Editorial A4 Document — Optional Monolingual Chinese Skeleton ([study,zh])
+% Use document-template.tex ([study,bilingual]) as the default style.
 % Compile via: python3 <skill-dir>/scripts/build_pdf.py <this.tex> -o out.pdf
-% Options: [study|compact|margin|twocol], [zh|en]
 % ============================================================================
 \documentclass[fontsize=10pt,paper=a4]{scrartcl}
 \usepackage[study,zh]{print-study}
 
-\studycategory{架构专题研究}
-\studytitle{主标题：直击核心主题}
+\studycategory{工程专题 · 2026-12-17}
+\studytitle{主标题：直击核心工程主题}
 \studysubtitle{副标题：清晰界定讨论边界、核心机制与量化结论}
 \studymeta{适用范围：生产系统设计 · 实测指标与边界取舍}
 \studyshorttitle{页眉短标题}
@@ -16,31 +16,19 @@
 \makestudyheader
 
 \begin{leadbox}
-开篇直接给判断与硬约束：单表超过 1{,}000 万行时，\codeinline{OFFSET 100000} 深分页的回表扫描会把 P99 拖到 180\,ms 以上，改为 \keyterm{游标分页}（\codeinline{WHERE id > last_id LIMIT 20}）可将耗时压到 2\,ms 内，代价是不支持任意跳页。
+开篇直接给判断与硬约束：单表超过 1{,}000 万行时，\codeinline{OFFSET 100000} 深分页的回表扫描会把 P99 拖到 180\,ms 以上，改为\keyterm{游标分页}（\codeinline{WHERE id > last_id LIMIT 20}）可将耗时压到 2\,ms 内，代价是不支持任意跳页。
 \end{leadbox}
-
-\begin{metricgrid}[3]
-  \metriccard[psPrimaryLight]{180\,ms → 2\,ms}{P99 延迟降幅}{游标分页替代深层 OFFSET 扫描}
-  \metriccard[psTeal]{15k → 80k TPS}{写入扩展上限}{按租户水平分片与热点隔离}
-  \metriccard[psAmber]{50--200\,ms}{异步复制延迟}{跨库对账需补齐幂等机制}
-\end{metricgrid}
 
 \section{核心机制与具体落点}
 
 首句给出结论，随后补齐具体参数、触发条件、真实案例或操作步骤，不写放之四海而皆准的抽象口号。
 
-\begin{comparegrid}[2]
-  \comparecard[psTeal]{游标分页 \hfill \tagpill[psTeal]{推荐}}{
-    通过 \codeinline{WHERE id > last_id LIMIT 20} 直接命中 B+Tree 叶子页，无论翻到第几页耗时均稳定在 2\,ms 内，不污染 Buffer Pool。
-  }
-  \comparecard[psAlert]{深层 OFFSET 分页 \hfill \tagpill[psAlert]{性能退化}}{
-    每次查询都需顺序扫描并丢弃前 \codeinline{OFFSET} 行，千万级大表下极易引发大量随机回表与长尾抖动（P99 $> 180$\,ms）。
-  }
-\end{comparegrid}
+\begin{enumerate}
+  \item \keyterm{具体锚点一（机制 + 参数）}：写清谁在什么条件下触发什么动作，附上精确数值、配置项或命令。
+  \item \keyterm{具体锚点二（边界 + 失效条件）}：写清超过哪个阈值会退化、对应错误码或业务损失，以及替代路径。
+\end{enumerate}
 
 \section{方案横向对比}
-
-使用浅灰蓝表头与斑马纹表格清晰呈现具体数字、约束与切换阈值：
 
 \begin{studytable}[htbp]
   \caption{方案关键指标与适用边界对比}
@@ -54,11 +42,5 @@
     \bottomrule
   \end{tabularx}
 \end{studytable}
-
-% print-study.sty 提供的更多丰富排版组件：
-% - 语义卡片：summarybox、conceptbox、insightbox、pitfallbox、formulabox、pullquote
-% - 编号步骤流：\begin{steplist} \stepitem[psPrimaryLight]{标题}{具体动作} \end{steplist}
-% - 代码卡片：\begin{codeblock}[language=SQL]{代码标题} ... \end{codeblock}
-% - 矢量图表：\studyfigure[0.98\linewidth]{figures/fig1.pdf}{图表标题\label{fig:arch}}
 
 \end{document}

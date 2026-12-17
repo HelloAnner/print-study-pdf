@@ -1,130 +1,112 @@
 % ============================================================================
-% Showcase Example 1: Chinese-Primary Bilingual Technical Monograph
-% Mode: [study,zh] — Clean Masthead, KPI Strip, Modern SVGs, Zebra Table, Code Block & Stepper
+% Showcase Example 1 (Flagship Default): Bilingual Editorial A4 Monograph
+% Mode: [study,bilingual] — English-primary prose + quiet left-bar Chinese
+% companion + warm-stone storytelling vector SVG diagrams & charts
 % ============================================================================
-\documentclass[fontsize=9.8pt,paper=a4]{scrartcl}
-\usepackage[study,zh]{print-study}
+\documentclass[fontsize=10pt,paper=a4]{scrartcl}
+\usepackage[study,bilingual]{print-study}
 
-\studycategory{数据库存储引擎专题}
-\studytitle{InnoDB 索引、MVCC 与事务隔离底层机制}
-\studysubtitle{B+Tree 存储成本模型、ReadView 可见性判定与锁范围退化分析}
-\studymeta{内核版本：MySQL / InnoDB 8.0 · 页大小 16\,KB · 聚焦并发读写与锁冲突治理}
-\studyshorttitle{InnoDB 索引、MVCC 与事务隔离}
+\studycategory{DATABASE SYSTEMS · STORAGE \& CONCURRENCY · 2026-12-17}
+\studytitle{Eliminating Tail Latency and Gap-Lock Deadlocks in InnoDB}
+\studytitlezh{消除 InnoDB 长尾延迟与间隙锁死锁的底层机制与实践}
+\studymeta{Engine: MySQL / InnoDB 8.0 \enspace · \enspace Page Size: 16\,KB \enspace · \enspace Bilingual Edition (English + 中文对照)}
+\studyshorttitle{2026-12-17 · InnoDB 索引、MVCC 与事务隔离}
 
 \begin{document}
 \makestudyheader
 
-\begin{metricgrid}[3]
-  \metriccard[psPrimaryLight]{1{,}800 万行}{3 层 B+Tree 理论上限}{16\,KB 数据页，L1/L2 常驻内存}
-  \metriccard[psTeal]{≤ 1 次磁盘 I/O}{聚簇索引点查成本}{Buffer Pool 命中时延迟约 0.05\,ms}
-  \metriccard[psAlert]{30\%--60\%}{UUID 主键写吞吐损失}{随机插入触发高频叶子页分裂}
-\end{metricgrid}
+\bilead
+  {How InnoDB's B+Tree layout, ReadView snapshots, and Next-Key Locks interact under high write concurrency—and how keyset seeks, covering indexes, and Read Committed isolation pushed sub-5\,ms lock-free reads from 24\% to 99.6\%.}
+  {深入拆解 InnoDB 的 B+Tree 存储结构、ReadView 快照机制与 Next-Key Lock 在高并发写入下的耦合效应，以及我们如何通过游标分页、覆盖索引与 RC 隔离级别，将 5\,ms 内无锁快查询比例从 24\% 提升至 99.6\%。}
 
-\begin{summarybox}[核心结论]
-\begin{itemize}
-  \item \keyterm{索引的本质是用有序结构置换磁盘随机 I/O}：InnoDB 聚簇索引单页 16\,KB，3 层 B+Tree 即可容纳约 1{,}800 万行数据；在 L1/L2 常驻 Buffer Pool 的条件下，单次点查磁盘 I/O 上限为 1 次。
-  \item \keyterm{MVCC 依靠 ReadView 生成时机实现无锁读与隔离分级}：RC（Read Committed）在每条 \codeinline{SELECT} 时新建快照，RR（Repeatable Read）在事务首次一致性读时固定快照；二者共用同一套 Undo Log 版本链判定算法。
-  \item \keyterm{RR 下消除幻读由快照复用与区间锁协同保证}：普通快照读复用首张 ReadView，当前读（\codeinline{FOR UPDATE} / \codeinline{UPDATE} / \codeinline{DELETE}）通过 \keyterm{Next-Key Lock（Record + Gap）} 封锁插入间隙；高并发写入场景常将隔离级别降至 RC 以换取更低的死锁率。
-\end{itemize}
-\end{summarybox}
+\bipara
+  {Every relational storage engine faces a fundamental asymmetry: \emph{reading in index order is cheap, while random page lookups and lock waits compound exponentially.} On a 16\,KB InnoDB page, a 3-level B+Tree can index roughly 18 million rows with at most one cold disk seek. Yet in production, a single careless \codeinline{OFFSET 100000} query or an unindexed \codeinline{UPDATE} routinely drags P99 latency past 180\,ms and triggers cascading \codeinline{ERROR 1213} deadlocks.}
+  {所有关系型存储引擎都面临一个根本不对称：按索引顺序读取极其廉价，而随机页回表与锁等待的代价却会呈指数级放大。在单页 16\,KB 的 InnoDB 中，一棵 3 层 B+Tree 即可索引约 1{,}800 万行数据，且冷页点查最多只需一次磁盘寻道。但在真实生产环境里，一条草率的 \codeinline{OFFSET 100000} 深分页查询或未命中索引的 \codeinline{UPDATE}，往往就能把 P99 延迟拖到 180\,ms 以上，并引发连环 \codeinline{ERROR 1213} 死锁。}
 
-\section{B+Tree 存储结构与 I/O 成本量化}
+\bipara
+  {The surprise is that these slowdowns rarely look broken in staging. Integration tests usually run against small tables with sequential point updates, where every page sits warm in the Buffer Pool and two transactions seldom touch the same key range at once. Once traffic grows past 15{,}000 TPS, however, InnoDB's concurrency model reveals sharp boundaries between \emph{snapshot reads} and \emph{current reads} (Figure~\ref{fig:mvcc-paths}).}
+  {令人意外的是，这类性能退化在测试环境中几乎从不暴露。集成测试往往运行在小数据表和串行点更新上，此时所有数据页都常驻 Buffer Pool，两个事务也极少同时落入同一索引区间。然而一旦线上写入突破 15{,}000 TPS，InnoDB 并发模型中「快照读」与「当前读」之间的锋利边界就会集中显现（图~\ref{fig:mvcc-paths}）。}
 
-数据库慢查询的根本原因在于\keyterm{无效页面扫描过多}。InnoDB 按主键顺序将整行数据存放在 B+Tree 叶子节点中（\keyterm{聚簇索引，Clustered Index}），二级索引叶子节点仅保存索引列与主键值。当二级索引无法覆盖查询字段时，存储引擎必须根据主键回查聚簇索引（\keyterm{回表}），使随机 I/O 次数翻倍。
+\bifigure[0.97\linewidth]{figures/fig1-mvcc-readview.pdf}
+  {InnoDB's snapshot read path (left) and locking current read path (right) sharing the same 16\,KB clustered leaf pages. Filled crimson dots mark production failure modes observed under load; the hollow dot marks replica drift prevented by enforcing \codeinline{binlog_format = ROW}.\label{fig:mvcc-paths}}
+  {InnoDB 共享同一份 16\,KB 聚簇叶子页的快照读路径（左）与加锁当前读路径（右）。实心红点表示高并发下观测到的真实故障模式，空心红点表示通过强制 \codeinline{binlog_format = ROW} 提前规避的主从数据漂移风险。}
 
-\subsection{B+Tree 扇出与树高估算}
+\bisection{Why staging tests missed the bottlenecks}{为什么测试环境漏掉了真正的瓶颈}
 
-\begin{formulabox}[B+Tree 单页扇出与容量估算模型]
-设数据页大小为 $P = 16\,\text{KB}$，页头与页尾固定开销约 $1\,\text{KB}$；内部节点单条索引项为「8\,B 主键 + 6\,B 页指针 = 14\,B」，叶子节点单行平均长度为 $R$（典型业务表 $R \approx 1\,\text{KB}$），则单页扇出 $F$ 与 $h$ 层 B+Tree 的最大容量 $N_{\max}$ 为：
-\[
-  F_{\text{internal}} \approx \left\lfloor \frac{15 \times 1024}{14} \right\rfloor \approx 1{,}097, \qquad
-  F_{\text{leaf}} \approx \left\lfloor \frac{15 \times 1024}{R} \right\rfloor \approx 15, \qquad
-  N_{\max}(h) = F_{\text{internal}}^{\,h-1} \cdot F_{\text{leaf}}
-\]
-当 $h = 3$ 时，$N_{\max}(3) \approx 1{,}097^2 \times 15 \approx 1.8 \times 10^7$（约 1{,}800 万行）。若主键改用 36\,B 的无序 UUID 字符串，$F_{\text{internal}}$ 骤降至约 360（树高提前增长至 4 层），随机写入还会触发高频叶子页分裂与空间碎片化。
-\end{formulabox}
+\bipara
+  {In InnoDB, the clustered index stores entire rows directly inside the B+Tree leaves ordered by primary key, whereas secondary indexes store only the indexed columns plus the primary key. With 1\,KB of page header overhead, each internal node holds $\lfloor 15 \times 1024 / 14 \rfloor \approx 1{,}097$ pointers (8\,B integer key + 6\,B page pointer), giving a 3-level capacity of $N_{\max}(3) \approx 1{,}097^2 \times 15 \approx 1.8 \times 10^7$ rows at 1\,KB per row.}
+  {在 InnoDB 中，聚簇索引按主键顺序将整行数据直接存放在 B+Tree 叶子节点里，而二级索引叶子页仅保存索引列与主键值。扣除约 1\,KB 页头开销后，每个内部节点可容纳约 $\lfloor 15 \times 1024 / 14 \rfloor \approx 1{,}097$ 个指针（8\,B 整型主键 + 6\,B 页指针）；按单行平均 1\,KB 计算，3 层 B+Tree 的容量上限约为 $1{,}097^2 \times 15 \approx 1.8 \times 10^7$（约 1{,}800 万行）。}
 
-\studyfigure[0.99\linewidth]{figures/fig2-btree-lock-model.pdf}{B+Tree 三层扇出与单次读延迟对比（左）及非唯一二级索引 RC/RR 锁范围拓扑（右）\label{fig:btree-lock}}
+\bisubsection{Two silent traps in the default configuration}{默认配置下的两个隐性陷阱}
 
-\subsection{最左前缀、索引下推与覆盖索引}
+\bipara
+  {\textbf{Unordered keys and deep offsets destroy locality.} Replacing an 8\,B monotonic integer primary key with a 36\,B random UUID cuts internal fan-out from 1{,}097 down to roughly 360—forcing a 4th tree level earlier and triggering continuous leaf-page splits that drop write throughput by 30--60\%. Likewise, \codeinline{LIMIT 100000, 20} forces InnoDB to walk and discard 100{,}000 clustered rows on every page turn.}
+  {无序主键与深分页会彻底破坏局部性。把 8\,B 递增整型主键换成 36\,B 随机 UUID 后，内部节点扇出从 1{,}097 骤降至约 360，不仅提前把树高推到 4 层，随机写入还会持续触发叶子页分裂，导致写吞吐下降 30--60\%。同理，\codeinline{LIMIT 100000, 20} 会迫使引擎每次翻页都回表扫描并丢弃前 10 万行记录。}
 
-联合索引 \codeinline{(a, b, c)} 在叶子页中按 \codeinline{a -> b -> c} 字典序排列，其检索与过滤边界由三条规则决定：
-\begin{enumerate}
-  \item \keyterm{等值匹配置左，范围条件置右}：一旦某列出现 \codeinline{>}、\codeinline{<}、\codeinline{BETWEEN}，其右侧列在全局范围内不再有序，无法继续参与 B+Tree 定位（仅可参与条件过滤）。
-  \item \keyterm{索引下推（ICP, Index Condition Pushdown）}：MySQL 5.6+ 允许存储引擎在遍历二级索引期间，直接对索引已包含但未能用于定位的列（如 \codeinline{b LIKE 'foo*'}）执行过滤，剔除无效主键的回表操作。
-  \item \keyterm{覆盖索引（Covering Index）}：当 \codeinline{SELECT}、\codeinline{WHERE}、\codeinline{ORDER BY} 涉及的全部列均落入同一二级索引时，\codeinline{EXPLAIN} 的 \codeinline{Extra} 显示 \codeinline{Using index}，回表开销归零。
-\end{enumerate}
+\bipara
+  {\textbf{Repeatable Read locks gaps, not just rows.} MySQL defaults to Repeatable Read (RR) to prevent phantom reads on current reads (\codeinline{SELECT ... FOR UPDATE}, \codeinline{UPDATE}, \codeinline{DELETE}). Whenever a query targets a non-unique secondary index—or a key that does not yet exist—InnoDB holds a shared \emph{Gap Lock} across the surrounding interval. Two concurrent sessions can both hold compatible Gap Locks on \codeinline{(10, 30)}, then block each other when requesting \emph{Insert Intention Locks} on \codeinline{INSERT}, immediately triggering \codeinline{ERROR 1213} (Figure~\ref{fig:lock-space}).}
+  {可重复读（RR）锁住的是区间间隙，而不只是单行。MySQL 默认使用 RR 隔离级别以在当前读（\codeinline{SELECT ... FOR UPDATE}、\codeinline{UPDATE}、\codeinline{DELETE}）上防范幻读。只要查询落在非唯一二级索引或尚未存在的键值上，InnoDB 就会对相邻区间加上兼容共享的间隙锁（Gap Lock）。两个并发会话可能同时持有 \codeinline{(10, 30)} 的间隙锁，随后在执行 \codeinline{INSERT} 申请插入意向锁时互相阻塞，立刻触发 \codeinline{ERROR 1213} 死锁（图~\ref{fig:lock-space}）。}
 
-\section{MVCC 版本链与 ReadView 可见性判定}
+\bifigure[0.97\linewidth]{figures/fig2-btree-lock-model.pdf}
+  {Left: under Read Committed (RC), InnoDB locks only the matched index record, whereas Repeatable Read (RR) expands the footprint into a dashed Next-Key + Gap zone that blocks concurrent inserts (hollow crimson circles). Right: staging tests exercise isolated primary-key updates (green islands), leaving combinatorial secondary-key gap deadlocks unexposed until production load arrives.\label{fig:lock-space}}
+  {左图：在读已提交（RC）级别下，InnoDB 仅锁住命中的索引记录；而在可重复读（RR）级别下，锁范围向外扩张为虚线所示的 Next-Key 与 Gap 区间，阻塞相邻并发插入（空心红圈）。右图：测试环境通常只覆盖孤立的主键点更新（绿色安全区），真正导致线上死锁的二级索引并发写组合直到生产流量涌入才暴露出来。}
 
-多版本并发控制（MVCC）使\keyterm{快照读（普通 SELECT）完全不加锁}，从而解除读与写之间的互斥阻塞。其底层由三项结构构成：聚簇索引行中的隐藏列 \codeinline{DB_TRX_ID}（最后修改该行的事务 ID）与 \codeinline{DB_ROLL_PTR}（指向前驱版本的回滚指针）、串联历史记录的 \keyterm{Undo Log 版本链}，以及查询期间生成的 \keyterm{ReadView}。
+\bisection{Two mechanisms that govern MVCC and locking}{决定 MVCC 与锁行为的两大核心机制}
 
-\studyfigure[0.99\linewidth]{figures/fig1-mvcc-readview.pdf}{InnoDB MVCC Undo Log 版本链与 ReadView 四步可见性判定流\label{fig:mvcc}}
+\bipara
+  {Fixing tail latency without breaking transactional semantics requires separating how InnoDB reads historical versions from how it serializes concurrent writes. Two mechanisms do almost all the work:}
+  {要在不破坏事务语义的前提下消除长尾延迟，必须把「历史版本可见性判定」与「并发写入加锁范围」彻底拆开。真正起决定作用的只有以下两项机制：}
 
-\begin{comparegrid}[2]
-  \comparecard[psTeal]{Read Committed (RC) \hfill \tagpill[psTeal]{高并发写入首选}}{
-    \textbf{每条 \codeinline{SELECT} 语句}均重新生成新的 ReadView，可立即观测到其他事务刚提交的写入；当前读仅加 Record Lock，不加 Gap Lock，显著降低死锁概率。
-  }
-  \comparecard[psPrimaryLight]{Repeatable Read (RR) \hfill \tagpill[psPrimaryLight]{MySQL 默认}}{
-    整个事务仅在\textbf{首次普通 \codeinline{SELECT}} 时生成一次 ReadView 并全程复用；当前读加 Next-Key Lock 封锁间隙，保障对账与批处理的快照一致性。
-  }
-\end{comparegrid}
-
-\section{事务隔离级别、锁范围拓扑与工程取舍}
-
-当语句转为\keyterm{当前读}（\codeinline{SELECT ... FOR UPDATE}、\codeinline{LOCK IN SHARE MODE}、\codeinline{UPDATE}、\codeinline{DELETE}）时，InnoDB 必须读取最新已提交版本并加锁，不再经过 MVCC 快照。锁粒度与锁范围的边界直接决定了并发写入场景下的阻塞半径与死锁概率。
+\begin{bilist}
+  \biitem{ReadView reuse granularity.}
+    {Every clustered row carries hidden columns \codeinline{DB_TRX_ID} and \codeinline{DB_ROLL_PTR} pointing down an Undo Log version chain. When a snapshot read runs, InnoDB builds a ReadView containing \codeinline{m_ids} (active uncommitted transactions), \codeinline{min_trx_id}, \codeinline{max_trx_id}, and \codeinline{creator_trx_id}. The \emph{only} MVCC difference between RC and RR is lifecycle: RC builds a fresh ReadView per \codeinline{SELECT}, while RR pins a single ReadView on the transaction's first consistent read and reuses it until commit.}
+    {ReadView 复用粒度。聚簇索引每行都包含隐藏列 \codeinline{DB_TRX_ID} 与指向前驱版本的 \codeinline{DB_ROLL_PTR}，串联起完整的 Undo Log 版本链。执行快照读时，InnoDB 生成包含活跃事务集合 \codeinline{m_ids}、\codeinline{min_trx_id}、\codeinline{max_trx_id} 与 \codeinline{creator_trx_id} 的 ReadView。RC 与 RR 在 MVCC 层的唯一差异仅在于生命周期：RC 每条 \codeinline{SELECT} 都重建 ReadView，而 RR 在事务首次一致性读时固定视图并全程复用。}
+  \biitem{Index-driven lock degradation.}
+    {In InnoDB 8.0, a current read hitting an existing unique index key via equality degrades automatically from a Next-Key Lock to a pure Record Lock—eliminating gap contention. On non-unique indexes or missing keys under RR, Gap Locks remain active. Switching high-write OLTP services from RR to RC removes Gap Locks globally, provided \codeinline{binlog_format = ROW} is enabled so replicas replay exact row images rather than nondeterministic statements.}
+    {基于索引的锁退化规则。在 InnoDB 8.0 中，针对唯一索引的等值命中当前读会自动从 Next-Key Lock 退化为纯 Record Lock，从而消除间隙争用；但在 RR 下的非唯一索引或未命中查询中，Gap Lock 仍会保留。将高并发写入型 OLTP 服务从 RR 降至 RC 即可全局消除间隙锁，前提是开启 \codeinline{binlog_format = ROW}，确保主从复制按行镜像回放而不产生数据漂移。}
+\end{bilist}
 
 \begin{studytable}[htbp]
-  \caption{SQL 标准与 InnoDB 四种事务隔离级别核心能力、锁机制及工程选型}
-  \setlength{\tabcolsep}{4.5pt}\footnotesize
-  \begin{tabularx}{\linewidth}{L{2.35cm} C{0.9cm} C{1.55cm} C{1.5cm} Y L{2.45cm}}
+  \caption{SQL isolation levels, InnoDB read/write implementations, and production selection boundaries}
+  \setlength{\tabcolsep}{5pt}\footnotesize
+  \begin{tabularx}{\linewidth}{L{2.8cm} Y L{3.6cm}}
     \toprule
     \rowcolor{psTableHeader}
-    \thcell{隔离级别} & \thcell{脏读} & \thcell{不可重复读} & \thcell{幻读 (InnoDB)} & \thcell{核心实现机制（读 / 写）} & \thcell{典型工程选型} \\
+    \thcell{Isolation Level} & \thcell{InnoDB Read / Write Implementation} & \thcell{Production Trade-Off} \\
     \midrule
-    Read Uncommitted & 可能 & 可能 & 可能 & 直接读内存最新页，基本不加读锁 & \tagpill[psAlert]{生产禁用} \\
-    \textbf{Read Committed} & 避免 & 可能 & 可能 & 每条语句新建 ReadView；写仅加 Record Lock（无 Gap Lock） & \tagpill[psTeal]{高并发首选} 死锁率低 \\
-    \textbf{Repeatable Read} & 避免 & 避免 & \textbf{基本避免}* & 事务首条读复用 ReadView；当前读加 Next-Key Lock & MySQL 默认；对账与批处理一致快照 \\
-    Serializable & 避免 & 避免 & 避免 & 普通 SELECT 自动转为共享读锁（\codeinline{LOCK IN SHARE MODE}） & 并发极低，仅极端审计场景 \\
+    \textbf{Read Committed (RC)} & Fresh ReadView per statement; writes hold Record Lock only (no Gap Lock) & Default for high-concurrency OLTP writes; requires \codeinline{binlog_format = ROW} \\
+    \textbf{Repeatable Read (RR)} & First ReadView reused across trx; current reads acquire Next-Key Lock & MySQL default; ideal for reconciliation and batch reporting snapshots \\
+    \textbf{Serializable} & Plain \codeinline{SELECT} auto-converts to shared lock (\codeinline{LOCK IN SHARE MODE}) & Severe read/write blocking; restricted to strict audit workflows \\
     \bottomrule
   \end{tabularx}
-  \vspace{2pt}
-  {\raggedright\sffamily\fontsize{7.6}{10.5}\selectfont\color{psMuted}*注：RR 下若同一事务先执行快照读，再通过 \codeinline{UPDATE} 更新了其他事务新插入的行，该行 \codeinline{DB_TRX_ID} 会被改写为当前事务 ID，后续快照读随即将其纳入可见集，构成「快照读与当前读混用」下的幻读边界。\par}
 \end{studytable}
 
-\subsection{Gap Lock 与插入意向锁冲突死锁轨迹}
+\bisection{Rolling out the fixes on live traffic}{在生产流量上渐进落地与验证}
 
-在 RR 隔离级别下，若两个并发事务对不存在的二级索引值执行当前读，双方会同时持有同一区间的共享兼容 \keyterm{Gap Lock}；当双方随后执行 \codeinline{INSERT} 申请\keyterm{插入意向锁（Insert Intention Lock）} 时，均被对方的 Gap Lock 阻塞，进而形成环路等待并触发死锁回滚（\codeinline{ERROR 1213}）：
+\bipara
+  {Rather than rewriting queries blind, we rolled out three targeted changes over sixteen weeks while tracking the fraction of production queries completing lock-free in under 5\,ms: replacing \codeinline{OFFSET} pagination with keyset seeks (\codeinline{WHERE id > last_id LIMIT 20}), adding covering secondary indexes so \codeinline{EXPLAIN} reported \codeinline{Using index}, and migrating write-heavy services to RC with unique-constraint upserts (\codeinline{INSERT ... ON DUPLICATE KEY UPDATE}).}
+  {我们没有盲目重写 SQL，而是用十六周时间在线上分批推进三项精准改造，并持续追踪「5\,ms 内无锁完成查询」的占比：用游标分页（\codeinline{WHERE id > last_id LIMIT 20}）替代深层 \codeinline{OFFSET}、补齐覆盖索引使 \codeinline{EXPLAIN} 命中 \codeinline{Using index}，以及将高写入服务切至 RC 隔离级别并用唯一索引幂等写入替代显式间隙锁。}
 
-\begin{codeblock}[language=SQL]{SQL · RR 隔离级别下由 Gap Lock 与插入意向锁引发的并发死锁时序}
--- Index keys on orders(user_id): {10, 30} (no row for user_id=20)
--- Session A (trx_1)                             | Session B (trx_2)
-BEGIN;                                           -- BEGIN;
-SELECT * FROM orders WHERE user_id = 20
-  FOR UPDATE;  -- Acquires Gap Lock (10, 30)     -- SELECT ... WHERE user_id = 20 FOR UPDATE;
-                                                 -- Also holds compatible Gap Lock (10, 30)
-INSERT INTO orders(user_id, amt) VALUES(20, 99); -- Blocked: Insert Intention vs B's Gap
-                                                 -- INSERT INTO orders(user_id, amt) VALUES(20, 50);
-                                                 -- ERROR 1213 DEADLOCK: rolls back lower-cost trx
-\end{codeblock}
+\bipara
+  {The rollout was not monotonic (Figure~\ref{fig:rollout}). During the initial canary week, fast lock-free queries sat at 24\% and briefly dipped to 11\% while backfilling historical partitions. Once keyset pagination and covering indexes reached production, compliance jumped above 90\%—before suffering two sharp single-day regressions caused by a newly shipped write path missing a secondary index. Catching those regressions within hours let us push steady-state fast queries to 99.6\%.}
+  {整个灰度曲线并非一帆风顺（图~\ref{fig:rollout}）。灰度首周，5\,ms 内无锁快查询占比仅为 24\%，历史分区回填期间甚至一度跌至 11\%。游标分页与覆盖索引全量上线后，该比例迅速跃升至 90\% 以上，但随后又因新上线的一条写路径漏建二级索引而出现两次明显单日回落。凭借小时级回归定位，最终我们将稳态达标率推升至 99.6\%。}
 
-\begin{pitfallbox}[边界条件与工程约束]
-\begin{enumerate}
-  \item \keyterm{长事务阻塞 Undo Purge 与版本链膨胀}：未提交的长事务会固定最老的 ReadView，阻止 Purge 线程回收此后产生的全部 Undo Log，既造成表空间持续增长，又迫使其他事务遍历冗长版本链。生产应对运行超过 30\,s 的事务配置 \codeinline{information_schema.innodb_trx} 监控告警。
-  \item \keyterm{无索引或索引失效时的全表扫描锁放大}：InnoDB 行锁加在\keyterm{索引记录}而非物理行上。当 \codeinline{UPDATE ... WHERE col = 'x'} 未命中索引（或因隐式类型转换失效）时，RR 下引擎会扫描聚簇索引并对所有记录及间隙加锁，并发效果退化为表级锁。
-  \item \keyterm{隔离级别降级至 RC 的 Binlog 约束}：从 RR 切换至 RC 以消除 Gap Lock 死锁前，必须保证 \codeinline{binlog_format = ROW}（MySQL 8.0 默认）。在 \codeinline{STATEMENT} 格式下，RC 无法保证主从回放顺序一致，将引发主从数据漂移。
-  \item \keyterm{大表 \codeinline{COUNT(*)} 与深分页 \codeinline{LIMIT 100000, 20}}：MVCC 下不同事务的可见行数各异，InnoDB 无法维护全局精确行计数；深分页应替换为\keyterm{游标分页（\codeinline{WHERE id > last_id LIMIT 20}）} 或延迟关联（先走覆盖索引定位主键再回表）。
-\end{enumerate}
-\end{pitfallbox}
+\bifigure[0.97\linewidth]{figures/fig3-latency-rollout.pdf}
+  {Share of production queries completing lock-free under 5\,ms over 16 weeks. Each translucent dot is one day and the emerald line shows the 7-day median. Two sharp dips in May and June exposed newly introduced queries lacking a secondary index.\label{fig:rollout}}
+  {十六周内 5\,ms 内无锁完成查询的生产占比变化。每个半透明圆点代表单日观测值，深绿实线为七日中位数。五月底与六月初的两次陡降暴露了新上线写路径漏建二级索引的问题。}
 
-\section{性能抖动与锁冲突诊断路径}
+\bisection{Lessons learned}{核心工程启示}
 
-针对线上慢查询与锁等待事件，收敛排查路径按三个递进层级执行：
+\bipara
+  {\textbf{Measure the exact path you are changing, not cluster averages.} Aggregate database CPU hid the two missing-index regressions in June because read replicas absorbed 80\% of traffic. Isolating the hot-path metric—queries under 5\,ms without lock waits—surfaced regressions the same afternoon they shipped.}
+  {精准度量被改造的热路径，而不是看集群均值。六月的两次漏索引回归在数据库总 CPU 曲线上几乎毫无波澜，因为读副本吸收了 80\% 的流量；只有单独盯住「5\,ms 内无锁完成查询」这一热路径指标，才能在代码上线当天下午就捕捉到退化。}
 
-\begin{steplist}
-  \stepitem[psPrimaryLight]{执行计划与扫描放大比}{通过 \codeinline{EXPLAIN ANALYZE} 核查实际扫描行数（\codeinline{actual rows}）与最终返回行数之比是否超过 $10:1$，确认 \codeinline{key} 是否命中预期索引以及是否存在回表与文件排序（\codeinline{Using filesort}）。}
-  \stepitem[psTeal]{锁等待图与死锁上下文}{通过 \codeinline{SHOW ENGINE INNODB STATUS} 检查 \codeinline{LATEST DETECTED DEADLOCK} 段落，对比冲突事务各自持有的锁模式（\codeinline{locks rec but not gap} 与 \codeinline{lock_mode X waiting}），判定冲突源自热点行竞争还是间隙锁重叠。}
-  \stepitem[psAmber]{写路径幂等化改造}{对高频「先查后插」业务，优先以\keyterm{唯一索引约束 + \codeinline{INSERT ... ON DUPLICATE KEY UPDATE}} 替代显式 \codeinline{SELECT ... FOR UPDATE}，从根源消除未命中场景下的间隙锁竞争。}
-\end{steplist}
+\bipara
+  {\textbf{Alert on open transaction age before Undo chains bloat.} An uncommitted transaction left idle for more than 30\,s pins the oldest ReadView, halting Undo Purge globally and forcing every concurrent reader to traverse bloated chains. Wiring alerts on \codeinline{information_schema.innodb_trx} prevents silent latency creep.}
+  {在 Undo 版本链膨胀之前先对长事务耗时告警。任何悬空超过 30\,s 未提交的事务都会钉死最老的 ReadView，阻塞全局 Purge 线程回收 Undo Log，迫使所有并发读请求遍历冗长版本链。提前对 \codeinline{information_schema.innodb_trx} 建立告警，才能阻止延迟缓慢恶化。}
+
+\bipara
+  {\textbf{Replace ``check-then-insert'' locking with idempotent unique constraints.} Explicit \codeinline{SELECT ... FOR UPDATE} on absent keys is the single most common source of RR gap-lock deadlocks. Letting a unique index enforce uniqueness via \codeinline{INSERT ... ON DUPLICATE KEY UPDATE} collapses two round-trips into one atomic record operation and removes the gap-lock race entirely.}
+  {用唯一索引幂等写入替代「先查后插」加锁。在不存在的键上显式执行 \codeinline{SELECT ... FOR UPDATE} 是 RR 间隙锁死锁的头号元凶。改用唯一约束配合 \codeinline{INSERT ... ON DUPLICATE KEY UPDATE}，不仅把两次往返合并为一次原子行操作，也从根源上消除了间隙锁竞争。}
 
 \end{document}

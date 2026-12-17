@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 426" width="820" height="426">
+  <defs>
+    <marker id="arr-muted" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto">
+      <path d="M1,1 L8.5,4 L1,7" fill="none" stroke="#6E6B64" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <!-- Warm Stone Outer Gallery Mat -->
+  <rect x="0" y="0" width="820" height="426" fill="#E8E5DC"/>
+
+  <!-- ================= TOP MINI-STAGE: Context Strip ================= -->
+  <rect x="16" y="16" width="788" height="82" rx="14" fill="#FAF9F5"/>
+
+  <!-- Request pill -->
+  <rect x="76" y="50" width="72" height="26" rx="6" fill="#FFFFFF" stroke="#9C978B" stroke-width="1.2"/>
+  <text x="112" y="67" text-anchor="middle" font-family="Helvetica Neue, Inter, sans-serif" font-size="11.0" font-weight="600" fill="#1F1E1C">Query</text>
+  <line x1="152" y1="63" x2="167" y2="63" stroke="#6E6B64" stroke-width="1.2" marker-end="url(#arr-muted)"/>
+
+  <!-- Highlighted Emerald Measured Segment -->
+  <rect x="172" y="28" width="298" height="58" rx="9" fill="#E4F2EC" stroke="#1B7F5C" stroke-width="1.6"/>
+  <text x="184" y="44" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.4" font-weight="700" fill="#145C42">Hot path: measured here</text>
+
+  <rect x="184" y="51" width="82" height="25" rx="6" fill="#FFFFFF" stroke="#1B7F5C" stroke-width="1.3"/>
+  <text x="225" y="67.5" text-anchor="middle" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.6" font-weight="600" fill="#1F1E1C">Keyset seek</text>
+  <line x1="269" y1="63.5" x2="281" y2="63.5" stroke="#1B7F5C" stroke-width="1.2" marker-end="url(#arr-muted)"/>
+
+  <rect x="285" y="51" width="86" height="25" rx="6" fill="#FFFFFF" stroke="#1B7F5C" stroke-width="1.3"/>
+  <text x="328" y="67.5" text-anchor="middle" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.6" font-weight="600" fill="#1F1E1C">Covering idx</text>
+  <line x1="374" y1="63.5" x2="386" y2="63.5" stroke="#1B7F5C" stroke-width="1.2" marker-end="url(#arr-muted)"/>
+
+  <rect x="390" y="51" width="68" height="25" rx="6" fill="#FFFFFF" stroke="#1B7F5C" stroke-width="1.3"/>
+  <text x="424" y="67.5" text-anchor="middle" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.6" font-weight="600" fill="#1F1E1C">RC lock</text>
+
+  <line x1="474" y1="63" x2="489" y2="63" stroke="#9C978B" stroke-width="1.2" marker-end="url(#arr-muted)"/>
+
+  <!-- Neutral Engine Pill -->
+  <rect x="494" y="50" width="66" height="26" rx="6" fill="#EAE7DF"/>
+  <text x="527" y="67" text-anchor="middle" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.8" fill="#6E6B64">InnoDB</text>
+  <line x1="564" y1="63" x2="579" y2="63" stroke="#9C978B" stroke-width="1.2" marker-end="url(#arr-muted)"/>
+
+  <!-- Dashed Separately Verified Zone -->
+  <rect x="584" y="28" width="166" height="58" rx="9" fill="none" stroke="#B8B3A6" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="596" y="44" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.2" fill="#6E6B64">Replica: verified separately</text>
+  <rect x="596" y="51" width="84" height="25" rx="6" fill="#FAF9F5" stroke="#B8B3A6" stroke-width="1.1"/>
+  <text x="638" y="67.5" text-anchor="middle" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.6" fill="#6E6B64">ROW binlog</text>
+
+  <!-- ================= BOTTOM STAGE: Annotated Time-Series Chart ================= -->
+  <rect x="16" y="112" width="788" height="298" rx="14" fill="#FAF9F5"/>
+
+  <!-- Y-Axis Label -->
+  <text x="62" y="226" text-anchor="middle" transform="rotate(-90 62 226)" font-family="Helvetica Neue, Inter, sans-serif" font-size="11.5" font-weight="700" fill="#1F1E1C">Queries under 5 ms (lock-free)</text>
+
+  <!-- Axes (Clean L-shape, no top/right spines) -->
+  <line x1="122" y1="138" x2="122" y2="338" stroke="#6E6B64" stroke-width="1.1"/>
+  <line x1="122" y1="338" x2="776" y2="338" stroke="#6E6B64" stroke-width="1.1"/>
+
+  <!-- Y-Axis Ticks & Labels (100% -> y=156, 75% -> y=197, 50% -> y=238, 25% -> y=279, 0% -> y=320) -->
+  <g font-family="Helvetica Neue, Inter, sans-serif" font-size="10.6" font-weight="600" fill="#1F1E1C" text-anchor="end">
+    <text x="112" y="160">100%</text>
+    <text x="112" y="201">75%</text>
+    <text x="112" y="242">50%</text>
+    <text x="112" y="283">25%</text>
+    <text x="112" y="324">0%</text>
+  </g>
+
+  <!-- X-Axis Ticks & Month Labels -->
+  <g stroke="#6E6B64" stroke-width="1">
+    <line x1="192" y1="338" x2="192" y2="344"/>
+    <line x1="364" y1="338" x2="364" y2="344"/>
+    <line x1="538" y1="338" x2="538" y2="344"/>
+    <line x1="704" y1="338" x2="704" y2="344"/>
+  </g>
+  <g font-family="Helvetica Neue, Inter, sans-serif" font-size="10.8" font-weight="600" fill="#1F1E1C">
+    <text x="200" y="355">May</text>
+    <text x="372" y="355">June</text>
+    <text x="546" y="355">July</text>
+    <text x="712" y="355">August</text>
+  </g>
+
+  <!-- Soft Emerald Area Fill Beneath 7-Day Median Curve -->
+  <path d="M156,281 L176,268 L194,274 L212,302 L224,302 L238,278 L250,188 L266,174 L298,170 L342,169 L356,196 L372,196 L386,172 L404,162 L448,158 L516,157 L576,157 L612,166 L646,166 L664,157 L760,157 L760,320 L156,320 Z" fill="#E4F2EC"/>
+
+  <!-- Translucent Daily Scatter Dots -->
+  <g fill="#1B7F5C" fill-opacity="0.42">
+    <circle cx="164" cy="272" r="3.1"/><circle cx="176" cy="260" r="3.1"/><circle cx="188" cy="264" r="3.1"/>
+    <circle cx="198" cy="279" r="3.1"/><circle cx="206" cy="296" r="3.1"/><circle cx="234" cy="272" r="3.1"/>
+    <circle cx="244" cy="212" r="3.1"/><circle cx="256" cy="182" r="3.1"/><circle cx="268" cy="168" r="3.1"/>
+    <circle cx="282" cy="178" r="3.1"/><circle cx="296" cy="171" r="3.1"/><circle cx="312" cy="167" r="3.1"/>
+    <circle cx="332" cy="171" r="3.1"/><circle cx="348" cy="175" r="3.1"/><circle cx="384" cy="166" r="3.1"/>
+    <circle cx="404" cy="161" r="3.1"/><circle cx="426" cy="171" r="3.1"/><circle cx="446" cy="158" r="3.1"/>
+    <circle cx="476" cy="157" r="3.1"/><circle cx="512" cy="158" r="3.1"/><circle cx="548" cy="156" r="3.1"/>
+    <circle cx="586" cy="162" r="3.1"/><circle cx="614" cy="170" r="3.1"/><circle cx="636" cy="163" r="3.1"/>
+    <circle cx="668" cy="157" r="3.1"/><circle cx="702" cy="156" r="3.1"/><circle cx="732" cy="157" r="3.1"/>
+  </g>
+  <!-- Two Outlier Regression Days (darker emerald) -->
+  <circle cx="304" cy="298" r="3.6" fill="#1B7F5C"/>
+  <circle cx="362" cy="249" r="3.6" fill="#1B7F5C"/>
+  <circle cx="368" cy="288" r="3.6" fill="#1B7F5C"/>
+
+  <!-- Bold Forest Emerald 7-Day Median Curve -->
+  <path d="M156,281 C166,271 174,267 186,269 C198,272 204,299 216,302 L226,302 C236,296 244,234 252,188 C258,175 268,173 294,171 C318,169 336,168 345,171 L354,196 L372,196 L383,172 C394,162 414,160 448,158 C496,157 540,156 574,157 C594,159 608,166 636,166 C652,165 658,158 672,157 L760,157" fill="none" stroke="#1B7F5C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Direct Anchor Callouts (Start 24%, Trough 11%, End 99.6%) -->
+  <line x1="156" y1="276" x2="156" y2="253" stroke="#9C978B" stroke-width="1"/>
+  <circle cx="156" cy="281" r="4.6" fill="#1F1E1C"/>
+  <text x="150" y="246" font-family="Helvetica Neue, Inter, sans-serif" font-size="16.5" font-weight="700" fill="#1F1E1C">24%</text>
+
+  <circle cx="222" cy="306" r="4.6" fill="#1F1E1C"/>
+  <text x="234" y="317" font-family="Helvetica Neue, Inter, sans-serif" font-size="11.0" font-weight="700" fill="#1F1E1C">11%</text>
+
+  <circle cx="760" cy="157" r="4.8" fill="#1F1E1C"/>
+  <text x="742" y="182" text-anchor="end" font-family="Helvetica Neue, Inter, sans-serif" font-size="16.5" font-weight="700" fill="#1F1E1C">99.6%</text>
+
+  <!-- Editorial Inline Annotations -->
+  <text x="256" y="230" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.8" font-weight="700" fill="#1F1E1C">Indexes</text>
+  <text x="256" y="244" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.6" fill="#6E6B64">roll out</text>
+
+  <line x1="310" y1="298" x2="380" y2="298" stroke="#9C978B" stroke-width="1"/>
+  <line x1="368" y1="291" x2="368" y2="298" stroke="#9C978B" stroke-width="1"/>
+  <text x="386" y="301" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.8" font-weight="700" fill="#1F1E1C">Two dips</text>
+  <text x="386" y="315" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.4" fill="#6E6B64">from missing index on new write path</text>
+
+  <!-- Clean Warm Legend Box -->
+  <rect x="612" y="266" width="136" height="44" rx="7" fill="#EAE7DF"/>
+  <line x1="626" y1="281" x2="646" y2="281" stroke="#1B7F5C" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="656" y="285" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.4" fill="#1F1E1C">7-day median</text>
+  <circle cx="636" cy="298" r="3.2" fill="#1B7F5C" fill-opacity="0.55"/>
+  <text x="656" y="302" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.4" fill="#1F1E1C">One day</text>
+
+  <!-- Bottom Phase Strip -->
+  <text x="80" y="384" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.6" font-weight="700" fill="#1F1E1C">Traffic</text>
+  <rect x="154" y="370" width="70" height="20" rx="5" fill="#EAE7DF"/>
+  <text x="189" y="384" text-anchor="middle" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.0" fill="#1F1E1C">Canary</text>
+  <rect x="228" y="370" width="534" height="20" rx="5" fill="#D6D2C7"/>
+  <text x="240" y="384" font-family="Helvetica Neue, Inter, sans-serif" font-size="10.0" fill="#1F1E1C">Full production cluster (18k TPS)</text>
+</svg>
