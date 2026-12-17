@@ -2,7 +2,7 @@
 
 An [Agent Skill](https://agentskills.io/) that generates **clean, publication-grade, annotation-friendly, strictly English-only A4 digital PDFs** modeled on **Anthropic Engineering's monograph aesthetic**—using **KOMA-Script (`scrartcl`) + Tectonic / XeLaTeX** and **warm-stone storytelling vector SVG diagrams & charts**.
 
-> **Composable suite:** Pair with [`HelloAnner/tech-narrative`](https://github.com/HelloAnner/tech-narrative) (causal technical narrative) and [`HelloAnner/editorial-diagram`](https://github.com/HelloAnner/editorial-diagram) (shared Warm-Stone SVG & Retina PNG diagrams/charts), then hand off to `print-study-pdf` for crisp English A4 typesetting.
+> **Composable suite:** Pair with [`HelloAnner/tech-narrative`](https://github.com/HelloAnner/tech-narrative) (causal technical narrative) and [`HelloAnner/diagram`](https://github.com/HelloAnner/diagram) (shared Warm-Stone SVG & Retina PNG diagrams/charts), then hand off to `print-study-pdf` for crisp English A4 typesetting.
 
 ---
 
@@ -36,9 +36,9 @@ An [Agent Skill](https://agentskills.io/) that generates **clean, publication-gr
   - Even when source notes or prompts are in another language, all PDF output is synthesized into crisp, idiomatic engineering English—zero bilingual companion blocks or mixed-language clutter.
 - **Built for Active Digital Reading & Annotation**:
   - Pure gallery-white canvas with zero heavy dark banners, zero drop shadows on prose, and zero noisy callout boxes—so the reader's own highlights, underlines, and drawn boxes in Zotero / PDF readers always stand out cleanly.
-- **Warm-Stone Storytelling Diagrams & Charts (Unified with `editorial-diagram`)**:
+- **Warm-Stone Storytelling Diagrams & Charts (Unified with `diagram`)**:
   - Warm stone outer mat (`#E8E5DC`) framing a rounded cream-white stage (`#FAF9F5`) with warm oatmeal sub-panels (`#EAE7DF`), putty dot-grid backdrops (`#D6D2C7`), and calm organic accents (Forest Emerald `#1B7F5C`, Terracotta Crimson `#B83B35`, Soft Sky Blue `#3B76B8`, Editorial Lavender `#6D4DC7`).
-  - Covers all **6 storytelling archetypes** in [`references/diagram-spec.md`](./references/diagram-spec.md) and [`HelloAnner/editorial-diagram`](https://github.com/HelloAnner/editorial-diagram).
+  - Covers all **6 storytelling archetypes** in [`references/diagram-spec.md`](./references/diagram-spec.md) and [`HelloAnner/diagram`](https://github.com/HelloAnner/diagram).
 - **Engineering-Narrative Playbook & Anti-Fluff Discipline**:
   - Enforces a 6-stage monograph arc (mental model hook → causal problem escalation → mechanism decomposition → unifying model → honest metrics & regressions → distilled run-in principles) and strictly bans vague platitudes.
 - **Automated Build & Visual QA (`scripts/build_pdf.py`)**:

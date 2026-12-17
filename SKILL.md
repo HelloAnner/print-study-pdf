@@ -4,7 +4,7 @@ description: >-
   Generate polished, publication-grade, English-only A4 digital PDFs modeled on
   Anthropic Engineering's monograph style using LaTeX (KOMA-Script +
   Tectonic/XeLaTeX) and warm-stone editorial vector SVG diagrams & charts
-  (composable with `editorial-diagram`). Strictly English-only structure—zero
+  (composable with `diagram`). Strictly English-only structure—zero
   Chinese translations, bilingual companion blocks, or Chinese captions inside
   generated PDFs (even when source notes or conversation prompts are in Chinese,
   translate and synthesize into crisp, idiomatic engineering English). Built
@@ -32,10 +32,10 @@ Create **clean, calm, visually captivating, strictly English-only A4 digital PDF
    - Over 95% of every page stays pure white with crisp deep-charcoal Charter serif prose (`#14171F`) and clean sans headings so the reader's own yellow/green/pink highlights, underlines, and hand-drawn annotation boxes stand out with 100% clarity.
    - Visual rhythm comes from **clean editorial typography** (crisp masthead, left-ruled opening `leadbox`, numbered sections with two-tone hairlines, bold run-in thesis paragraphs, clean square-bullet lists, subtle zebra tables) paired tightly with **high-craft warm-stone storytelling diagrams & charts**.
 
-3. **Warm-Stone Editorial Storytelling Diagrams & Charts (Unified with `editorial-diagram`)**
+3. **Warm-Stone Editorial Storytelling Diagrams & Charts (Unified with `diagram`)**
    - Every figure sits inside a signature **Warm Stone gallery mat (`#E8E5DC`)** framing a **spacious Cream-White rounded stage (`#FAF9F5`, `rx="14"`)**, using warm oatmeal sub-panels (`#EAE7DF`), muted putty dot-grid backdrops (`#D6D2C7`), and calm organic accents: **Forest Emerald (`#1B7F5C`)**, **Terracotta Crimson (`#B83B35` / `#C85A3E`)**, **Soft Sky Blue (`#3B76B8`)**, and **Editorial Lavender (`#6D4DC7`)**.
    - Figures use **concise, conversational plain English labels** with concrete numbers, failure callouts, and direct value annotations—never abstract buzzwords.
-   - See [diagram-spec.md](./references/diagram-spec.md) (and the standalone `editorial-diagram` skill) for all **6 signature visual archetypes**: annotated pipelines with failure lollipops, two-tier context strip + annotated time-series charts, state-space dot-grid matrices, parallel tracks + diff zoom, nested feedback loops with dim-and-focus progression, and small-multiples sparklines / terracotta bar charts.
+   - See [diagram-spec.md](./references/diagram-spec.md) (and the standalone `diagram` skill) for all **6 signature visual archetypes**: annotated pipelines with failure lollipops, two-tier context strip + annotated time-series charts, state-space dot-grid matrices, parallel tracks + diff zoom, nested feedback loops with dim-and-focus progression, and small-multiples sparklines / terracotta bar charts.
 
 ---
 
@@ -91,16 +91,16 @@ Pass options to `\usepackage[...]{print-study}`:
 
 ## End-to-End Workflow
 
-> **Composable workflow:** Pair with `tech-narrative` (for causal structure & concrete substance) and `editorial-diagram` (for unified Warm-Stone SVG/PNG diagrams and charts) before typesetting the final English-only editorial A4 PDF below.
+> **Composable workflow:** Pair with `tech-narrative` (for causal structure & concrete substance) and `diagram` (for unified Warm-Stone SVG/PNG diagrams and charts) before typesetting the final English-only editorial A4 PDF below.
 
 ### Step 1: Concrete Fact Inventory & Narrative / Visual Blueprint (Before Writing `.tex`)
 1. **Inventory All Concrete Details**: List every hard fact, number, threshold, named system/tool/company, bug example, config/SQL, and failure mode from the source material (translating any Chinese notes accurately into crisp English technical prose).
 2. **Structure the 6-Stage Arc**: Map the material into 3–5 clear sections (`\section`), progressing from mental model & problem escalation → why naive fixes fail → mechanism decomposition → unifying systems model → honest outcomes & distilled principles.
-3. **Plan 2–4 Purposeful Warm-Stone Figures**: Match each key turning point to one of the 6 archetypes in [diagram-spec.md](./references/diagram-spec.md) / `editorial-diagram`.
+3. **Plan 2–4 Purposeful Warm-Stone Figures**: Match each key turning point to one of the 6 archetypes in [diagram-spec.md](./references/diagram-spec.md) / `diagram`.
 4. **Keep Prose Box-Free**: Do **not** wrap sections in colored boxes, KPI card strips, or shaded callouts in the default monograph style—let crisp English serif prose, bold run-in lead sentences, clean editorial lists, and warm-stone diagrams carry the visual rhythm.
 
 ### Step 2: Author Warm-Stone Storytelling SVG Diagrams & Charts
-Follow `editorial-diagram` and [diagram-spec.md](./references/diagram-spec.md):
+Follow `diagram` and [diagram-spec.md](./references/diagram-spec.md):
 - Place standalone `.svg` files in `figures/` alongside the `.tex` file.
 - Use the exact warm-stone visual system: `#E8E5DC` outer mat → `#FAF9F5` rounded inner stage (`rx="14"`) → `#EAE7DF` oatmeal sub-zones → organic muted accents (`#1B7F5C` emerald, `#B83B35`/`#C85A3E` terracotta, `#3B76B8` sky blue, `#6D4DC7` lavender).
 - Keep all SVG labels in **short, crisp plain English** with real concrete examples and direct numeric callouts.
