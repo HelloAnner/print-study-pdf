@@ -8,8 +8,8 @@ Diagrams and charts in `print-study-pdf` are authored as **standalone vector SVG
 
 1. **Every figure tells one clear story**: Never draw a generic architecture dump. Each diagram isolates a single tension, mechanism, failure mode, or empirical trajectory that prose alone cannot convey in 3 seconds.
 2. **Concrete signal over abstract labels**: Populate nodes and annotations with real component names, concrete failures, byte offsets, latencies, or counts (e.g., `A 1M limit read as 200K`, `20 options make over a million combinations`, `24% → 99.6%`)—never hollow buzzwords (`Core Engine`, `Smart Hub`, `Data Loop`).
-3. **Plain, everyday English inside `print-study-pdf` figures** (matching the English-only PDF body): Use short, simple, precise English labels inside SVGs (common words + exact technical terms, bold 2–4 word titles + muted 1-line subtitles—never fancy or wordy phrasing), and provide the complete plain-English narrative caption directly beneath via `\studyfigure`.
-   *(For standalone SVG/PNG diagrams in either Chinese or English contexts—where label language follows the surrounding article/note—plus full color tokens and copy-ready examples, see the companion `diagram` skill.)*
+3. **Plain, everyday English inside figures**: Use short, simple, precise English labels inside SVGs (common words + exact technical terms, bold 2–4 word titles + muted 1-line subtitles—never fancy or wordy phrasing), and provide the complete plain-English narrative caption directly beneath via `\studyfigure`.
+   *(For standalone SVG/PNG export rules, color tokens, and copy-ready SVG examples of all 6 archetypes, see the companion `diagram` skill.)*
 4. **Quiet enough for active annotation**: Zero drop shadows, zero dark solid banners, zero neon gradients, and zero heavy outer outlines. The warm stone mat cleanly frames the graphic on a white page while keeping the visual tone calm and dignified.
 
 ---
