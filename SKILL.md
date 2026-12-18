@@ -7,8 +7,9 @@ description: >-
   (composable with `diagram`). Strictly English-only structure—zero
   Chinese translations, bilingual companion blocks, or Chinese captions inside
   generated PDFs (even when source notes or conversation prompts are in Chinese,
-  translate and synthesize into crisp, idiomatic engineering English). Built
-  purely for high-DPI screen reading and effortless reader annotation
+  translate and synthesize into plain, direct, easy-to-read English using exact
+  technical terms and simple everyday wording—never over-complicated or ornate).
+  Built purely for high-DPI screen reading and effortless reader annotation
   (Zotero/PDF highlights & drawn boxes): pure gallery-white canvas, zero noisy
   callout boxes or dark banners, crisp serif/sans typography, and warm-stone
   storytelling diagrams. Follows a rigorous 6-stage engineering-narrative arc—
@@ -23,9 +24,13 @@ Create **clean, calm, visually captivating, strictly English-only A4 digital PDF
 
 ## Signature Aesthetic & Format
 
-1. **Strictly English-Only Structure (Mandatory — Zero Chinese in the PDF)**
+1. **Strictly English-Only, Plain & Precise by Default (Zero Chinese, Zero Over-Complication)**
    - Every generated PDF uses a **pure English structure** from top to bottom: English eyebrow category, English title & optional subtitle, English metadata, English headings, English prose, English bullet lists, English tables, English code comments, English SVG labels, and English figure captions.
-   - **No Chinese companion paragraphs, no bilingual subtitle lines, and no Chinese translations** inside the PDF. When the user's prompt, conversation history, or source notes are in Chinese, translate and synthesize every fact, number, mechanism, and example into crisp, direct, idiomatic engineering English (short sentences, active voice, zero academic puffery).
+   - **No Chinese companion paragraphs, no bilingual subtitle lines, and no Chinese translations** inside the PDF. When the user's prompt, conversation history, or source notes are in Chinese, translate and synthesize every fact, number, mechanism, and example into **plain, clear, direct English**.
+   - **Precise words, simple phrasing (never show off vocabulary)**:
+     - Keep **domain and technical terms exact** (`ReadView`, `WAL`, `Next-Key Lock`, `backpressure`, `idempotent`, `P99`), while keeping all surrounding prose in **simple, everyday English**—just like Anthropic Engineering's own essays (*"About a quarter of inputs matched at first"*, *"Two falls from changes on the Rust side"*).
+     - Prefer **common, exact words over fancy or GRE-style synonyms**: write `use` (not `utilize`), `fix` (not `remediate`), `cause` (not `precipitate`), `split` (not `bifurcate`), `drop` (not `attenuate`), `grow` (not `proliferate`), `check` (not `ascertain`), `show` (not `elucidate`), `start` (not `commence`).
+     - Prefer **short, clean, active sentences** (~12–22 words, one main idea per sentence) over long, multi-clause academic sentences so readers—including non-native English engineers—can read fast, grasp the mechanism on the first pass, and annotate effortlessly.
 
 2. **Pure Gallery-White Canvas — Built for Zotero Highlighting & Box-Drawing**
    - **Zero noisy callout boxes, zero heavy dark banners, zero drop shadows on prose, and zero rainbow card clutter.**
@@ -57,8 +62,9 @@ Every generated PDF must read like a **flagship engineering monograph or first-p
 6. **Distilled Transferable Principles (`04` Closing)**:
    - Close with 3–5 **bold run-in thesis paragraphs** (`\textbf{Verification is how you earn confidence.} ...`), each stating a crisp, falsifiable principle backed directly by concrete evidence from the preceding sections and paired with outcome charts.
 
-### 2. Concrete Substance & Anti-Fluff Gate
+### 2. Concrete Substance, Plain English & Anti-Fluff Gate
 - **Ban hollow abstractions & AI buzzwords**: Never write empty filler (`delve`, `comprehensive`, `seamlessly`, `robust`, `leverage synergies`, `holistic ecosystem`, `best-in-class`). Run the **Subject-Swap Test**: if a sentence still sounds "true" after swapping out the system, company, product, or domain for a completely different one, anchor it with hard specifics or delete it.
+- **Keep English simple, accurate, and readable**: Do not inflate prose with rare literary words, stiff academic phrasing, or tangled nested clauses. Use exact technical nouns paired with plain, everyday verbs and short sentences.
 - **Anchor every claim**: include exact module/API/config names, real parameters & units (`16\,KB`, `TTL 30--60\,s`, `P99 180\,ms → 2\,ms`, `70% less CPU`, `1,800× traffic`), concrete bug examples, state traces, and quantitative switching thresholds.
 - **Preserve 100% of hard details** from source notes or conversations—never flatten concrete numbers, named cases, scripts, or edge cases into generic summaries.
 - **Zero coaching filler**: Never write `(TL;DR)`, `Read Before Deep Dive`, `Key Takeaways to Memorize`, or `A concise guide demonstrating...`. Every title, paragraph, and caption speaks directly from an expert author's voice.
@@ -94,7 +100,7 @@ Pass options to `\usepackage[...]{print-study}`:
 > **Composable workflow:** Pair with `tech-narrative` (for causal structure & concrete substance) and `diagram` (for unified Warm-Stone SVG/PNG diagrams and charts) before typesetting the final English-only editorial A4 PDF below.
 
 ### Step 1: Concrete Fact Inventory & Narrative / Visual Blueprint (Before Writing `.tex`)
-1. **Inventory All Concrete Details**: List every hard fact, number, threshold, named system/tool/company, bug example, config/SQL, and failure mode from the source material (translating any Chinese notes accurately into crisp English technical prose).
+1. **Inventory All Concrete Details**: List every hard fact, number, threshold, named system/tool/company, bug example, config/SQL, and failure mode from the source material (translating any Chinese notes accurately into plain, clear, precise English—never over-complicated).
 2. **Structure the 6-Stage Arc**: Map the material into 3–5 clear sections (`\section`), progressing from mental model & problem escalation → why naive fixes fail → mechanism decomposition → unifying systems model → honest outcomes & distilled principles.
 3. **Plan 2–4 Purposeful Warm-Stone Figures**: Match each key turning point to one of the 6 archetypes in [diagram-spec.md](./references/diagram-spec.md) / `diagram`.
 4. **Keep Prose Box-Free**: Do **not** wrap sections in colored boxes, KPI card strips, or shaded callouts in the default monograph style—let crisp English serif prose, bold run-in lead sentences, clean editorial lists, and warm-stone diagrams carry the visual rhythm.
@@ -122,7 +128,7 @@ python3 <skill-dir>/scripts/build_pdf.py \
 
 ### Step 5: Mandatory Visual QA & Narrative Audit Before Delivery
 Always inspect **every** rendered `page-*.png` with `read_file`:
-1. **Strictly English-only gate**: Confirm zero stray Chinese characters appear in the title, headings, prose, tables, SVGs, or figure captions.
+1. **Strictly English-only & plain-English gate**: Confirm zero stray Chinese characters appear in the title, headings, prose, tables, SVGs, or figure captions, AND confirm the prose uses plain, everyday English + exact technical terms (no pretentious vocabulary or tangled sentences).
 2. **Concreteness & narrative logic**: Does the piece open with a real mental model and concrete stakes, explain why naive approaches fail, show real numbers/bugs, and close with falsifiable principles? Strip any hollow fluff.
 3. **Annotation clarity**: Pure gallery-white canvas, crisp Charter serif prose, zero distracting boxes or heavy dark fills competing with reader highlights.
 4. **Warm-stone diagram craft**: Confirm warm-stone mat (`#E8E5DC`) + cream stage (`#FAF9F5`) alignment, zero clipped or overlapping labels, generous internal padding, clean arrow routing, and high visual storytelling impact.

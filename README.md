@@ -31,9 +31,9 @@ An [Agent Skill](https://agentskills.io/) that generates **clean, publication-gr
 
 ## Key Capabilities
 
-- **Strictly English-Only Editorial Structure**:
+- **Strictly English-Only, Plain & Precise Prose**:
   - Crisp **English Charter / Source Serif 4 prose** paired with clean Sans headings, light-header zebra tables (`studytable`), borderless inline code chips (`\codeinline`), and English SVG/figure captions.
-  - Even when source notes or prompts are in another language, all PDF output is synthesized into crisp, idiomatic engineering English—zero bilingual companion blocks or mixed-language clutter.
+  - Defaults to **plain, direct, easy-to-read English with exact technical terms** (short active sentences, common everyday verbs—never over-complicated or ornate vocabulary). Even when source notes or prompts are in another language, all PDF output is synthesized cleanly into accessible engineering English with zero bilingual clutter.
 - **Built for Active Digital Reading & Annotation**:
   - Pure gallery-white canvas with zero heavy dark banners, zero drop shadows on prose, and zero noisy callout boxes—so the reader's own highlights, underlines, and drawn boxes in Zotero / PDF readers always stand out cleanly.
 - **Warm-Stone Storytelling Diagrams & Charts (Unified with `diagram`)**:
