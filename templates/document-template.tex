@@ -1,49 +1,49 @@
 % ============================================================================
-% English Editorial A4 Monograph — Default Starter Skeleton ([study])
-% Pure English prose + warm-stone storytelling vector SVG diagrams & charts
+% Editorial A4 Monograph — Default Chinese Starter Skeleton ([study])
+% Natural Chinese prose (zero AI flavor / translationese) + English SVG figures
 % Compile via: python3 <skill-dir>/scripts/build_pdf.py <this.tex> -o out.pdf
 % ============================================================================
 \documentclass[fontsize=10pt,paper=a4]{scrartcl}
 \usepackage[study]{print-study}
 
-\studycategory{ENGINEERING MONOGRAPH · 2026-12-17}
-\studytitle{Main Document Title: Direct Engineering Subject}
-\studysubtitle{Concise scope statement grounding the architecture, metrics, and failure boundaries}
-\studymeta{Published: 2026-12-17 \enspace · \enspace Scope: Production Systems}
-\studyshorttitle{2026-12-17 · Short Running Header}
+\studycategory{工程深度拆解 · 2026-12-18}
+\studytitle{主标题：直奔主题的工程问题或核心机制}
+\studysubtitle{一句话交代系统对象、核心指标与适用边界}
+\studymeta{日期：2026-12-18 \enspace · \enspace 范围：生产系统与底层机制}
+\studyshorttitle{2026-12-18 · 简短页眉标题}
 
 \begin{document}
 \makestudyheader
 
 \begin{leadbox}
-Open with a crisp, concrete summary of the core mechanism and measurable outcome—naming the exact system, the governing tension, and the empirical result.
+开篇直接甩出核心问题与实测结果：点明具体系统、卡在什么瓶颈、最后把指标推到了什么量级，不写空泛背景铺垫。
 \end{leadbox}
 
-Begin with a sharp first-principles mental model, then flip it to expose the live-system tension. Anchor the stakes with concrete numbers (traffic growth, latency ceiling, error rate, or unit cost) rather than abstract slogans.
+先用一个贴合直觉的心智模型把读者带进现场，紧接着翻出它在真实生产流量下的反直觉代价。用硬数字锚定问题规模（流量倍率、P99 延迟、死锁率或单请求 CPU 开销），让后面的拆解有明确靶心。
 
-\section{Why the existing design hit its ceiling}
+\section{原有方案为什么撑不住了}
 
-Explain why the legacy choice originally made sense, and what changed as scale or complexity grew. Show the concrete bottleneck in the hot path with real units and parameters.
+先客观交代旧架构当初为什么合理，再指出业务规模或并发形态变化后，哪一条热路径最先撞上天花板。写清具体的参数、页大小、锁范围或开销比例。
 
-\subsection{Why the incremental fix wasn't enough}
+\subsection{为什么常规局部修补不管用}
 
-\textbf{The textbook approach added hidden overhead.} Quantify what happened when attempting the obvious partial fix (e.g., cutting CPU by only 8--10\% while forcing extra boundary crossings or operational complexity).
+\textbf{只做局部优化反而多出额外跨界开销。} 写清团队或教材最先想到的常规改法为什么卡壳（比如只降了 8\%--10\% 的 CPU，却凭空多出跨进程序列化和状态同步成本）。
 
-% Pair each major turning point with a warm-stone editorial SVG diagram:
+% 每个关键转折点配一张 Warm-Stone 英文矢量图（由 diagram skill 生成）：
 % \studyfigure[0.97\linewidth]{figures/fig1-pipeline.pdf}
-%   {Concise narrative caption describing what the reader sees in the graphic.\label{fig:pipeline}}
+%   {核心请求链路与故障锚点。实心红点代表线上实际踩过的故障，空心红圈代表设计期已规避的风险。\label{fig:pipeline}}
 
-\section{Core mechanisms and verification}
+\section{核心机制拆解与验证方法}
 
-Break the solution into 2--3 orthogonal mechanisms and anchor each with exact parameters, data structures, or state traces:
+把最终方案拆成 2--3 个互相独立的机制，每一条都落到真实数据结构、字段或边界条件：
 
 \begin{itemize}
-  \item \textbf{Mechanism A (Concrete Name).} State the exact component, data structure, or rule and how it isolates the root cause.
-  \item \textbf{Mechanism B (Concrete Name).} State the quantitative threshold, failure boundary, and fallback path.
+  \item \textbf{机制一（写具体名称）。} 说明对应组件、数据结构或规则如何直接切掉根因，不写虚词。
+  \item \textbf{机制二（写具体名称）。} 写明定量阈值、触发边界以及兜底回退路径。
 \end{itemize}
 
-\section{Lessons learned}
+\section{可复用的工程判断}
 
-\textbf{State a crisp, falsifiable engineering principle.} Back it immediately with concrete evidence and numbers from the preceding sections so it passes the Subject-Swap Test.
+\textbf{用一句能被证伪的硬判断开头。} 紧接着用前文实测数据和线上故障案例托底，做到换个系统主语就不成立。
 
 \end{document}

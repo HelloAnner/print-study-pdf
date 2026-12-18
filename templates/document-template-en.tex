@@ -1,0 +1,50 @@
+% ============================================================================
+% English Editorial A4 Monograph — Starter Skeleton ([en,study])
+% Use ONLY when the user explicitly asks for English (`use english`)
+% Plain, precise English prose + warm-stone English SVG diagrams & charts
+% Compile via: python3 <skill-dir>/scripts/build_pdf.py <this.tex> -o out.pdf
+% ============================================================================
+\documentclass[fontsize=10pt,paper=a4]{scrartcl}
+\usepackage[en,study]{print-study}
+
+\studycategory{SYSTEMS ENGINEERING · 2026-12-18}
+\studytitle{Main Title: Direct Engineering Subject}
+\studysubtitle{One short line stating the system, target metrics, and clear limits}
+\studymeta{Published: 2026-12-18 \enspace · \enspace Scope: Production Systems}
+\studyshorttitle{2026-12-18 · Short Running Header}
+
+\begin{document}
+\makestudyheader
+
+\begin{leadbox}
+Open with a short, plain summary of the problem and the measured result—naming the exact system, the real bottleneck, and the final numbers.
+\end{leadbox}
+
+Start with a clear mental model, then show where it breaks under real traffic. Anchor the stakes with exact numbers (traffic growth, latency ceiling, error rate, or CPU cost) using plain, everyday English and exact technical terms.
+
+\section{Why the old design hit its limit}
+
+Explain why the legacy choice worked at first, and what changed as traffic grew. Show the bottleneck in the hot path with real numbers and settings.
+
+\subsection{Why the quick fix fell short}
+
+\textbf{The partial fix added extra overhead.} Show why the obvious first attempt broke down (for example, cutting CPU by only 8--10\% while adding extra network hops and sync bugs).
+
+% Pair each key turning point with a plain-English warm-stone SVG figure:
+% \studyfigure[0.97\linewidth]{figures/fig1-pipeline.pdf}
+%   {The request path and failure points. Filled crimson dots mark real bugs; hollow dots mark risks prevented by design.\label{fig:pipeline}}
+
+\section{Core mechanisms and how we checked them}
+
+Split the fix into 2--3 clear mechanisms and tie each one to real settings, data structures, or traces:
+
+\begin{itemize}
+  \item \textbf{Mechanism A (Exact Name).} State the exact component, data structure, or rule and how it removes the root cause.
+  \item \textbf{Mechanism B (Exact Name).} State the threshold, failure limit, and safe fallback path.
+\end{itemize}
+
+\section{Lessons learned}
+
+\textbf{State one clear, testable engineering rule.} Back it right away with concrete numbers and cases from earlier sections.
+
+\end{document}

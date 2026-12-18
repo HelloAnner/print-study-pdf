@@ -1,29 +1,32 @@
-# `print-study-pdf` — English Editorial A4 Digital PDF Agent Skill
+# `print-study-pdf` — Editorial A4 Digital PDF Agent Skill
 
-An [Agent Skill](https://agentskills.io/) that generates **clean, publication-grade, annotation-friendly, strictly English-only A4 digital PDFs** modeled on **Anthropic Engineering's monograph aesthetic**—using **KOMA-Script (`scrartcl`) + Tectonic / XeLaTeX** and **warm-stone storytelling vector SVG diagrams & charts**.
+An [Agent Skill](https://agentskills.io/) that generates **clean, publication-grade, annotation-friendly A4 digital PDFs** modeled on **Anthropic Engineering's monograph aesthetic**—using **KOMA-Script (`scrartcl`) + Tectonic / XeLaTeX** and **warm-stone English vector SVG diagrams & charts**.
 
-> **Composable suite:** Pair with [`HelloAnner/tech-narrative`](https://github.com/HelloAnner/tech-narrative) (causal technical narrative) and [`HelloAnner/diagram`](https://github.com/HelloAnner/diagram) (shared Warm-Stone SVG & Retina PNG diagrams/charts), then hand off to `print-study-pdf` for crisp English A4 typesetting.
+- **Default language**: natural, direct **Chinese prose** (zero AI-flavor clichés, zero translationese) paired with **plain-English Warm-Stone SVG diagrams**.
+- **Explicit English opt-in (`use english`)**: pass `[en]` to switch the full PDF to **plain, simple, precise English**.
+
+> **Composable suite:** Pair with [`HelloAnner/tech-narrative`](https://github.com/HelloAnner/tech-narrative) (causal technical narrative) and [`HelloAnner/diagram`](https://github.com/HelloAnner/diagram) (shared plain-English Warm-Stone SVG & Retina PNG diagrams/charts), then hand off to `print-study-pdf` for crisp A4 typesetting.
 
 ---
 
-## Showcase
+## Showcase (Default Chinese Prose + Plain-English Warm-Stone Diagrams)
 
 <table>
   <tr>
-    <th width="50%">Masthead, Lead &amp; Warm-Stone Pipeline (Page 1)</th>
-    <th width="50%">Prose, Run-In Theses &amp; Dot-Grid Matrix (Page 2)</th>
+    <th width="50%">Masthead, Lead &amp; English Warm-Stone Pipeline (Page 1)</th>
+    <th width="50%">Prose, Mechanisms &amp; English Dot-Grid Matrix (Page 2)</th>
   </tr>
   <tr>
-    <td><img src="./assets/preview-en-p1.png" alt="English masthead, lead block, serif prose and warm-stone pipeline diagram" /></td>
-    <td><img src="./assets/preview-en-dotgrid.png" alt="English engineering monograph with warm-stone state-space dot-grid matrix" /></td>
+    <td><img src="./assets/preview-zh-p1.png" alt="Chinese masthead, lead block, Songti serif prose and English warm-stone pipeline diagram" /></td>
+    <td><img src="./assets/preview-zh-dotgrid.png" alt="Chinese engineering monograph with English warm-stone state-space dot-grid matrix" /></td>
   </tr>
   <tr>
-    <th>Editorial Lists &amp; Light-Header Zebra Table (Page 3)</th>
-    <th>Two-Tier Context + Time-Series Chart &amp; Lessons (Page 4)</th>
+    <th>Light-Header Zebra Table &amp; Time-Series Chart (Page 3)</th>
+    <th>Bold Run-In Engineering Judgments (Page 4)</th>
   </tr>
   <tr>
-    <td><img src="./assets/preview-en-table.png" alt="Clean English editorial bullet list and light-header zebra table" /></td>
-    <td><img src="./assets/preview-en-timeseries.png" alt="Warm-stone two-tier context strip, emerald time-series chart and bold run-in lessons" /></td>
+    <td><img src="./assets/preview-zh-timeseries.png" alt="Clean Chinese zebra table with English warm-stone two-tier time-series chart" /></td>
+    <td><img src="./assets/preview-zh-lessons.png" alt="Clean gallery-white Chinese bold run-in lessons built for Zotero highlighting" /></td>
   </tr>
 </table>
 
@@ -31,9 +34,10 @@ An [Agent Skill](https://agentskills.io/) that generates **clean, publication-gr
 
 ## Key Capabilities
 
-- **Strictly English-Only, Plain & Precise Prose**:
-  - Crisp **English Charter / Source Serif 4 prose** paired with clean Sans headings, light-header zebra tables (`studytable`), borderless inline code chips (`\codeinline`), and English SVG/figure captions.
-  - Defaults to **plain, direct, easy-to-read English with exact technical terms** (short active sentences, common everyday verbs—never over-complicated or ornate vocabulary). Even when source notes or prompts are in another language, all PDF output is synthesized cleanly into accessible engineering English with zero bilingual clutter.
+- **Default Natural Chinese Prose + Plain-English Diagrams (`[en]` Opt-In)**:
+  - Defaults to crisp **Chinese Song/Noto Serif prose** paired with clean Sans headings, light-header zebra tables (`studytable`), borderless inline code chips (`\codeinline`), and **plain-English Warm-Stone SVG figures** with Chinese captions.
+  - Enforces strict **anti-AI-flavor & anti-translationese** discipline for Chinese prose (short active sentences, concrete subjects, zero consulting fluff or English-syntax calques).
+  - Switches the entire PDF to **plain, direct, easy-to-read English** (exact technical terms + everyday verbs) only when explicitly requested (`use english` → `\usepackage[en,study]{print-study}`).
 - **Built for Active Digital Reading & Annotation**:
   - Pure gallery-white canvas with zero heavy dark banners, zero drop shadows on prose, and zero noisy callout boxes—so the reader's own highlights, underlines, and drawn boxes in Zotero / PDF readers always stand out cleanly.
 - **Warm-Stone Storytelling Diagrams & Charts (Unified with `diagram`)**:
@@ -58,6 +62,8 @@ Pass options to `\usepackage[...]{print-study}`:
 | `compact` | Higher-density single-column (`176 mm` body, `1.26` leading) | Dense technical specs and multi-table comparisons |
 | `margin` | Wide-margin Tufte sidenote layout (`135 mm` body + `58 mm` right notes) | Essays with explicit `\sidenote` commentary |
 | `twocol` | 2-column executive layout (`15 mm` margins, `7 mm` gutter) | Compact multi-topic reference briefs |
+| `zh` *(default)* | Chinese prose (`xeCJK`, `图`/`表` labels) + English SVG figures | Default mode unless user explicitly requests English |
+| `en` | Pure English prose (`Figure`/`Table` labels) + English SVG figures | Activated only on explicit `use english` |
 
 ---
 
@@ -119,18 +125,19 @@ python3 scripts/build_pdf.py examples/sample-en-margin.tex \
 
 ```text
 .
-├── SKILL.md                                  # English-only editorial format, narrative playbook & QA workflow
+├── SKILL.md                                  # Chinese-default + [en] opt-in format, narrative playbook & QA workflow
 ├── scripts/
 │   └── build_pdf.py                          # --check-env, SVG->PDF, Tectonic/XeLaTeX build & QA
 ├── templates/
-│   ├── print-study.sty                       # KOMA-Script English editorial style & font chains
-│   └── document-template.tex                 # Default English starter skeleton ([study])
+│   ├── print-study.sty                       # KOMA-Script editorial style (CJK + Latin font chains, zh default + en)
+│   ├── document-template.tex                 # Default Chinese starter skeleton ([study])
+│   └── document-template-en.tex              # Explicit English starter skeleton ([en,study])
 ├── references/
 │   ├── typography-and-components.md          # Masthead, sections, figures, tables & code blocks
-│   └── diagram-spec.md                       # Warm-stone editorial SVG diagram & chart spec (6 archetypes)
+│   └── diagram-spec.md                       # Warm-stone English SVG diagram & chart spec (6 archetypes)
 ├── examples/
-│   ├── sample-study-note.tex                 # Flagship English InnoDB monograph ([study])
-│   ├── sample-en-margin.tex                  # English Raft monograph ([margin])
+│   ├── sample-study-note.tex                 # Flagship default Chinese InnoDB monograph ([study]) + 3 English SVGs
+│   ├── sample-en-margin.tex                  # Explicit English Raft monograph ([en,margin])
 │   └── figures/
 │       ├── fig1-mvcc-readview.svg            # Warm-stone annotated pipeline + failure lollipops
 │       ├── fig2-btree-lock-model.svg         # Warm-stone state-space dot-grid matrix

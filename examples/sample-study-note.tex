@@ -1,82 +1,82 @@
 % ============================================================================
-% Showcase Example 1 (Flagship Default): Pure English Editorial A4 Monograph
-% Mode: [study] — Pure gallery-white English prose + 3 warm-stone SVG figures
+% Showcase Example 1 (Flagship Default): Chinese Editorial A4 Monograph
+% Mode: [study] (Chinese default) — Pure white prose + 3 English Warm-Stone SVGs
 % ============================================================================
 \documentclass[fontsize=10pt,paper=a4]{scrartcl}
 \usepackage[study]{print-study}
 
-\studycategory{DATABASE SYSTEMS · STORAGE \& CONCURRENCY · 2026-12-17}
-\studytitle{Eliminating Tail Latency and Gap-Lock Deadlocks in InnoDB}
-\studysubtitle{How B+Tree locality, ReadView snapshots, and Next-Key Lock boundaries govern high-write OLTP latency}
-\studymeta{Engine: MySQL / InnoDB 8.0 \enspace · \enspace Page Size: 16\,KB \enspace · \enspace Reference Monograph}
-\studyshorttitle{2026-12-17 · InnoDB Storage, MVCC \& Isolation}
+\studycategory{数据库内核 · 存储与并发 · 2026-12-18}
+\studytitle{消除 InnoDB 长尾延迟与间隙锁死锁}
+\studysubtitle{B+Tree 局部性、ReadView 快照与 Next-Key 锁边界如何决定高并发写入延迟}
+\studymeta{引擎：MySQL / InnoDB 8.0 \enspace · \enspace 页大小：16\,KB \enspace · \enspace 机制拆解与线上复盘}
+\studyshorttitle{2026-12-18 · InnoDB 存储、MVCC 与隔离级别}
 
 \begin{document}
 \makestudyheader
 
 \begin{leadbox}
-How InnoDB's B+Tree layout, ReadView snapshots, and Next-Key Locks interact under high write concurrency—and how keyset seeks, covering indexes, and Read Committed isolation pushed sub-5\,ms lock-free reads from 24\% to 99.6\%.
+拆解高并发写入下 InnoDB 的 B+Tree 页布局、ReadView 快照和 Next-Key 锁怎样互相咬合——以及靠游标翻页、覆盖索引和 Read Committed 隔离级别，把 5\,ms 内完成的无锁查询占比从 24\% 拉到 99.6\% 的完整过程。
 \end{leadbox}
 
-Every relational storage engine faces a fundamental asymmetry: \emph{reading in index order is cheap, while random page lookups and lock waits compound exponentially.} On a 16\,KB InnoDB page, a 3-level B+Tree can index roughly 18 million rows with at most one cold disk seek. Yet in production, a single careless \codeinline{OFFSET 100000} query or an unindexed \codeinline{UPDATE} routinely drags P99 latency past 180\,ms and triggers cascading \codeinline{ERROR 1213} deadlocks.
+关系型存储引擎底层有一条绕不开的硬件不对称：\emph{按索引顺序扫描极快，随机回表与锁等待却会成倍放大延迟。} 按 16\,KB 的 InnoDB 数据页算，三层 B+Tree 就能装下大约 1800 万行数据，冷启动也最多做一次磁盘寻道。可到了线上，一条漫不经心的 \codeinline{OFFSET 100000} 分页，或者一次没走索引的 \codeinline{UPDATE}，动辄把 P99 延迟拖过 180\,ms，甚至连片爆出 \codeinline{ERROR 1213} 死锁。
 
-The surprise is that these slowdowns rarely look broken in staging. Integration tests usually run against small tables with sequential point updates, where every page sits warm in the Buffer Pool and two transactions seldom touch the same key range at once. Once traffic grows past 15{,}000 TPS, however, InnoDB's concurrency model reveals sharp boundaries between \emph{snapshot reads} and \emph{current reads} (Figure~\ref{fig:mvcc-paths}).
+棘手之处在于，这类问题在测试环境几乎露不出头。集成测试通常跑在几万行的小表上，又是串行点查点改：热页全躺在 Buffer Pool 里，两条事务也很少撞上同一段索引区间。流量一过 15{,}000 TPS，InnoDB 并发模型里\emph{快照读}与\emph{当前读}之间的硬边界就会立刻暴露出来（见图~\ref{fig:mvcc-paths}）。
 
 \studyfigure[0.97\linewidth]{figures/fig1-mvcc-readview.pdf}
-  {InnoDB's snapshot read path (left) and locking current read path (right) sharing the same 16\,KB clustered leaf pages. Filled crimson dots mark production failure modes observed under load; the hollow dot marks replica drift prevented by enforcing \codeinline{binlog_format = ROW}.\label{fig:mvcc-paths}}
+  {InnoDB 快照读路径（左）与加锁当前读路径（右）共享同一批 16\,KB 聚簇索引叶子页。实心红点是高压流量下实际踩出的线上故障；空心红圈是通过强制开启 \codeinline{binlog_format = ROW} 提前规避的主从数据漂移。\label{fig:mvcc-paths}}
 
-\section{Why staging tests missed the bottlenecks}
+\section{为什么测试环境拦不住线上瓶颈}
 
-In InnoDB, the clustered index stores entire rows directly inside the B+Tree leaves ordered by primary key, whereas secondary indexes store only the indexed columns plus the primary key. With 1\,KB of page header overhead, each internal node holds $\lfloor 15 \times 1024 / 14 \rfloor \approx 1{,}097$ pointers (8\,B integer key + 6\,B page pointer), giving a 3-level capacity of $N_{\max}(3) \approx 1{,}097^2 \times 15 \approx 1.8 \times 10^7$ rows at 1\,KB per row.
+InnoDB 的聚簇索引把整行记录直接按主键顺序塞进 B+Tree 叶子页，二级索引则只存索引列和主键值。扣掉 1\,KB 的页头和校验开销，每个非叶子页能塞下 $\lfloor 15 \times 1024 / 14 \rfloor \approx 1{,}097$ 个索引项（8\,B 整型键 + 6\,B 页指针）。按单行 1\,KB 估算，三层 B+Tree 的理论容量就是 $N_{\max}(3) \approx 1{,}097^2 \times 15 \approx 1.8 \times 10^7$ 行。
 
-\subsection{Two silent traps in the default configuration}
+\subsection{默认配置里藏着两处静音陷阱}
 
-\textbf{Unordered keys and deep offsets destroy locality.} Replacing an 8\,B monotonic integer primary key with a 36\,B random UUID cuts internal fan-out from 1{,}097 down to roughly 360—forcing a 4th tree level earlier and triggering continuous leaf-page splits that drop write throughput by 30--60\%. Likewise, \codeinline{LIMIT 100000, 20} forces InnoDB to walk and discard 100{,}000 clustered rows on every page turn.
+\textbf{无序主键和深分页直接打碎局部性。} 把 8\,B 自增整型主键换成 36\,B 随机 UUID，非叶子页的扇出立刻从 1{,}097 腰斩到 360 左右——树高提前长到四层不说，随机插入还会不断触发叶子页分裂，写入吞吐直接掉 30\%--60\%。同样，\codeinline{LIMIT 100000, 20} 每次翻页都得老老实实扫描并丢弃前面 10 万行聚簇记录。
 
-\textbf{Repeatable Read locks gaps, not just rows.} MySQL defaults to Repeatable Read (RR) to prevent phantom reads on current reads (\codeinline{SELECT ... FOR UPDATE}, \codeinline{UPDATE}, \codeinline{DELETE}). Whenever a query targets a non-unique secondary index—or a key that does not yet exist—InnoDB holds a shared \emph{Gap Lock} across the surrounding interval. Two concurrent sessions can both hold compatible Gap Locks on \codeinline{(10, 30)}, then block each other when requesting \emph{Insert Intention Locks} on \codeinline{INSERT}, immediately triggering \codeinline{ERROR 1213} (Figure~\ref{fig:lock-space}).
+\textbf{Repeatable Read 锁住的是区间，不止是单行。} MySQL 默认使用 Repeatable Read（RR），目的是在当前读（\codeinline{SELECT ... FOR UPDATE}、\codeinline{UPDATE}、\codeinline{DELETE}）里挡住幻读。只要条件命中非唯一二级索引，或者压根查不到目标记录，InnoDB 就会把周围区间套上一把共享的\emph{间隙锁（Gap Lock）}。两个并发会话完全可以同时拿到 \codeinline{(10, 30)} 上的间隙锁，接着双方同时执行 \codeinline{INSERT} 申请\emph{插入意向锁}，互相卡死，当场抛出 \codeinline{ERROR 1213}（见图~\ref{fig:lock-space}）。
 
 \studyfigure[0.97\linewidth]{figures/fig2-btree-lock-model.pdf}
-  {Left: under Read Committed (RC), InnoDB locks only the matched index record, whereas Repeatable Read (RR) expands the footprint into a dashed Next-Key + Gap zone that blocks concurrent inserts (hollow crimson circles). Right: staging tests exercise isolated primary-key updates (green islands), leaving combinatorial secondary-key gap deadlocks unexposed until production load arrives.\label{fig:lock-space}}
+  {左图：Read Committed（RC）只锁命中的索引记录，而 Repeatable Read（RR）把锁范围扩成虚线框住的 Next-Key + Gap 区间，直接拦住并发插入（空心红圈）。右图：测试环境的用例只覆盖了孤立的主键点改（绿框），二级索引组合条件下的间隙死锁直到上线才暴露。\label{fig:lock-space}}
 
-\section{Two mechanisms that govern MVCC and locking}
+\section{管住 MVCC 与行锁的两套核心机制}
 
-Fixing tail latency without breaking transactional semantics requires separating how InnoDB reads historical versions from how it serializes concurrent writes. Two mechanisms do almost all the work:
+想在不破坏事务语义的前提下压低长尾延迟，得把 InnoDB「怎么读旧版本」和「怎么串行化并发写」拆开看。真正起决定作用的就两件事：
 
 \begin{itemize}
-  \item \textbf{ReadView reuse granularity.} Every clustered row carries hidden columns \codeinline{DB_TRX_ID} and \codeinline{DB_ROLL_PTR} pointing down an Undo Log version chain. When a snapshot read runs, InnoDB builds a ReadView containing \codeinline{m_ids} (active uncommitted transactions), \codeinline{min_trx_id}, \codeinline{max_trx_id}, and \codeinline{creator_trx_id}. The \emph{only} MVCC difference between RC and RR is lifecycle: RC builds a fresh ReadView per \codeinline{SELECT}, while RR pins a single ReadView on the transaction's first consistent read and reuses it until commit.
-  \item \textbf{Index-driven lock degradation.} In InnoDB 8.0, a current read hitting an existing unique index key via equality degrades automatically from a Next-Key Lock to a pure Record Lock—eliminating gap contention. On non-unique indexes or missing keys under RR, Gap Locks remain active. Switching high-write OLTP services from RR to RC removes Gap Locks globally, provided \codeinline{binlog_format = ROW} is enabled so replicas replay exact row images rather than nondeterministic statements.
+  \item \textbf{ReadView 的复用粒度。} 每条聚簇记录都带两列隐藏字段：\codeinline{DB_TRX_ID} 和 \codeinline{DB_ROLL_PTR}，顺着后者就能一路回溯 Undo Log 版本链。执行快照读时，InnoDB 生成一份 ReadView，记下活跃未提交事务列表 \codeinline{m_ids}、最小活跃 ID \codeinline{min_trx_id}、下个待分配 ID \codeinline{max_trx_id} 以及创建者 \codeinline{creator_trx_id}。RC 和 RR 在 MVCC 层的\emph{唯一}差别就是生命周期：RC 每条 \codeinline{SELECT} 都新建一份 ReadView；RR 则在事务第一次快照读时钉死这份 ReadView，一直用到提交。
+  \item \textbf{按索引形态触发的锁降级。} InnoDB 8.0 里，当前读如果按等值条件命中一条已存在的唯一索引记录，Next-Key 锁会自动降级为纯 Record 锁，不再锁间隙。但到了非唯一索引或未命中记录的场景，RR 下间隙锁照样生效。把高频写入的 OLTP 服务切到 RC，就能从全局撤掉间隙锁——前提是开启 \codeinline{binlog_format = ROW}，让从库回放精确的行镜像，而不是存在不确定性的 SQL 语句。
 \end{itemize}
 
 \begin{studytable}[htbp]
-  \caption{SQL isolation levels, InnoDB read/write implementations, and production selection boundaries}
-  \setlength{\tabcolsep}{5pt}\footnotesize
-  \begin{tabularx}{\linewidth}{L{3.1cm} Y L{3.8cm}}
+  \caption{SQL 隔离级别、InnoDB 读写实现与线上选型边界}
+  \setlength{\tabcolsep}{5.5pt}\footnotesize
+  \begin{tabularx}{\linewidth}{L{3.1cm} Y L{4.1cm}}
     \toprule
     \rowcolor{psTableHeader}
-    \thcell{Isolation Level} & \thcell{InnoDB Read / Write Implementation} & \thcell{Production Trade-Off} \\
+    \thcell{隔离级别} & \thcell{InnoDB 读写实现} & \thcell{线上选型边界} \\
     \midrule
-    \textbf{Read Committed (RC)} & Fresh ReadView per statement; writes hold Record Lock only (no Gap Lock) & Default for high-concurrency OLTP writes; requires \codeinline{binlog_format = ROW} \\
-    \textbf{Repeatable Read (RR)} & First ReadView reused across trx; current reads acquire Next-Key Lock & MySQL default; ideal for reconciliation and batch reporting snapshots \\
-    \textbf{Serializable} & Plain \codeinline{SELECT} auto-converts to shared lock (\codeinline{LOCK IN SHARE MODE}) & Severe read/write blocking; restricted to strict audit workflows \\
+    \textbf{Read Committed (RC)} & 每条语句重建 ReadView；写操作只加 Record 锁，不加 Gap 锁 & 高并发写入 OLTP 默认首选；必须配合 \codeinline{binlog_format = ROW} \\
+    \textbf{Repeatable Read (RR)} & 事务内复用首份 ReadView；当前读加 Next-Key 锁 & MySQL 默认值；适合对账和批量报表快照 \\
+    \textbf{Serializable} & 普通 \codeinline{SELECT} 自动转为共享锁（\codeinline{LOCK IN SHARE MODE}） & 读写互相阻塞严重；仅限强审计场景 \\
     \bottomrule
   \end{tabularx}
 \end{studytable}
 
-\section{Rolling out the fixes on live traffic}
+\section{线上灰度推进与真实回退}
 
-Rather than rewriting queries blind, we rolled out three targeted changes over sixteen weeks while tracking the fraction of production queries completing lock-free in under 5\,ms: replacing \codeinline{OFFSET} pagination with keyset seeks (\codeinline{WHERE id > last_id LIMIT 20}), adding covering secondary indexes so \codeinline{EXPLAIN} reported \codeinline{Using index}, and migrating write-heavy services to RC with unique-constraint upserts (\codeinline{INSERT ... ON DUPLICATE KEY UPDATE}).
+我们没有一口气重写所有 SQL，而是花 16 周分三步灰度，紧盯「5\,ms 内完成且零锁等待的查询占比」这条核心指标：先把深分页 \codeinline{OFFSET} 全部改成游标定位（\codeinline{WHERE id > last_id LIMIT 20}）；再补齐覆盖二级索引，确保 \codeinline{EXPLAIN} 稳定打出 \codeinline{Using index}；最后把高写并发服务切到 RC，并用唯一约束 upsert（\codeinline{INSERT ... ON DUPLICATE KEY UPDATE}）替换「先查后插」。
 
-The rollout was not monotonic (Figure~\ref{fig:rollout}). During the initial canary week, fast lock-free queries sat at 24\% and briefly dipped to 11\% while backfilling historical partitions. Once keyset pagination and covering indexes reached production, compliance jumped above 90\%—before suffering two sharp single-day regressions caused by a newly shipped write path missing a secondary index. Catching those regressions within hours let us push steady-state fast queries to 99.6\%.
+曲线并不是一条直线往上走（见图~\ref{fig:rollout}）。金丝雀放量第一周，快查询占比停在 24\%，历史分区回填期间甚至一度跌到 11\%。游标分页和覆盖索引全量生效后，指标冲上 90\%——可紧接着在五月和六月各摔出一次单日急跌，事后查明都是新上线的写路径漏建二级索引。靠天级监控当天定位、当天补齐索引，最终把稳定期快查询占比推到 99.6\%。
 
 \studyfigure[0.97\linewidth]{figures/fig3-latency-rollout.pdf}
-  {Share of production queries completing lock-free under 5\,ms over 16 weeks. Each translucent dot is one day and the emerald line shows the 7-day median. Two sharp dips in May and June exposed newly introduced queries lacking a secondary index.\label{fig:rollout}}
+  {16 周内 5\,ms 无锁查询占比的真实走势。半透明圆点是单日观测值，深绿实线是 7 日中位数；五月和六月两次明显下探，对应新发布写路径漏建二级索引引发的回退。\label{fig:rollout}}
 
-\section{Lessons learned}
+\section{几点能直接带走的工程判断}
 
-\textbf{Measure the exact path you are changing, not cluster averages.} Aggregate database CPU hid the two missing-index regressions in June because read replicas absorbed 80\% of traffic. Isolating the hot-path metric—queries under 5\,ms without lock waits—surfaced regressions the same afternoon they shipped.
+\textbf{盯紧你要改的那条热路径，别被集群平均指标糊弄。} 六月那两次漏索引回退，主从集群整体 CPU 几乎没波动——只读副本吃掉了 80\% 的流量，把局部抖动完全抹平了。把监控切细到「5\,ms 内且零锁等待的查询占比」，发版当天下午就把问题揪了出来。
 
-\textbf{Alert on open transaction age before Undo chains bloat.} An uncommitted transaction left idle for more than 30\,s pins the oldest ReadView, halting Undo Purge globally and forcing every concurrent reader to traverse bloated chains. Wiring alerts on \codeinline{information_schema.innodb_trx} prevents silent latency creep.
+\textbf{Undo 版本链膨胀之前，先给长事务挂告警。} 一条挂起超过 30\,s 的未提交事务会钉死全库最老的 ReadView，直接卡住后台 Undo Purge 线程，逼着后面所有并发读沿着越来越长的版本链硬爬。盯住 \codeinline{information_schema.innodb_trx} 里的事务存活时长，比事后看慢查询日志管用得多。
 
-\textbf{Replace ``check-then-insert'' locking with idempotent unique constraints.} Explicit \codeinline{SELECT ... FOR UPDATE} on absent keys is the single most common source of RR gap-lock deadlocks. Letting a unique index enforce uniqueness via \codeinline{INSERT ... ON DUPLICATE KEY UPDATE} collapses two round-trips into one atomic record operation and removes the gap-lock race entirely.
+\textbf{把「先锁再插」换成唯一索引幂等写入。} 对一条尚不存在的键执行 \codeinline{SELECT ... FOR UPDATE}，是 RR 模式下间隙锁死锁的头号元凶。把唯一性校验直接交给唯一索引，用 \codeinline{INSERT ... ON DUPLICATE KEY UPDATE} 把两次网络往返合成一次原子记录操作，间隙锁竞态自然消失。
 
 \end{document}

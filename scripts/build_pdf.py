@@ -133,6 +133,8 @@ def check_environment() -> int:
                 if name.strip()
             }
             font_slots = [
+                ("CJK Serif  ", ["Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun"]),
+                ("CJK Sans   ", ["PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "STHeiti"]),
                 ("Latin Serif", ["Charter", "Source Serif 4", "Noto Serif", "Georgia", "Liberation Serif"]),
                 ("Latin Sans ", ["Helvetica Neue", "Inter", "Noto Sans", "Liberation Sans", "Arial"]),
                 ("Monospace  ", ["Maple Mono NF CN", "JetBrains Mono", "Fira Code", "Cascadia Mono", "DejaVu Sans Mono", "Menlo"]),

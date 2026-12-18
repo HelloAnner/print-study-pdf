@@ -1,13 +1,15 @@
-# Typography & Component Reference (`print-study.sty` v5.0)
+# Typography & Component Reference (`print-study.sty` v6.0)
 
-## 1. Cross-Platform English Font Architecture
+## 1. Cross-Platform CJK + Latin Font Architecture
 
-`print-study.sty` uses layered `\IfFontExistsTF` fallbacks so the exact same `.tex` source compiles cleanly on macOS, Linux, and Windows:
+`print-study.sty` defaults to **Chinese prose** (`xeCJK` loaded automatically, `图`/`表` caption prefixes, `1.42` line-height) and supports pure **English prose** via `\usepackage[en,...]{print-study}` (`use english` opt-in). Layered `\IfFontExistsTF` fallbacks compile cleanly on macOS, Linux, and Windows:
 
 | Slot | Fallback Chain | Purpose |
 | :--- | :--- | :--- |
-| Main (Serif) | `Charter` $\to$ `Source Serif 4` $\to$ `Noto Serif` $\to$ `Georgia` $\to$ `Liberation Serif` $\to$ `TeX Gyre Termes` | Primary body prose (`#14171F`) — warm, authoritative screen readability |
-| Sans | `Helvetica Neue` $\to$ `Inter` $\to$ `Noto Sans` $\to$ `Liberation Sans` $\to$ `Arial` $\to$ `TeX Gyre Heros` | Masthead, headings, figure captions, running headers, table headers |
+| CJK Serif *(default mode)* | `Songti SC` $\to$ `Noto Serif CJK SC` $\to$ `Source Han Serif SC` $\to$ `SimSun` $\to$ `FandolSong` | Primary Chinese body prose (`#14171F`) — calm, crisp editorial readability |
+| CJK Sans *(default mode)* | `PingFang SC` $\to$ `Hiragino Sans GB` $\to$ `Noto Sans CJK SC` $\to$ `Source Han Sans SC` $\to$ `Microsoft YaHei` $\to$ `STHeiti` $\to$ `FandolHei` | Chinese masthead, section headings, figure captions, running headers, table headers |
+| Latin Serif | `Charter` $\to$ `Source Serif 4` $\to$ `Noto Serif` $\to$ `Georgia` $\to$ `Liberation Serif` $\to$ `TeX Gyre Termes` | English terms in Chinese mode & primary body prose in `[en]` mode |
+| Latin Sans | `Helvetica Neue` $\to$ `Inter` $\to$ `Noto Sans` $\to$ `Liberation Sans` $\to$ `Arial` $\to$ `TeX Gyre Heros` | Latin headings, captions, table headers & numbers |
 | Monospace | `Maple Mono NF CN` $\to$ `JetBrains Mono` $\to$ `Fira Code` $\to$ `Cascadia Mono` $\to$ `DejaVu Sans Mono` $\to$ `Menlo` $\to$ `Latin Modern Mono` | Inline code spans, code blocks, SQL/CLI, aligned metrics |
 | Math | `STIX Two Math` $\to$ `Libertinus Math` $\to$ `Latin Modern Math` | Equations, operators, subscripts/superscripts |
 
@@ -34,32 +36,32 @@ Run `python3 scripts/build_pdf.py --check-env` to inspect font resolution on you
 
 ---
 
-## 3. Core Pure-English Editorial Building Blocks
+## 3. Core Editorial Building Blocks (Chinese Default + `[en]` Opt-In)
 
-Keep body pages pure white, airy, and free of noisy callout boxes. Build flagship monographs using these clean primitives:
+Keep body pages pure white, airy, and free of noisy callout boxes. Build flagship monographs using these clean primitives (default Chinese shown below; pass `[en]` when English prose is requested):
 
 ### 3.1 Opening Lead Abstract (`leadbox`)
 Clean white opening scope statement with a quiet `2pt` vertical left bar:
 ```latex
 \begin{leadbox}
-How we verified a live storage migration using production traffic itself, pushing sub-5\,ms lock-free reads from 24\% to 99.6\% without freezing feature delivery.
+拆解高并发写入下 InnoDB 的 B+Tree 页布局与锁边界——靠游标翻页、覆盖索引和 RC 隔离级别，把 5\,ms 无锁查询占比从 24\% 拉到 99.6\%。
 \end{leadbox}
 ```
 
 ### 3.2 Sectioning Hierarchy (`\section`, `\subsection`, `\subsubsection`)
-- `\section{Why staging tests missed the bottlenecks}` renders `01 Why staging tests missed the bottlenecks` underscored by a short steel-blue accent bar fading into a whisper hairline.
-- `\subsection{Two silent traps in the default configuration}` renders `1.1 Two silent traps in the default configuration`.
+- `\section{为什么测试环境拦不住线上瓶颈}` renders `01 为什么测试环境拦不住线上瓶颈` underscored by a short steel-blue accent bar fading into a whisper hairline.
+- `\subsection{默认配置里藏着两处静音陷阱}` renders `1.1 默认配置里藏着两处静音陷阱`.
 
 ### 3.3 Prose, Run-In Thesis Paragraphs & Editorial Lists
-- Write crisp serif paragraphs directly on pure white paper.
-- Use **bold run-in lead sentences** (`\textbf{Measure the exact path you are changing, not cluster averages.} Aggregate database CPU hid...`) for failure modes and closing principles.
-- Use standard `itemize` (clean steel-navy square bullet) with bold lead-ins (`\item \textbf{Checkpointing.} ...`) for mechanism breakdowns.
+- Write crisp serif paragraphs directly on pure white paper—natural Chinese by default (zero AI clichés or translationese), or plain English in `[en]` mode.
+- Use **bold run-in lead sentences** (`\textbf{盯紧你要改的那条热路径，别被集群平均指标糊弄。} 六月那两次漏索引回退...`) for failure modes and closing judgments.
+- Use standard `itemize` (clean steel-navy square bullet) with bold lead-ins (`\item \textbf{ReadView 的复用粒度。} ...`) for mechanism breakdowns.
 
-### 3.4 Frameless Warm-Stone Figures (`\studyfigure`)
-Embed warm-stone SVG-to-PDF figures cleanly without extra borders or drop shadows:
+### 3.4 Frameless Warm-Stone English Figures (`\studyfigure`)
+Embed warm-stone English SVG-to-PDF figures cleanly without extra borders or drop shadows (the caption matches the PDF prose language—Chinese by default, English in `[en]` mode):
 ```latex
 \studyfigure[0.97\linewidth]{figures/fig1-pipeline.pdf}
-  {The request input and output paths. Filled crimson dots mark observed bugs; hollow dots mark failure modes designed against.\label{fig:pipeline}}
+  {核心请求链路与故障锚点。实心红点代表线上实际踩过的故障，空心红圈代表设计期已规避的风险。\label{fig:pipeline}}
 ```
 In `[margin]` mode, `\studyfigure*` extends `26mm` into the right margin for wide graphics.
 

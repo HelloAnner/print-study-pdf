@@ -1,35 +1,40 @@
 % ============================================================================
-% print-study.sty — Pure English Digital Editorial A4 Monograph & Report Style
-% Engine: Tectonic / XeLaTeX (Unicode + OpenType Latin/Math/Mono fonts)
+% print-study.sty — Digital Editorial A4 Monograph & Report Style (v6.0)
+% Engine: Tectonic / XeLaTeX (Unicode + OpenType CJK/Latin/Math/Mono fonts)
 % Design System:
 %   - Modeled on Anthropic Engineering long-form technical monographs:
 %     pure gallery-white canvas, zero noisy callout boxes or dark banners,
 %     effortless reader annotation (Zotero/PDF highlights & drawn boxes).
-%   - Strictly English-only editorial structure: clean masthead, numbered
-%     sections with two-tone hairline, crisp serif body prose, bold run-in
-%     lead-ins, frameless warm-stone vector figures, and clean zebra tables.
+%   - Default language: clean Chinese prose paired with plain-English
+%     warm-stone vector SVG diagrams. Pass `[en]` when English prose is
+%     explicitly requested (`use english`).
 % ============================================================================
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{print-study}[2026/12/17 v5.0 English Digital Editorial A4 Style]
+\ProvidesPackage{print-study}[2026/12/18 v6.0 Digital Editorial A4 Style (ZH Default + EN Option)]
 
 % ----------------------------------------------------------------------------
-% 1. Package Options (Layout Modes)
+% 1. Package Options (Layout & Language Modes)
 % ----------------------------------------------------------------------------
-% Modes:
+% Layout Modes:
 %   study   (default): Balanced single-column editorial layout (164mm body)
 %   compact          : Higher-density single-column layout (176mm body)
 %   margin           : Wide-margin Tufte sidenote layout (135mm body + 58mm notes)
 %   twocol           : 2-column executive/reference layout
+% Language Modes:
+%   zh      (default): Chinese body prose (xeCJK) + English warm-stone figures
+%   en               : Pure English prose (use only when explicitly requested)
 \newif\ifps@study   \ps@studytrue
 \newif\ifps@compact \ps@compactfalse
 \newif\ifps@margin  \ps@marginfalse
 \newif\ifps@twocol  \ps@twocolfalse
+\newif\ifps@en      \ps@enfalse
 
 \DeclareOption{study}{\ps@studytrue\ps@compactfalse\ps@marginfalse\ps@twocolfalse}
 \DeclareOption{compact}{\ps@studyfalse\ps@compacttrue\ps@marginfalse\ps@twocolfalse}
 \DeclareOption{margin}{\ps@studyfalse\ps@compactfalse\ps@margintrue\ps@twocolfalse}
 \DeclareOption{twocol}{\ps@studyfalse\ps@compactfalse\ps@marginfalse\ps@twocoltrue}
-\DeclareOption{en}{}      % Accepted silently (English-only by default)
+\DeclareOption{zh}{\ps@enfalse}
+\DeclareOption{en}{\ps@entrue}
 \DeclareOption{twoside}{} % Retained silently for backward compatibility
 \ProcessOptions\relax
 
@@ -47,6 +52,9 @@
 \RequirePackage[section]{placeins}
 \RequirePackage{amsmath,amssymb}
 \RequirePackage{fontspec}
+\ifps@en\else
+  \RequirePackage[CJKspace=true,PunctStyle=quanjiao]{xeCJK}
+\fi
 \RequirePackage{unicode-math}
 \RequirePackage{microtype}
 \RequirePackage[table]{xcolor}
@@ -254,6 +262,95 @@
   }%
 }
 
+% CJK Typography (Default Chinese Mode — Clean Song Serif Body + Crisp Sans Headings)
+\ifps@en\else
+  \xeCJKsetup{
+    CJKecglue={\hskip 0.22em plus 0.08em minus 0.05em},
+    CheckSingle=true
+  }
+  % CJK Serif (Primary Chinese Body Prose)
+  \IfFontExistsTF{Songti SC}{%
+    \IfFontExistsTF{Kaiti SC}{%
+      \setCJKmainfont{Songti SC}[
+        UprightFont = {Songti SC Regular},
+        BoldFont    = {Songti SC Black},
+        ItalicFont  = {Kaiti SC Regular},
+        Scale       = 0.96
+      ]%
+    }{%
+      \setCJKmainfont{Songti SC}[
+        UprightFont = {Songti SC Regular},
+        BoldFont    = {Songti SC Black},
+        Scale       = 0.96
+      ]%
+    }%
+  }{%
+    \IfFontExistsTF{Noto Serif CJK SC}{%
+      \setCJKmainfont{Noto Serif CJK SC}[Scale=0.95]%
+    }{%
+      \IfFontExistsTF{Source Han Serif SC}{%
+        \setCJKmainfont{Source Han Serif SC}[Scale=0.95]%
+      }{%
+        \IfFontExistsTF{SimSun}{%
+          \setCJKmainfont{SimSun}[AutoFakeBold=1.8,Scale=0.96]%
+        }{%
+          \setCJKmainfont{FandolSong}[Scale=0.96]%
+        }%
+      }%
+    }%
+  }
+
+  % CJK Sans (Masthead, Section Headings, Captions, Table Headers)
+  \IfFontExistsTF{PingFang SC}{%
+    \setCJKsansfont{PingFang SC}[
+      UprightFont = {PingFang SC Regular},
+      BoldFont    = {PingFang SC Semibold},
+      Scale       = 0.92
+    ]%
+  }{%
+    \IfFontExistsTF{Hiragino Sans GB}{%
+      \setCJKsansfont{Hiragino Sans GB}[
+        UprightFont = {Hiragino Sans GB W3},
+        BoldFont    = {Hiragino Sans GB W6},
+        Scale       = 0.92
+      ]%
+    }{%
+      \IfFontExistsTF{Noto Sans CJK SC}{%
+        \setCJKsansfont{Noto Sans CJK SC}[Scale=0.92]%
+      }{%
+        \IfFontExistsTF{Source Han Sans SC}{%
+          \setCJKsansfont{Source Han Sans SC}[Scale=0.92]%
+        }{%
+          \IfFontExistsTF{Microsoft YaHei}{%
+            \setCJKsansfont{Microsoft YaHei}[Scale=0.92]%
+          }{%
+            \IfFontExistsTF{STHeiti}{%
+              \setCJKsansfont{STHeiti}[AutoFakeBold=1.5,Scale=0.92]%
+            }{%
+              \setCJKsansfont{FandolHei}[Scale=0.92]%
+            }%
+          }%
+        }%
+      }%
+    }%
+  }
+
+  % CJK Monospace (Chinese comments inside code blocks)
+  \IfFontExistsTF{Maple Mono NF CN}{%
+    \setCJKmonofont{Maple Mono NF CN}[Scale=0.83]%
+  }{%
+    \IfFontExistsTF{Noto Sans Mono CJK SC}{%
+      \setCJKmonofont{Noto Sans Mono CJK SC}[Scale=0.84]%
+    }{%
+      \IfFontExistsTF{PingFang SC}{%
+        \setCJKmonofont{PingFang SC}[Scale=0.84]%
+      }{%
+        \setCJKmonofont{FandolFang}[Scale=0.86]%
+      }%
+    }%
+  }
+\fi
+
 % Inline Unicode symbol fallbacks
 \newunicodechar{→}{\ensuremath{\to}}
 \newunicodechar{←}{\ensuremath{\leftarrow}}
@@ -266,14 +363,24 @@
 \newunicodechar{±}{\ensuremath{\pm}}
 \newunicodechar{×}{\ensuremath{\times}}
 
-% Global text color & crisp English reading rhythm
+% Global text color & airy reading rhythm (tuned per language)
 \color{psInk}
-\ifps@compact
-  \linespread{1.26}
-  \setlength{\parskip}{5.2pt plus 1.0pt minus 0.6pt}
+\ifps@en
+  \ifps@compact
+    \linespread{1.26}
+    \setlength{\parskip}{5.2pt plus 1.0pt minus 0.6pt}
+  \else
+    \linespread{1.34}
+    \setlength{\parskip}{6.5pt plus 1.2pt minus 0.6pt}
+  \fi
 \else
-  \linespread{1.34}
-  \setlength{\parskip}{6.5pt plus 1.2pt minus 0.6pt}
+  \ifps@compact
+    \linespread{1.32}
+    \setlength{\parskip}{5.5pt plus 1.0pt minus 0.6pt}
+  \else
+    \linespread{1.42}
+    \setlength{\parskip}{7.0pt plus 1.2pt minus 0.6pt}
+  \fi
 \fi
 \hyphenpenalty=150
 \setlength{\parindent}{0pt}
@@ -464,9 +571,17 @@
   justification=raggedright,
   singlelinecheck=false
 }
-\renewcommand{\figurename}{Figure}
-\renewcommand{\tablename}{Table}
-\renewcommand{\lstlistingname}{Listing}
+\ifps@en
+  \renewcommand{\figurename}{Figure}
+  \renewcommand{\tablename}{Table}
+  \renewcommand{\lstlistingname}{Listing}
+  \newcommand{\ps@figprefix}{Figure~\thefigure.}
+\else
+  \renewcommand{\figurename}{图}
+  \renewcommand{\tablename}{表}
+  \renewcommand{\lstlistingname}{代码}
+  \newcommand{\ps@figprefix}{图~\thefigure\enspace}
+\fi
 
 % Clean Frameless Figure Block (\studyfigure[0.97\linewidth]{figures/fig1.pdf}{Narrative caption.\label{fig:1}})
 \NewDocumentCommand{\studyfigure}{s O{0.97\linewidth} m +m g}{%
@@ -480,8 +595,8 @@
           \refstepcounter{figure}%
           \begin{minipage}{\linewidth}
             \raggedright
-            {\sffamily\fontsize{8.5}{12.4}\selectfont\color{psInkSoft}{\bfseries\color{psPrimary}Figure~\thefigure.}\enspace #4\par}%
-            \IfValueT{#5}{\vspace{2pt}{\sffamily\fontsize{8.0}{11.2}\selectfont\color{psMuted}#5\par}}%
+            {\sffamily\fontsize{8.5}{13.0}\selectfont\color{psInkSoft}{\bfseries\color{psPrimary}\ps@figprefix}\ifps@en\enspace\fi #4\par}%
+            \IfValueT{#5}{\vspace{2pt}{\sffamily\fontsize{8.0}{11.6}\selectfont\color{psMuted}#5\par}}%
           \end{minipage}
         \end{addmargin}
       \else
@@ -491,8 +606,8 @@
         \refstepcounter{figure}%
         \begin{minipage}{\linewidth}
           \raggedright
-          {\sffamily\fontsize{8.5}{12.4}\selectfont\color{psInkSoft}{\bfseries\color{psPrimary}Figure~\thefigure.}\enspace #4\par}%
-          \IfValueT{#5}{\vspace{2pt}{\sffamily\fontsize{8.0}{11.2}\selectfont\color{psMuted}#5\par}}%
+          {\sffamily\fontsize{8.5}{13.0}\selectfont\color{psInkSoft}{\bfseries\color{psPrimary}\ps@figprefix}\ifps@en\enspace\fi #4\par}%
+          \IfValueT{#5}{\vspace{2pt}{\sffamily\fontsize{8.0}{11.6}\selectfont\color{psMuted}#5\par}}%
         \end{minipage}
       \fi
     }{%
@@ -502,8 +617,8 @@
       \refstepcounter{figure}%
       \begin{minipage}{\linewidth}
         \raggedright
-        {\sffamily\fontsize{8.5}{12.4}\selectfont\color{psInkSoft}{\bfseries\color{psPrimary}Figure~\thefigure.}\enspace #4\par}%
-        \IfValueT{#5}{\vspace{2pt}{\sffamily\fontsize{8.0}{11.2}\selectfont\color{psMuted}#5\par}}%
+        {\sffamily\fontsize{8.5}{13.0}\selectfont\color{psInkSoft}{\bfseries\color{psPrimary}\ps@figprefix}\ifps@en\enspace\fi #4\par}%
+        \IfValueT{#5}{\vspace{2pt}{\sffamily\fontsize{8.0}{11.6}\selectfont\color{psMuted}#5\par}}%
       \end{minipage}
     }%
   \end{figure}
