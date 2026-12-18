@@ -3,31 +3,33 @@ name: print-study-pdf
 description: >-
   Generate polished, publication-grade A4 digital PDFs modeled on Anthropic
   Engineering's monograph style using LaTeX (KOMA-Script + Tectonic/XeLaTeX)
-  and warm-stone English vector SVG diagrams & charts (composable with
-  `diagram`). Defaults to natural, direct Chinese prose—strictly banning
-  AI-flavor clichés and English-to-Chinese translationese (拒绝 AI 味和翻译腔)—
-  paired with plain-English SVG diagrams. Switches PDF prose to English ONLY
-  when the user explicitly asks for English (e.g., `use english`), using plain,
-  precise, easy-to-read English with exact technical terms. Built purely for
-  high-DPI screen reading and effortless reader annotation (Zotero/PDF
-  highlights & drawn boxes): pure gallery-white canvas, zero noisy callout
-  boxes or dark banners, crisp serif/sans typography, and warm-stone
-  storytelling diagrams following a 6-stage engineering-narrative arc.
+  and warm-stone vector SVG diagrams & charts (composable with `diagram`).
+  Defaults to natural, direct Chinese prose—strictly banning AI-flavor clichés
+  and English-to-Chinese translationese (拒绝 AI 味和翻译腔)—paired with
+  Chinese SVG diagrams (keeping standard English technical terms intact).
+  Switches BOTH PDF prose and SVG diagrams to English ONLY when the user
+  explicitly asks for English (e.g., `use english`), using plain, precise,
+  easy-to-read English with exact technical terms. Diagram language always
+  matches the PDF language. Built purely for high-DPI screen reading and
+  effortless reader annotation (Zotero/PDF highlights & drawn boxes): pure
+  gallery-white canvas, zero noisy callout boxes or dark banners, crisp
+  serif/sans typography, and warm-stone storytelling diagrams following a
+  6-stage engineering-narrative arc.
 ---
 
 # Editorial Research & Engineering PDF (`print-study-pdf`)
 
-Create **clean, calm, visually captivating A4 digital PDFs** modeled on **Anthropic Engineering's long-form monograph aesthetic**, built with **KOMA-Script (`scrartcl`) + Tectonic / XeLaTeX** and **warm-stone storytelling English vector SVG graphics**, designed exclusively for high-resolution screen reading and effortless personal annotation (Zotero Reader, tablets, desktop PDF viewers).
+Create **clean, calm, visually captivating A4 digital PDFs** modeled on **Anthropic Engineering's long-form monograph aesthetic**, built with **KOMA-Script (`scrartcl`) + Tectonic / XeLaTeX** and **warm-stone storytelling vector SVG graphics** (whose language always matches the PDF), designed exclusively for high-resolution screen reading and effortless personal annotation (Zotero Reader, tablets, desktop PDF viewers).
 
 ## Signature Aesthetic & Language Rules
 
-1. **Default Chinese Prose + English Diagrams; English PDF Only on Explicit `use english`**
-   - **Default mode (`\usepackage[study]{print-study}` — Chinese prose + English SVG figures)**:
-     - Unless the user explicitly asks for English, write the PDF title, headings, prose, lists, tables, and figure captions in **natural, crisp, direct Chinese**, keeping standard English technical terms, identifiers, commands, and units verbatim (`ReadView`, `WAL`, `Next-Key Lock`, `P99`, `16 KB`, `binlog_format = ROW`).
-     - **All SVG figures and charts stay in plain, precise English** (matching the `diagram` skill: short everyday English words + exact technical terms, zero Chinese inside SVGs), with natural Chinese narrative captions beneath `\studyfigure`.
+1. **Default Chinese PDF (Prose + Diagrams); English Only on Explicit `use english`**
+   - **Rule: diagram language ALWAYS matches the PDF language.**
+   - **Default mode (`\usepackage[study]{print-study}` — Chinese prose + Chinese SVG figures)**:
+     - Unless the user explicitly asks for English, write the PDF title, headings, prose, lists, tables, **SVG diagram labels**, and figure captions in **natural, crisp, direct Chinese**, keeping standard English technical terms, identifiers, commands, and units verbatim (`ReadView`, `WAL`, `Next-Key Lock`, `P99`, `16 KB`, `binlog_format = ROW`).
    - **Explicit English mode (`use english` → `\usepackage[en,study]{print-study}`)**:
-     - Switch PDF prose to English **only when the user explicitly requests English** (e.g., `use english`, `用英文写 PDF`, `英文版`).
-     - In `[en]` mode, the entire PDF is pure English (zero Chinese anywhere) and defaults to **plain, direct, easy-to-read English**: keep technical terms exact while using common everyday verbs (`use`, `fix`, `cause`, `split`, `drop`, `check`, `show`—never ornate GRE words like `utilize`, `remediate`, `precipitate`, `bifurcate`, `elucidate`) and short active sentences (~12–22 words).
+     - Switch the PDF to English **only when the user explicitly requests English** (e.g., `use english`, `用英文写 PDF`, `英文版`).
+     - In `[en]` mode, **both the PDF prose and all SVG diagrams** are pure English (zero Chinese anywhere) and default to **plain, direct, easy-to-read English**: keep technical terms exact while using common everyday verbs (`use`, `fix`, `cause`, `split`, `drop`, `check`, `show`—never ornate GRE words like `utilize`, `remediate`, `precipitate`, `bifurcate`, `elucidate`) and short active sentences (~12–22 words).
 
 2. **Chinese Prose Anti-AI-Flavor & Anti-Translationese Gate (中文去 AI 味、去翻译腔铁律)**
    - **Zero AI-flavor filler**: Never write「综上所述」「总而言之」「值得注意的是」「不仅如此」「此外，需要强调的是」「显而易见」「从本质上讲」「犹如一把双刃剑」「在当今快速发展的……背景下」「让我们深入探讨」「不可或缺」「赋能」「抓手」「闭环」「打通」「全面提升」「显著优化」「核心引擎」.
@@ -41,9 +43,9 @@ Create **clean, calm, visually captivating A4 digital PDFs** modeled on **Anthro
    - Over 95% of every page stays pure white with crisp deep-charcoal serif prose (`Songti SC` / `Noto Serif CJK SC` + `Charter`, `#14171F`) and clean sans headings (`PingFang SC` / `Noto Sans CJK SC` + `Helvetica Neue`) so the reader's own yellow/green/pink highlights, underlines, and hand-drawn annotation boxes stand out with 100% clarity.
    - Visual rhythm comes from **clean editorial typography** (crisp masthead, left-ruled opening `leadbox`, numbered sections with two-tone hairlines, bold run-in thesis paragraphs, clean square-bullet lists, subtle zebra tables) paired tightly with **high-craft warm-stone storytelling diagrams & charts**.
 
-4. **Warm-Stone Editorial Storytelling Diagrams & Charts (Always English, Unified with `diagram`)**
+4. **Warm-Stone Editorial Storytelling Diagrams & Charts (Language-Matched, Unified with `diagram`)**
    - Every figure sits inside a signature **Warm Stone gallery mat (`#E8E5DC`)** framing a **spacious Cream-White rounded stage (`#FAF9F5`, `rx="14"`)**, using warm oatmeal sub-panels (`#EAE7DF`), muted putty dot-grid backdrops (`#D6D2C7`), and calm organic accents: **Forest Emerald (`#1B7F5C`)**, **Terracotta Crimson (`#B83B35` / `#C85A3E`)**, **Soft Sky Blue (`#3B76B8`)**, and **Editorial Lavender (`#6D4DC7`)**.
-   - Figures always use **short, simple, precise English labels** with concrete numbers, failure callouts, and direct value annotations—never abstract buzzwords.
+   - **Diagram labels match the PDF language**: concise, natural Chinese + standard English tech terms in default Chinese PDFs; short, simple, precise English in `[en]` PDFs (`use english`). Always carry concrete numbers, failure callouts, and direct value annotations—never abstract buzzwords.
    - See [diagram-spec.md](./references/diagram-spec.md) (and the standalone `diagram` skill) for all **6 signature visual archetypes**: annotated pipelines with failure lollipops, two-tier context strip + annotated time-series charts, state-space dot-grid matrices, parallel tracks + diff zoom, nested feedback loops with dim-and-focus progression, and small-multiples sparklines / terracotta bar charts.
 
 ---
@@ -97,27 +99,27 @@ Pass options to `\usepackage[...]{print-study}`:
 | `compact` | Higher-density single-column layout (`176mm` body; `17mm` L/R, `18mm` T/B) | Dense technical specs and multi-table comparisons |
 | `margin` | Wide-margin Tufte sidenote layout (`135mm` body + `58mm` right note column) | Essays with explicit `\sidenote` commentary alongside prose |
 | `twocol` | 2-column executive layout (`15mm` margins, `7mm` gutter) | Compact multi-topic reference briefs |
-| `zh` *(default)* | Chinese editorial prose (`xeCJK`, `图`/`表` labels) + English SVG figures | **Always use by default** unless user says `use english` |
-| `en` | Pure English editorial prose (`Figure`/`Table` labels) + English SVG figures | **Use ONLY when user explicitly specifies `use english`** |
+| `zh` *(default)* | Chinese prose (`xeCJK`, `图`/`表` labels) + Chinese SVG figures | **Always use by default** unless user says `use english` |
+| `en` | Pure English prose (`Figure`/`Table` labels) + English SVG figures | **Use ONLY when user explicitly specifies `use english`** |
 
 ---
 
 ## End-to-End Workflow
 
-> **Composable workflow:** Pair with `tech-narrative` (for causal structure & concrete substance) and `diagram` (for unified English Warm-Stone SVG/PNG diagrams and charts) before typesetting the final editorial A4 PDF below.
+> **Composable workflow:** Pair with `tech-narrative` (for causal structure & concrete substance) and `diagram` (for unified Warm-Stone SVG/PNG diagrams and charts) before typesetting the final editorial A4 PDF below.
 
 ### Step 1: Confirm Language, Concrete Fact Inventory & Blueprint (Before Writing `.tex`)
-1. **Confirm Language Mode**: Default to **Chinese prose** (`\usepackage[study]{print-study}`). Switch to **English prose** (`\usepackage[en,study]{print-study}`) **only** if the user explicitly requested `use english` / 英文版. In both modes, **all SVG figures use plain, precise English**.
+1. **Confirm Language Mode**: Default to **Chinese prose + Chinese SVG figures** (`\usepackage[study]{print-study}`). Switch **both prose and SVG figures** to **plain English** (`\usepackage[en,study]{print-study}`) **only** if the user explicitly requested `use english` / 英文版.
 2. **Inventory All Concrete Details**: List every hard fact, number, threshold, named system/tool/company, bug example, config/SQL, and failure mode from the source material—zero loss of concrete detail.
 3. **Structure the 6-Stage Arc**: Map the material into 3–5 clear sections (`\section`), progressing from mental model & problem escalation → why naive fixes fail → mechanism decomposition → unifying model → honest outcomes & distilled judgments.
-4. **Plan 2–4 Purposeful Warm-Stone English Figures**: Match each key turning point to one of the 6 archetypes in [diagram-spec.md](./references/diagram-spec.md) / `diagram`.
-5. **Keep Prose Box-Free**: Do **not** wrap sections in colored boxes, KPI card strips, or shaded callouts in the default monograph style—let crisp serif prose, bold run-in lead sentences, clean editorial lists, and warm-stone English diagrams carry the visual rhythm.
+4. **Plan 2–4 Purposeful Warm-Stone Figures**: Match each key turning point to one of the 6 archetypes in [diagram-spec.md](./references/diagram-spec.md) / `diagram`.
+5. **Keep Prose Box-Free**: Do **not** wrap sections in colored boxes, KPI card strips, or shaded callouts in the default monograph style—let crisp serif prose, bold run-in lead sentences, clean editorial lists, and warm-stone diagrams carry the visual rhythm.
 
-### Step 2: Author Warm-Stone English SVG Diagrams & Charts
+### Step 2: Author Warm-Stone SVG Diagrams & Charts (Same Language as PDF)
 Follow `diagram` and [diagram-spec.md](./references/diagram-spec.md):
 - Place standalone `.svg` files in `figures/` alongside the `.tex` file.
 - Use the exact warm-stone visual system: `#E8E5DC` outer mat → `#FAF9F5` rounded inner stage (`rx="14"`) → `#EAE7DF` oatmeal sub-zones → organic muted accents (`#1B7F5C` emerald, `#B83B35`/`#C85A3E` terracotta, `#3B76B8` sky blue, `#6D4DC7` lavender).
-- Keep all SVG labels in **short, simple, precise English** with real concrete examples and direct numeric callouts.
+- Keep SVG labels in the **same language as the PDF** (concise Chinese + standard English tech terms by default; short, simple, precise English in `[en]` mode) with real concrete examples and direct numeric callouts.
 - Embed via `\studyfigure[0.97\linewidth]{figures/fig1.pdf}{中文说明文字。\label{fig:1}}` (or plain-English caption in `[en]` mode). `build_pdf.py` automatically converts `figures/*.svg` → `figures/*.pdf` via `rsvg-convert -f pdf`.
 
 ### Step 3: Write the `.tex` Document
@@ -138,8 +140,8 @@ python3 <skill-dir>/scripts/build_pdf.py \
 ### Step 5: Mandatory Visual QA & Prose Audit Before Delivery
 Always inspect **every** rendered `page-*.png` with `read_file`:
 1. **Language & voice gate**:
-   - Default (Chinese): confirm crisp, natural Chinese prose with **zero AI clichés and zero translationese**, standard English tech terms intact, and **plain-English labels inside every SVG figure**.
-   - Explicit `use english` (`[en]`): confirm zero stray Chinese characters AND plain, simple, accurate English throughout.
+   - Default (Chinese): confirm crisp, natural Chinese prose AND Chinese SVG diagram labels (standard English tech terms intact), with **zero AI clichés and zero translationese**.
+   - Explicit `use english` (`[en]`): confirm zero stray Chinese characters in both prose and SVGs, AND plain, simple, accurate English throughout.
 2. **Concreteness & narrative logic**: Does the piece open with a real mental model and concrete stakes, explain why naive approaches fail, show real numbers/bugs, and close with testable principles?
 3. **Annotation clarity**: Pure gallery-white canvas, crisp serif prose, zero distracting boxes or heavy dark fills competing with reader highlights.
 4. **Warm-stone diagram craft**: Confirm warm-stone mat (`#E8E5DC`) + cream stage (`#FAF9F5`) alignment, zero clipped or overlapping labels, generous internal padding, and clean arrow routing.

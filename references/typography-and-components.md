@@ -57,8 +57,8 @@ Clean white opening scope statement with a quiet `2pt` vertical left bar:
 - Use **bold run-in lead sentences** (`\textbf{盯紧你要改的那条热路径，别被集群平均指标糊弄。} 六月那两次漏索引回退...`) for failure modes and closing judgments.
 - Use standard `itemize` (clean steel-navy square bullet) with bold lead-ins (`\item \textbf{ReadView 的复用粒度。} ...`) for mechanism breakdowns.
 
-### 3.4 Frameless Warm-Stone English Figures (`\studyfigure`)
-Embed warm-stone English SVG-to-PDF figures cleanly without extra borders or drop shadows (the caption matches the PDF prose language—Chinese by default, English in `[en]` mode):
+### 3.4 Frameless Warm-Stone Figures (`\studyfigure`)
+Embed warm-stone SVG-to-PDF figures cleanly without extra borders or drop shadows—both the SVG labels and the `\studyfigure` caption match the PDF prose language (Chinese by default, plain English in `[en]` mode):
 ```latex
 \studyfigure[0.97\linewidth]{figures/fig1-pipeline.pdf}
   {核心请求链路与故障锚点。实心红点代表线上实际踩过的故障，空心红圈代表设计期已规避的风险。\label{fig:pipeline}}

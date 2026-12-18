@@ -1,6 +1,6 @@
 # Warm-Stone Editorial Vector Diagram & Chart Specification
 
-Diagrams and charts in `print-study-pdf` are authored as **standalone vector SVG** and compiled to **lossless vector PDF** via `rsvg-convert -f pdf`. Every figure follows the **Warm-Stone Editorial Storytelling** visual language (benchmarked to modern research-engineering monographs such as Anthropic Engineering articles): **a calm warm-stone gallery mat framing a spacious cream-white stage**, muted organic accents, generous rounded geometry, direct plain-English annotations, and zero visual clutter.
+Diagrams and charts in `print-study-pdf` are authored as **standalone vector SVG** and compiled to **lossless vector PDF** via `rsvg-convert -f pdf`. Every figure follows the **Warm-Stone Editorial Storytelling** visual language (benchmarked to modern research-engineering monographs such as Anthropic Engineering articles): **a calm warm-stone gallery mat framing a spacious cream-white stage**, muted organic accents, generous rounded geometry, direct concrete annotations matching the PDF's language, and zero visual clutter.
 
 ---
 
@@ -8,7 +8,7 @@ Diagrams and charts in `print-study-pdf` are authored as **standalone vector SVG
 
 1. **Every figure tells one clear story**: Never draw a generic architecture dump. Each diagram isolates a single tension, mechanism, failure mode, or empirical trajectory that prose alone cannot convey in 3 seconds.
 2. **Concrete signal over abstract labels**: Populate nodes and annotations with real component names, concrete failures, byte offsets, latencies, or counts (e.g., `A 1M limit read as 200K`, `20 options make over a million combinations`, `24% → 99.6%`)—never hollow buzzwords (`Core Engine`, `Smart Hub`, `Data Loop`).
-3. **Plain, everyday English inside figures**: Always use short, simple, precise English labels inside SVGs (common words + exact technical terms, bold 2–4 word titles + muted 1-line subtitles—never fancy or wordy phrasing), even when the surrounding PDF prose and `\studyfigure` caption are in Chinese (the default mode).
+3. **Match the PDF language inside figures**: Keep SVG label language consistent with the PDF body—concise, natural **Chinese** + standard English technical terms (`ReadView`, `WAL`, `P99`, `16 KB`) in default Chinese PDFs, and short, simple, precise **plain English** in `[en]` PDFs (`use english`).
    *(For standalone SVG/PNG export rules, color tokens, and copy-ready SVG examples of all 6 archetypes, see the companion `diagram` skill.)*
 4. **Quiet enough for active annotation**: Zero drop shadows, zero dark solid banners, zero neon gradients, and zero heavy outer outlines. The warm stone mat cleanly frames the graphic on a white page while keeping the visual tone calm and dignified.
 
@@ -89,7 +89,7 @@ Choose the archetype that best fits the idea of each section (aim for 1–2 dist
   - Node Subtitle / Axis Label / Legend: **`10.2px–11.2px`** (`#5C5A54` or `#1F1E1C`)
   - Big Chart Anchor Numbers: **`16px–19px` Bold** (`#1F1E1C`)
 - **Cross-platform font stack**:
-  - Sans: `font-family="Helvetica Neue, Inter, Noto Sans CJK SC, STHeiti, sans-serif"`
+  - Sans: `font-family="Helvetica Neue, Inter, PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, STHeiti, sans-serif"`
   - Mono (when showing code/offsets/SQL): `font-family="Maple Mono NF CN, JetBrains Mono, DejaVu Sans Mono, monospace"`
 - **Generous internal padding**: Keep at least `12–16px` horizontal padding inside every rounded box and `16–22px` gutters between zones. Never pack text wall-to-wall.
 - **Verify visually**: Always compile via `scripts/build_pdf.py --preview-dir ...` and inspect every rendered page PNG with `read_file` to guarantee zero text clipping, zero overlapping arrows, and balanced warm-stone visual harmony.

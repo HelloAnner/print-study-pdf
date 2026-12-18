@@ -1,11 +1,11 @@
 # `print-study-pdf` — Editorial A4 Digital PDF Agent Skill
 
-An [Agent Skill](https://agentskills.io/) that generates **clean, publication-grade, annotation-friendly A4 digital PDFs** modeled on **Anthropic Engineering's monograph aesthetic**—using **KOMA-Script (`scrartcl`) + Tectonic / XeLaTeX** and **warm-stone English vector SVG diagrams & charts**.
+An [Agent Skill](https://agentskills.io/) that generates **clean, publication-grade, annotation-friendly A4 digital PDFs** modeled on **Anthropic Engineering's monograph aesthetic**—using **KOMA-Script (`scrartcl`) + Tectonic / XeLaTeX** and **warm-stone vector SVG diagrams & charts**.
 
-- **Default language**: natural, direct **Chinese prose** (zero AI-flavor clichés, zero translationese) paired with **plain-English Warm-Stone SVG diagrams**.
-- **Explicit English opt-in (`use english`)**: pass `[en]` to switch the full PDF to **plain, simple, precise English**.
+- **Default language**: natural, direct **Chinese prose + Chinese Warm-Stone SVG diagrams** (keeping standard English technical terms intact; zero AI-flavor clichés, zero translationese).
+- **Explicit English opt-in (`use english`)**: pass `[en]` to switch **both prose and SVG diagrams** to **plain, simple, precise English**.
 
-> **Composable suite:** Pair with [`HelloAnner/tech-narrative`](https://github.com/HelloAnner/tech-narrative) (causal technical narrative) and [`HelloAnner/diagram`](https://github.com/HelloAnner/diagram) (shared plain-English Warm-Stone SVG & Retina PNG diagrams/charts), then hand off to `print-study-pdf` for crisp A4 typesetting.
+> **Composable suite:** Pair with [`HelloAnner/tech-narrative`](https://github.com/HelloAnner/tech-narrative) (causal technical narrative) and [`HelloAnner/diagram`](https://github.com/HelloAnner/diagram) (shared Warm-Stone SVG & Retina PNG diagrams/charts), then hand off to `print-study-pdf` for crisp A4 typesetting.
 
 ---
 
@@ -34,10 +34,10 @@ An [Agent Skill](https://agentskills.io/) that generates **clean, publication-gr
 
 ## Key Capabilities
 
-- **Default Natural Chinese Prose + Plain-English Diagrams (`[en]` Opt-In)**:
-  - Defaults to crisp **Chinese Song/Noto Serif prose** paired with clean Sans headings, light-header zebra tables (`studytable`), borderless inline code chips (`\codeinline`), and **plain-English Warm-Stone SVG figures** with Chinese captions.
+- **Default Natural Chinese PDF + Language-Matched Diagrams (`[en]` Opt-In)**:
+  - Defaults to crisp **Chinese Song/Noto Serif prose** paired with clean Sans headings, light-header zebra tables (`studytable`), borderless inline code chips (`\codeinline`), and **language-matched Warm-Stone SVG figures** (Chinese labels + standard English tech terms in Chinese PDFs; plain English in `[en]` PDFs).
   - Enforces strict **anti-AI-flavor & anti-translationese** discipline for Chinese prose (short active sentences, concrete subjects, zero consulting fluff or English-syntax calques).
-  - Switches the entire PDF to **plain, direct, easy-to-read English** (exact technical terms + everyday verbs) only when explicitly requested (`use english` → `\usepackage[en,study]{print-study}`).
+  - Switches both prose and SVG diagrams to **plain, direct, easy-to-read English** (exact technical terms + everyday verbs) only when explicitly requested (`use english` → `\usepackage[en,study]{print-study}`).
 - **Built for Active Digital Reading & Annotation**:
   - Pure gallery-white canvas with zero heavy dark banners, zero drop shadows on prose, and zero noisy callout boxes—so the reader's own highlights, underlines, and drawn boxes in Zotero / PDF readers always stand out cleanly.
 - **Warm-Stone Storytelling Diagrams & Charts (Unified with `diagram`)**:
@@ -62,7 +62,7 @@ Pass options to `\usepackage[...]{print-study}`:
 | `compact` | Higher-density single-column (`176 mm` body, `1.26` leading) | Dense technical specs and multi-table comparisons |
 | `margin` | Wide-margin Tufte sidenote layout (`135 mm` body + `58 mm` right notes) | Essays with explicit `\sidenote` commentary |
 | `twocol` | 2-column executive layout (`15 mm` margins, `7 mm` gutter) | Compact multi-topic reference briefs |
-| `zh` *(default)* | Chinese prose (`xeCJK`, `图`/`表` labels) + English SVG figures | Default mode unless user explicitly requests English |
+| `zh` *(default)* | Chinese prose (`xeCJK`, `图`/`表` labels) + Chinese SVG figures | Default mode unless user explicitly requests English |
 | `en` | Pure English prose (`Figure`/`Table` labels) + English SVG figures | Activated only on explicit `use english` |
 
 ---
