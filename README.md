@@ -39,9 +39,9 @@ An [Agent Skill](https://agentskills.io/) that generates **clean, publication-gr
   - Enforces strict **anti-AI-flavor & anti-translationese** discipline for Chinese prose (short active sentences, concrete subjects, zero consulting fluff or English-syntax calques).
   - Switches both prose and SVG diagrams to **plain, direct, easy-to-read English** (exact technical terms + everyday verbs) only when explicitly requested (`use english` → `\usepackage[en,study]{print-study}`).
 - **Built for Active Digital Reading & Annotation**:
-  - Pure gallery-white canvas with zero heavy dark banners, zero drop shadows on prose, and zero noisy callout boxes—so the reader's own highlights, underlines, and drawn boxes in Zotero / PDF readers always stand out cleanly.
+  - Warm Ivory digital canvas (`#FAF9F5`, modeled on Anthropic Research's `working-with-ai`, with `[white]`/`[print]` opt-in), warm charcoal ink (`#141413`), generous reading margins (`28mm` L/R), zero heavy dark banners, zero cold-blue chrome, and zero noisy callout boxes—so the reader's own highlights, underlines, and drawn boxes in Zotero / PDF readers stand out effortlessly.
 - **Warm-Stone Storytelling Diagrams & Charts (Unified with `diagram`)**:
-  - Warm stone outer mat (`#E8E5DC`) framing a rounded cream-white stage (`#FAF9F5`) with warm oatmeal sub-panels (`#EAE7DF`), putty dot-grid backdrops (`#D6D2C7`), and calm organic accents (Forest Emerald `#1B7F5C`, Terracotta Crimson `#B83B35`, Soft Sky Blue `#3B76B8`, Editorial Lavender `#6D4DC7`).
+  - Rounded Warm Stone outer gallery mat (`#E8E6DC`, `rx="14"`) with spacious top title band framing a bright-warm inner stage (`#FAFAF8`, `rx="12"`), borderless soft tint bands (`#F7EDE8`, `#E7EEF6`, `#EDF3EE`), and at most 2 restrained organic accents per figure (Anthropic Clay `#D97757`, Cobalt Blue `#3987E5`, Muted Fig `#C46686`, Warm Sage-Olive `#5E8A6A`).
   - Covers all **6 storytelling archetypes** in [`references/diagram-spec.md`](./references/diagram-spec.md) and [`HelloAnner/diagram`](https://github.com/HelloAnner/diagram).
 - **Engineering-Narrative Playbook & Anti-Fluff Discipline**:
   - Enforces a 6-stage monograph arc (mental model hook → causal problem escalation → mechanism decomposition → unifying model → honest metrics & regressions → distilled run-in principles) and strictly bans vague platitudes.

@@ -1,38 +1,49 @@
 % ============================================================================
-% print-study.sty — Digital Editorial A4 Monograph & Report Style (v6.0)
+% print-study.sty — Digital Editorial A4 Monograph & Report Style (v7.0)
 % Engine: Tectonic / XeLaTeX (Unicode + OpenType CJK/Latin/Math/Mono fonts)
 % Design System:
-%   - Modeled on Anthropic Engineering long-form technical monographs:
-%     pure gallery-white canvas, zero noisy callout boxes or dark banners,
-%     effortless reader annotation (Zotero/PDF highlights & drawn boxes).
-%   - Default language: clean Chinese prose and matching warm-stone SVG
+%   - Modeled directly on Anthropic Research's `working-with-ai` editorial
+%     monograph system: warm ivory digital canvas (#FAF9F5), warm charcoal
+%     ink ramp (#141413 -> #3D3D3A -> #5E5D59 -> #73726C), subtle Anthropic
+%     Clay (#D97757 / #C6613F) accents, generous reading margins (28mm L/R),
+%     zero noisy callout boxes or cold-blue chrome, and seamless alignment
+%     with Warm-Stone rounded SVG figures (#E8E6DC mat -> #FAFAF8 stage).
+%   - Default language: natural Chinese prose and matching warm-stone SVG
 %     diagrams. Pass `[en]` when English prose & diagrams are explicitly
-%     requested (`use english`).
+%     requested (`use english`). Pass `[white]` (or `[print]`) for pure white
+%     paper printing.
 % ============================================================================
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{print-study}[2026/12/18 v6.0 Digital Editorial A4 Style (ZH Default + EN Option)]
+\ProvidesPackage{print-study}[2026/12/22 v7.0 Anthropic Warm-Ivory Editorial A4 Style (ZH Default + EN Option)]
 
 % ----------------------------------------------------------------------------
-% 1. Package Options (Layout & Language Modes)
+% 1. Package Options (Layout, Canvas & Language Modes)
 % ----------------------------------------------------------------------------
 % Layout Modes:
-%   study   (default): Balanced single-column editorial layout (164mm body)
-%   compact          : Higher-density single-column layout (176mm body)
-%   margin           : Wide-margin Tufte sidenote layout (135mm body + 58mm notes)
+%   study   (default): Airy editorial reading column (154mm body; 28mm L/R)
+%   compact          : Higher-density single-column layout (172mm body)
+%   margin           : Wide-margin Tufte sidenote layout (134mm body + 58mm notes)
 %   twocol           : 2-column executive/reference layout
+% Canvas Modes:
+%   ivory   (default): Anthropic warm ivory digital paper (#FAF9F5)
+%   white / print    : Pure white (#FFFFFF) for physical printing
 % Language Modes:
-%   zh      (default): Chinese body prose (xeCJK) + English warm-stone figures
-%   en               : Pure English prose (use only when explicitly requested)
+%   zh      (default): Chinese body prose (xeCJK) + Chinese warm-stone figures
+%   en               : Pure English prose + English warm-stone figures
 \newif\ifps@study   \ps@studytrue
 \newif\ifps@compact \ps@compactfalse
 \newif\ifps@margin  \ps@marginfalse
 \newif\ifps@twocol  \ps@twocolfalse
 \newif\ifps@en      \ps@enfalse
+\newif\ifps@white   \ps@whitefalse
 
 \DeclareOption{study}{\ps@studytrue\ps@compactfalse\ps@marginfalse\ps@twocolfalse}
 \DeclareOption{compact}{\ps@studyfalse\ps@compacttrue\ps@marginfalse\ps@twocolfalse}
 \DeclareOption{margin}{\ps@studyfalse\ps@compactfalse\ps@margintrue\ps@twocolfalse}
 \DeclareOption{twocol}{\ps@studyfalse\ps@compactfalse\ps@marginfalse\ps@twocoltrue}
+\DeclareOption{ivory}{\ps@whitefalse}
+\DeclareOption{white}{\ps@whitetrue}
+\DeclareOption{print}{\ps@whitetrue}
 \DeclareOption{zh}{\ps@enfalse}
 \DeclareOption{en}{\ps@entrue}
 \DeclareOption{twoside}{} % Retained silently for backward compatibility
@@ -79,56 +90,81 @@
 \tcbuselibrary{skins,breakable,xparse,raster,listings}
 
 % ----------------------------------------------------------------------------
-% 3. Gallery-White, Annotation-Friendly Editorial Palette
+% 3. Anthropic Warm-Ivory Editorial Palette (Aligned to working-with-ai)
 % ----------------------------------------------------------------------------
-\definecolor{psInk}{HTML}{14171F}           % Deep editorial charcoal (primary body prose)
-\definecolor{psInkSoft}{HTML}{334155}       % Secondary prose, subtitles & figure captions
-\definecolor{psMuted}{HTML}{64748B}         % Metadata, running headers, code comments
-\definecolor{psLeadRule}{HTML}{CBD5E1}      % Subtle vertical accent rule for lead-in abstract
-\definecolor{psBorder}{HTML}{D5DCE6}        % Fine structural hairline
-\definecolor{psRule}{HTML}{E5E9F0}          % Whisper-light divider rule
-\definecolor{psRuleDark}{HTML}{94A3B8}      % Secondary accent hairline
-\definecolor{psSurface}{HTML}{F8FAFC}       % Barely-there cool surface (code, zebra rows)
-\definecolor{psSurfaceAlt}{HTML}{F1F5F9}    % Soft table header & inline-code tint
+% Warm Ivory Canvas & Neutral Surfaces
+\ifps@white
+  \definecolor{psCanvas}{HTML}{FFFFFF}      % Pure white for physical printing
+\else
+  \definecolor{psCanvas}{HTML}{FAF9F5}      % Anthropic Ivory Light (--color-gray-050)
+\fi
+\definecolor{psSurface}{HTML}{F5F4ED}       % Warm paper card / code body (--color-gray-100)
+\definecolor{psSurfaceAlt}{HTML}{F0EEE6}    % Table header / inline code chip (--color-gray-150)
+\definecolor{psStoneMat}{HTML}{E8E6DC}      % Figure outer gallery mat (--color-gray-200)
+\definecolor{psStoneStage}{HTML}{FAFAF8}    % Figure inner bright warm stage
+\definecolor{psStonePanel}{HTML}{F2F0E8}    % Subtle warm oatmeal sub-zone
 
-% Warm-Stone-Aligned Editorial Accents
-\definecolor{psPrimary}{HTML}{1E3A5F}       % Deep Steel Navy: masthead rule & primary accent
-\definecolor{psPrimaryLight}{HTML}{2B5B9E}  % Editorial Steel Blue: eyebrow, links, section index
-\definecolor{psPrimarySoft}{HTML}{F4F7FB}   % Whisper ice tint
-\definecolor{psPrimaryBorder}{HTML}{CBD8E8} % Quiet steel hairline
+% Warm Charcoal Ink Hierarchy (Zero Cold Blue Cast)
+\definecolor{psInk}{HTML}{141413}           % Primary body prose & headings (--color-gray-950)
+\definecolor{psCodeInk}{HTML}{262624}       % Inline code & monospace ink (--color-gray-800)
+\definecolor{psInkSoft}{HTML}{3D3D3A}       % Secondary prose, lead abstract (--color-gray-700)
+\definecolor{psCaption}{HTML}{5E5D59}       % Figure caption body, soft bullets (--color-gray-600)
+\definecolor{psMuted}{HTML}{73726C}         % Metadata, section numbers, comments (--color-gray-550)
+\definecolor{psSubtle}{HTML}{87867F}        % Quiet running footer & page counter (--color-gray-500)
+\definecolor{psRuleDark}{HTML}{B0AEA5}      % Emphasized structural hairline (--color-gray-400)
+\definecolor{psBorder}{HTML}{DEDCD1}        % Structural borders & code frames (--color-gray-250)
+\definecolor{psRule}{HTML}{E8E6DC}          % Whisper-light row divider (--color-gray-200)
 
-\definecolor{psTeal}{HTML}{1B7F5C}          % Forest Emerald: verified states, formulas
-\definecolor{psTealBright}{HTML}{239B71}    % Crisp Emerald accent
-\definecolor{psTealSoft}{HTML}{F2FAF7}      % Barely-there mint wash
-\definecolor{psTealBorder}{HTML}{BFE3D5}    % Quiet emerald hairline
+% Anthropic Organic Semantic Accents
+\definecolor{psClay}{HTML}{C6613F}          % Anthropic Clay Interactive (readable warm accent)
+\definecolor{psClayBright}{HTML}{D97757}    % Anthropic Clay Primary (editorial signature)
+\definecolor{psClaySoft}{HTML}{F7EDE8}      % Soft warm clay tint
+\definecolor{psClayBorder}{HTML}{E6CFC4}    % Quiet clay hairline
+\colorlet{psLeadRule}{psClayBright}         % Warm clay vertical bar for opening leadbox
 
-\definecolor{psAmber}{HTML}{9A5B13}         % Warm Ochre: trade-offs & caveats
-\definecolor{psAmberBright}{HTML}{C47F28}   % Calm Amber rule
-\definecolor{psAmberSoft}{HTML}{FDFBF6}     % Ultra-light parchment wash
-\definecolor{psAmberBorder}{HTML}{EAE0C8}   % Quiet warm hairline
+\definecolor{psBlue}{HTML}{184F95}          % Anthropic Periwinkle Deep (editorial links)
+\definecolor{psBlueBright}{HTML}{3987E5}    % Anthropic Chart Blue
+\definecolor{psBlueSoft}{HTML}{E7EEF6}      % Soft sky wash
+\definecolor{psBlueBorder}{HTML}{CBD9EA}    % Quiet blue hairline
 
-\definecolor{psAlert}{HTML}{B83B35}         % Terracotta Crimson: risks, failures, bugs
-\definecolor{psAlertBright}{HTML}{C85A3E}   % Warm Terracotta bar
-\definecolor{psAlertSoft}{HTML}{FDF7F6}     % Barely-there terracotta tint
-\definecolor{psAlertBorder}{HTML}{EBD2CF}   % Quiet terracotta hairline
+\definecolor{psTeal}{HTML}{4F7358}          % Warm Sage-Olive: verified states, strings, formulas
+\definecolor{psTealBright}{HTML}{788C5D}    % Anthropic Olive accent
+\definecolor{psTealSoft}{HTML}{EDF3EE}      % Soft sage tint
+\definecolor{psTealBorder}{HTML}{C8DACB}    % Quiet sage hairline
 
-\definecolor{psViolet}{HTML}{6D4DC7}        % Editorial Lavender: agent/automation accents
-\definecolor{psVioletSoft}{HTML}{F8F7FC}    % Whisper lavender mist
-\definecolor{psVioletBorder}{HTML}{DCD7ED}  % Quiet lavender hairline
+\definecolor{psAmber}{HTML}{9A6324}         % Warm Ochre: trade-offs & caveats
+\definecolor{psAmberBright}{HTML}{C88A3B}   % Calm Ochre rule
+\definecolor{psAmberSoft}{HTML}{F8F3E8}     % Soft parchment wash
+\definecolor{psAmberBorder}{HTML}{E5DAC5}   % Quiet ochre hairline
 
-% Warm Stone reference tokens
-\definecolor{psStoneMat}{HTML}{E8E5DC}
-\definecolor{psStoneStage}{HTML}{FAF9F5}
-\definecolor{psStonePanel}{HTML}{EAE7DF}
+\definecolor{psAlert}{HTML}{B34752}         % Muted Fig Crimson: risks, failures, bugs
+\definecolor{psAlertBright}{HTML}{C46686}   % Anthropic Fig accent
+\definecolor{psAlertSoft}{HTML}{F9EFEF}     % Soft rose-fig wash
+\definecolor{psAlertBorder}{HTML}{E8CFD2}   % Quiet fig hairline
 
-% Convenience & compatibility aliases
-\colorlet{psNavyDeep}{psPrimary}
+\definecolor{psViolet}{HTML}{4A3AA7}        % Anthropic Iris Deep (sparingly used)
+\definecolor{psVioletSoft}{HTML}{F2F0FA}    % Whisper iris mist
+\definecolor{psVioletBorder}{HTML}{DDD9F0}  % Quiet iris hairline
+
+% Primary & Backward-Compatibility Aliases (Legacy `.tex` stays 100% compatible)
+\colorlet{psPrimary}{psClay}
+\colorlet{psPrimaryLight}{psClayBright}
+\colorlet{psPrimarySoft}{psClaySoft}
+\colorlet{psPrimaryBorder}{psClayBorder}
+\colorlet{psNavyDeep}{psInkSoft}
 \colorlet{psTint}{psSurfaceAlt}
-\colorlet{psTintPrimary}{psPrimarySoft}
+\colorlet{psTintPrimary}{psClaySoft}
 \colorlet{psTintTeal}{psTealSoft}
 \colorlet{psTintAlert}{psAlertSoft}
 \colorlet{psTintHead}{psSurfaceAlt}
 \colorlet{psTableHeader}{psSurfaceAlt}
+
+% Apply warm ivory digital canvas to every page (unless `[white]` / `[print]`)
+\AtBeginDocument{%
+  \ifps@white\else
+    \pagecolor{psCanvas}%
+  \fi
+}
 
 % ----------------------------------------------------------------------------
 % 4. Page Geometry (A4: 210mm x 297mm — Airy Editorial Proportions)
@@ -136,35 +172,35 @@
 \ifps@margin
   \geometry{
     a4paper, twoside=false,
-    left=17mm, right=58mm,
-    top=19mm, bottom=19mm,
-    headheight=18pt, headsep=6mm, footskip=8.5mm,
-    marginparwidth=43mm, marginparsep=5.5mm
+    left=18mm, right=58mm,
+    top=21mm, bottom=21mm,
+    headheight=18pt, headsep=5mm, footskip=10mm,
+    marginparwidth=42mm, marginparsep=5.5mm
   }
 \else\ifps@twocol
   \geometry{
     a4paper, twoside=false,
-    left=15mm, right=15mm,
-    top=18mm, bottom=18mm,
-    headheight=18pt, headsep=5mm, footskip=8mm,
-    columnsep=7mm
+    left=16mm, right=16mm,
+    top=20mm, bottom=20mm,
+    headheight=18pt, headsep=5mm, footskip=9.5mm,
+    columnsep=7.5mm
   }
-  \setlength{\columnseprule}{0.5pt}
-  \def\columnseprulecolor{\color{psRule}}
+  \setlength{\columnseprule}{0.45pt}
+  \def\columnseprulecolor{\color{psBorder}}
 \else\ifps@compact
   \geometry{
     a4paper, twoside=false,
-    left=17mm, right=17mm,
-    top=18mm, bottom=18mm,
-    headheight=18pt, headsep=5.5mm, footskip=8mm
+    left=19mm, right=19mm,
+    top=19mm, bottom=20mm,
+    headheight=18pt, headsep=5mm, footskip=9.5mm
   }
 \else
-  % DEFAULT (`study`): Generous 164mm editorial reading measure (23mm L/R)
+  % DEFAULT (`study`): Generous 154mm editorial reading column (28mm L/R, 23mm T/B)
   \geometry{
     a4paper, twoside=false,
-    left=23mm, right=23mm,
-    top=20mm, bottom=20mm,
-    headheight=18pt, headsep=6.5mm, footskip=8.5mm
+    left=28mm, right=28mm,
+    top=23mm, bottom=23mm,
+    headheight=18pt, headsep=5mm, footskip=10.5mm
   }
 \fi\fi\fi
 \KOMAoptions{footheight=18pt}
@@ -224,26 +260,26 @@
   }%
 }
 
-% Monospace (Code, CLI, Identifiers)
+% Monospace (Code, CLI, Identifiers, Section Indices)
 \IfFontExistsTF{Maple Mono NF CN}{%
-  \setmonofont{Maple Mono NF CN}[Scale=0.83]%
+  \setmonofont{Maple Mono NF CN}[Scale=0.82]%
 }{%
   \IfFontExistsTF{JetBrains Mono}{%
-    \setmonofont{JetBrains Mono}[Scale=0.83]%
+    \setmonofont{JetBrains Mono}[Scale=0.82]%
   }{%
     \IfFontExistsTF{Fira Code}{%
-      \setmonofont{Fira Code}[Scale=0.83]%
+      \setmonofont{Fira Code}[Scale=0.82]%
     }{%
       \IfFontExistsTF{Cascadia Mono}{%
-        \setmonofont{Cascadia Mono}[Scale=0.84]%
+        \setmonofont{Cascadia Mono}[Scale=0.83]%
       }{%
         \IfFontExistsTF{DejaVu Sans Mono}{%
-          \setmonofont{DejaVu Sans Mono}[Scale=0.82]%
+          \setmonofont{DejaVu Sans Mono}[Scale=0.81]%
         }{%
           \IfFontExistsTF{Menlo}{%
-            \setmonofont{Menlo}[Scale=0.83]%
+            \setmonofont{Menlo}[Scale=0.82]%
           }{%
-            \setmonofont{Latin Modern Mono}[Scale=0.90]%
+            \setmonofont{Latin Modern Mono}[Scale=0.89]%
           }%
         }%
       }%
@@ -262,7 +298,8 @@
   }%
 }
 
-% CJK Typography (Default Chinese Mode — Clean Song Serif Body + Crisp Sans Headings)
+% CJK Typography (Default Chinese Mode — Refined Song/Noto Serif + Crisp Sans)
+% Uses Bold (or SemiBold) rather than heavy Black so bold run-ins stay refined.
 \ifps@en\else
   \xeCJKsetup{
     CJKecglue={\hskip 0.22em plus 0.08em minus 0.05em},
@@ -273,26 +310,34 @@
     \IfFontExistsTF{Kaiti SC}{%
       \setCJKmainfont{Songti SC}[
         UprightFont = {Songti SC Regular},
-        BoldFont    = {Songti SC Black},
+        BoldFont    = {Songti SC Bold},
         ItalicFont  = {Kaiti SC Regular},
         Scale       = 0.96
       ]%
     }{%
       \setCJKmainfont{Songti SC}[
         UprightFont = {Songti SC Regular},
-        BoldFont    = {Songti SC Black},
+        BoldFont    = {Songti SC Bold},
         Scale       = 0.96
       ]%
     }%
   }{%
     \IfFontExistsTF{Noto Serif CJK SC}{%
-      \setCJKmainfont{Noto Serif CJK SC}[Scale=0.95]%
+      \IfFontExistsTF{Noto Serif CJK SC SemiBold}{%
+        \setCJKmainfont{Noto Serif CJK SC}[
+          UprightFont = {Noto Serif CJK SC Regular},
+          BoldFont    = {Noto Serif CJK SC SemiBold},
+          Scale       = 0.95
+        ]%
+      }{%
+        \setCJKmainfont{Noto Serif CJK SC}[Scale=0.95]%
+      }%
     }{%
       \IfFontExistsTF{Source Han Serif SC}{%
         \setCJKmainfont{Source Han Serif SC}[Scale=0.95]%
       }{%
         \IfFontExistsTF{SimSun}{%
-          \setCJKmainfont{SimSun}[AutoFakeBold=1.8,Scale=0.96]%
+          \setCJKmainfont{SimSun}[AutoFakeBold=1.5,Scale=0.96]%
         }{%
           \setCJKmainfont{FandolSong}[Scale=0.96]%
         }%
@@ -325,7 +370,7 @@
             \setCJKsansfont{Microsoft YaHei}[Scale=0.92]%
           }{%
             \IfFontExistsTF{STHeiti}{%
-              \setCJKsansfont{STHeiti}[AutoFakeBold=1.5,Scale=0.92]%
+              \setCJKsansfont{STHeiti}[AutoFakeBold=1.4,Scale=0.92]%
             }{%
               \setCJKsansfont{FandolHei}[Scale=0.92]%
             }%
@@ -337,15 +382,15 @@
 
   % CJK Monospace (Chinese comments inside code blocks)
   \IfFontExistsTF{Maple Mono NF CN}{%
-    \setCJKmonofont{Maple Mono NF CN}[Scale=0.83]%
+    \setCJKmonofont{Maple Mono NF CN}[Scale=0.82]%
   }{%
     \IfFontExistsTF{Noto Sans Mono CJK SC}{%
-      \setCJKmonofont{Noto Sans Mono CJK SC}[Scale=0.84]%
+      \setCJKmonofont{Noto Sans Mono CJK SC}[Scale=0.83]%
     }{%
       \IfFontExistsTF{PingFang SC}{%
-        \setCJKmonofont{PingFang SC}[Scale=0.84]%
+        \setCJKmonofont{PingFang SC}[Scale=0.83]%
       }{%
-        \setCJKmonofont{FandolFang}[Scale=0.86]%
+        \setCJKmonofont{FandolFang}[Scale=0.85]%
       }%
     }%
   }
@@ -363,23 +408,23 @@
 \newunicodechar{±}{\ensuremath{\pm}}
 \newunicodechar{×}{\ensuremath{\times}}
 
-% Global text color & airy reading rhythm (tuned per language)
+% Global text color & airy reading rhythm (aligned to Anthropic 1.53 line-height)
 \color{psInk}
 \ifps@en
   \ifps@compact
-    \linespread{1.26}
-    \setlength{\parskip}{5.2pt plus 1.0pt minus 0.6pt}
+    \linespread{1.28}
+    \setlength{\parskip}{5.5pt plus 1.0pt minus 0.6pt}
   \else
-    \linespread{1.34}
-    \setlength{\parskip}{6.5pt plus 1.2pt minus 0.6pt}
+    \linespread{1.38}
+    \setlength{\parskip}{7.5pt plus 1.4pt minus 0.6pt}
   \fi
 \else
   \ifps@compact
-    \linespread{1.32}
-    \setlength{\parskip}{5.5pt plus 1.0pt minus 0.6pt}
+    \linespread{1.35}
+    \setlength{\parskip}{6.0pt plus 1.0pt minus 0.6pt}
   \else
-    \linespread{1.42}
-    \setlength{\parskip}{7.0pt plus 1.2pt minus 0.6pt}
+    \linespread{1.48}
+    \setlength{\parskip}{8.2pt plus 1.5pt minus 0.8pt}
   \fi
 \fi
 \hyphenpenalty=150
@@ -391,10 +436,10 @@
 \emergencystretch=1.5em
 
 % Generous modern float proportions (prevents awkward half-empty pages)
-\setlength{\intextsep}{12pt plus 2pt minus 2pt}
-\setlength{\textfloatsep}{13pt plus 2pt minus 2pt}
-\setlength{\abovecaptionskip}{6pt}
-\setlength{\belowcaptionskip}{4pt}
+\setlength{\intextsep}{15pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{16pt plus 3pt minus 2pt}
+\setlength{\abovecaptionskip}{7pt}
+\setlength{\belowcaptionskip}{5pt}
 \renewcommand{\topfraction}{0.88}
 \renewcommand{\bottomfraction}{0.85}
 \renewcommand{\textfraction}{0.10}
@@ -415,14 +460,14 @@
 \newcommand{\studycategory}[1]{\renewcommand{\ps@category}{#1}}
 \newcommand{\studymeta}[1]{\renewcommand{\ps@meta}{#1}}
 
-% Borderless soft-tint inline code span (zero visual box clutter)
+% Quiet warm-oatmeal inline code span (zero cold-blue patch clutter)
 \newcommand{\codeinline}[1]{%
   \tikz[baseline=(c.base)]{
     \node[
-      inner xsep=2.8pt, inner ysep=0.9pt,
-      rounded corners=1.8pt,
+      inner xsep=2.2pt, inner ysep=0.55pt,
+      rounded corners=2.0pt,
       fill=psSurfaceAlt,
-      font=\ttfamily\fontsize{8.3}{9.6}\selectfont\color{psPrimary}
+      font=\ttfamily\fontsize{8.2}{9.4}\selectfont\color{psCodeInk}
     ] (c) {\detokenize{#1}};
   }%
 }
@@ -431,115 +476,106 @@
 \newcommand{\keyterm}[1]{{\bfseries\color{psInk}#1}}
 
 % Quiet micro-badge & understated status tag (use sparingly)
-\NewDocumentCommand{\badge}{O{psPrimary} m}{%
+\NewDocumentCommand{\badge}{O{psClay} m}{%
   \tikz[baseline=(b.base)]{
     \node[
       inner xsep=4pt, inner ysep=1.2pt,
-      rounded corners=2pt,
+      rounded corners=2.5pt,
       fill=#1,
-      font=\sffamily\bfseries\fontsize{7.4}{8.8}\selectfont\color{white}
+      font=\sffamily\bfseries\fontsize{7.4}{8.8}\selectfont\color{psCanvas}
     ] (b) {#2};
   }%
 }
 
-\NewDocumentCommand{\tagpill}{O{psPrimaryLight} m}{%
+\NewDocumentCommand{\tagpill}{O{psClay} m}{%
   \tikz[baseline=(p.base)]{
     \node[
-      inner xsep=4.2pt, inner ysep=1.2pt,
-      rounded corners=2pt,
-      fill=#1!8!white,
-      font=\sffamily\bfseries\fontsize{7.5}{9}\selectfont\color{#1!85!black}
+      inner xsep=4.2pt, inner ysep=1.1pt,
+      rounded corners=2.5pt,
+      fill=#1!10!psCanvas,
+      font=\sffamily\bfseries\fontsize{7.5}{9}\selectfont\color{#1!85!psInk}
     ] (p) {#2};
   }%
 }
 
 % ----------------------------------------------------------------------------
-% 7. Clean English Editorial Masthead (\makestudyheader)
+% 7. Minimalist Anthropic Editorial Masthead (\makestudyheader)
 % ----------------------------------------------------------------------------
 \NewDocumentCommand{\makestudyheader}{O{clean}}{%
   \thispagestyle{plain.scrheadings}%
   \begingroup
     \setlength{\parskip}{0pt}%
     \ifdefempty{\ps@category}{}{%
-      {\raggedright\sffamily\bfseries\fontsize{8.0}{10}\selectfont\color{psPrimaryLight}\ps@category\par\vspace{6pt}}%
+      {\raggedright\sffamily\bfseries\fontsize{8.0}{10}\selectfont\color{psClay}\ps@category\par\vspace{7pt}}%
     }%
-    {\raggedright\sffamily\bfseries\fontsize{20.5}{25.5}\selectfont\color{psInk}\ps@title\par}%
+    {\raggedright\sffamily\bfseries\fontsize{21.0}{27.5}\selectfont\color{psInk}\ps@title\par}%
     \ifdefempty{\ps@subtitle}{}{%
-      \vspace{5pt}%
-      {\raggedright\sffamily\fontsize{10.6}{14.5}\selectfont\color{psInkSoft}\ps@subtitle\par}%
+      \vspace{6.5pt}%
+      {\raggedright\sffamily\fontsize{10.5}{15.4}\selectfont\color{psInkSoft}\ps@subtitle\par}%
     }%
     \ifdefempty{\ps@meta}{}{%
-      \vspace{6pt}%
-      {\raggedright\sffamily\fontsize{8.0}{10.8}\selectfont\color{psMuted}\ps@meta\par}%
+      \vspace{7.5pt}%
+      {\raggedright\sffamily\fontsize{8.1}{11.2}\selectfont\color{psMuted}\ps@meta\par}%
     }%
-    \vspace{8.5pt}%
-    \noindent\begin{tikzpicture}
-      \fill[psPrimary] (0,0) rectangle (26mm,1.8pt);
-      \fill[psRule] (26mm,0.5pt) rectangle (\linewidth,1.2pt);
-    \end{tikzpicture}\par
-    \vspace{10pt}%
+    \vspace{11pt}%
+    \noindent{\color{psBorder}\rule{\linewidth}{0.6pt}}\par
+    \vspace{12pt}%
   \endgroup
 }
 
 % ----------------------------------------------------------------------------
-% 8. Quiet Running Header & Minimal Page Counter (1/N)
+% 8. Clean Top & Quiet Anthropic Bottom Footer (Short Title Left · 1/N Right)
 % ----------------------------------------------------------------------------
 \clearpairofpagestyles
 \automark[section]{section}
 \renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace #1}{\thesection\enspace #1}}
 
-\setkomafont{pageheadfoot}{\sffamily\fontsize{7.8}{9.5}\selectfont\color{psMuted}}
-\setkomafont{pagenumber}{\sffamily\fontsize{8}{9.5}\selectfont\color{psInkSoft}}
+\setkomafont{pageheadfoot}{\sffamily\fontsize{7.8}{9.5}\selectfont\color{psSubtle}}
+\setkomafont{pagenumber}{\sffamily\fontsize{8.0}{9.5}\selectfont\color{psMuted}}
 
-\KOMAoptions{headsepline=0.45pt, footsepline=false}
-\addtokomafont{headsepline}{\color{psRule}}
+% Zero top hairline or running header noise — full airy breathing room at top
+\KOMAoptions{headsepline=false, footsepline=false}
 
 \newcommand{\ps@headtitle}{\ifdefempty{\ps@shorttitle}{\ps@title}{\ps@shorttitle}}
-\newcommand{\ps@pagestr}{{\sffamily\color{psInkSoft}\pagemark/\pageref{LastPage}}}
+\newcommand{\ps@pagestr}{{\sffamily\color{psMuted}\pagemark/\pageref{LastPage}}}
 
-\ihead{\ps@headtitle}
-\ohead{\headmark}
+\ifoot[]{\ps@headtitle}
 \ofoot[\ps@pagestr]{\ps@pagestr}
 
 % ----------------------------------------------------------------------------
-% 9. Refined English Sectioning Hierarchy
+% 9. Refined Anthropic Sectioning Hierarchy (Pure Typography, Zero Under-Bars)
 % ----------------------------------------------------------------------------
 \setcounter{secnumdepth}{3}
 
-\setkomafont{section}{\sffamily\bfseries\fontsize{12.8}{16}\selectfont\color{psInk}}
-\setkomafont{subsection}{\sffamily\bfseries\fontsize{10.6}{13.8}\selectfont\color{psInk}}
-\setkomafont{subsubsection}{\sffamily\bfseries\fontsize{9.6}{12.8}\selectfont\color{psInkSoft}}
-\setkomafont{paragraph}{\sffamily\bfseries\fontsize{9.8}{12.8}\selectfont\color{psInk}}
+\setkomafont{section}{\sffamily\bfseries\fontsize{13.4}{17.5}\selectfont\color{psInk}}
+\setkomafont{subsection}{\sffamily\bfseries\fontsize{10.8}{14.4}\selectfont\color{psInk}}
+\setkomafont{subsubsection}{\sffamily\bfseries\fontsize{9.8}{13.2}\selectfont\color{psInkSoft}}
+\setkomafont{paragraph}{\sffamily\bfseries\fontsize{9.8}{13.2}\selectfont\color{psInk}}
 
 \RedeclareSectionCommand[
-  beforeskip=-15pt plus -3pt minus -2pt,
-  afterskip=6.5pt plus 1.5pt
+  beforeskip=-22pt plus -4pt minus -2pt,
+  afterskip=8.5pt plus 1.5pt
 ]{section}
 
 \RedeclareSectionCommand[
-  beforeskip=-10pt plus -2pt minus -1pt,
-  afterskip=4.5pt plus 1pt
+  beforeskip=-14pt plus -2.5pt minus -1pt,
+  afterskip=5.5pt plus 1pt
 ]{subsection}
 
 \RedeclareSectionCommand[
-  beforeskip=-6pt plus -1.5pt minus -1pt,
-  afterskip=2.5pt plus 0.8pt
+  beforeskip=-8pt plus -1.5pt minus -1pt,
+  afterskip=3pt plus 0.8pt
 ]{subsubsection}
 
-\renewcommand*{\sectionformat}{{\color{psPrimaryLight}\ifnum\value{section}<10 0\fi\thesection}\hspace{6.5pt}}
-\renewcommand*{\subsectionformat}{{\color{psPrimary}\thesubsection}\hspace{5.5pt}}
-\renewcommand*{\subsubsectionformat}{{\color{psTeal}\rule[0.25ex]{3pt}{3pt}}\hspace{5pt}}
+% Monospace muted section indices (matching working-with-ai `01`, `02`, `03`)
+\renewcommand*{\sectionformat}{{\ttfamily\mdseries\color{psMuted}\ifnum\value{section}<10 0\fi\thesection}\hspace{7.5pt}}
+\renewcommand*{\subsectionformat}{{\ttfamily\mdseries\color{psMuted}\thesubsection}\hspace{6.5pt}}
+\renewcommand*{\subsubsectionformat}{{\color{psClayBright}\raisebox{0.1ex}{\scriptsize$\bullet$}}\hspace{5.5pt}}
 
 \renewcommand{\sectionlinesformat}[4]{%
   \Ifstr{#1}{section}{%
-    \needspace{5\baselineskip}%
-    {\setlength{\parskip}{0pt}%
-     \@hangfrom{\hskip #2#3}{#4}%
-     \par\nobreak\nointerlineskip\vspace{4.5pt}%
-     \noindent\begin{tikzpicture}
-       \fill[psPrimaryLight] (0,0) rectangle (16mm,1.2pt);
-       \fill[psRule] (16mm,0.35pt) rectangle (\linewidth,0.85pt);
-     \end{tikzpicture}\par\vspace{1pt}}%
+    \needspace{5.5\baselineskip}%
+    \@hangfrom{\hskip #2#3}{#4}%
   }{%
     \needspace{3.5\baselineskip}%
     \@hangfrom{\hskip #2#3}{#4}%
@@ -547,26 +583,26 @@
 }
 
 % ----------------------------------------------------------------------------
-% 10. Clean Lists (enumitem)
+% 10. Clean Lists (enumitem — Soft Warm Bullets, Zero Heavy Squares)
 % ----------------------------------------------------------------------------
 \setlist{
-  topsep=4pt,
+  topsep=5pt,
   partopsep=0pt,
-  parsep=2pt,
-  itemsep=4pt,
+  parsep=2.5pt,
+  itemsep=5pt,
   leftmargin=1.45em
 }
-\setlist[itemize,1]{label=\raisebox{0.18ex}{\tiny\color{psPrimary}$\blacksquare$}}
-\setlist[itemize,2]{label=\raisebox{0.12ex}{\scriptsize\color{psMuted}$\bullet$}}
-\setlist[enumerate,1]{label=\sffamily\bfseries\color{psPrimaryLight}\arabic*.}
+\setlist[itemize,1]{label=\raisebox{0.12ex}{\scriptsize\color{psCaption}$\bullet$}}
+\setlist[itemize,2]{label=\color{psMuted}--}
+\setlist[enumerate,1]{label=\sffamily\bfseries\color{psInkSoft}\arabic*.}
 
 % ----------------------------------------------------------------------------
-% 11. Frameless Warm-Stone Figures & Clean Editorial Tables
+% 11. Frameless Warm-Stone Figures & Warm Editorial Tables
 % ----------------------------------------------------------------------------
 \captionsetup{
   font={sf,small},
-  labelfont={bf,color=psPrimary},
-  textfont={color=psInkSoft},
+  labelfont={bf,color=psInk},
+  textfont={color=psCaption},
   labelsep=quad,
   justification=raggedright,
   singlelinecheck=false
@@ -575,7 +611,7 @@
   \renewcommand{\figurename}{Figure}
   \renewcommand{\tablename}{Table}
   \renewcommand{\lstlistingname}{Listing}
-  \newcommand{\ps@figprefix}{Figure~\thefigure.}
+  \newcommand{\ps@figprefix}{Figure~\thefigure:}
 \else
   \renewcommand{\figurename}{图}
   \renewcommand{\tablename}{表}
@@ -583,51 +619,53 @@
   \newcommand{\ps@figprefix}{图~\thefigure\enspace}
 \fi
 
-% Clean Frameless Figure Block (\studyfigure[0.97\linewidth]{figures/fig1.pdf}{Narrative caption.\label{fig:1}})
-\NewDocumentCommand{\studyfigure}{s O{0.97\linewidth} m +m g}{%
+% Clean Frameless Figure Block:
+%   \studyfigure[0.98\linewidth]{figures/fig1.pdf}{Bold lead-in or full caption.\label{fig:1}}
+%   Optional 5th arg for secondary muted caption paragraph (Anthropic two-tier caption style).
+\NewDocumentCommand{\studyfigure}{s O{0.99\linewidth} m +m g}{%
   \begin{figure}[htbp]
     \IfBooleanTF{#1}{%
       \ifps@margin
         \begin{addmargin}[0mm]{-26mm}
           \centering
           \includegraphics[width=#2]{#3}\par
-          \vspace{5pt}
+          \vspace{7pt}
           \refstepcounter{figure}%
           \begin{minipage}{\linewidth}
             \raggedright
-            {\sffamily\fontsize{8.5}{13.0}\selectfont\color{psInkSoft}{\bfseries\color{psPrimary}\ps@figprefix}\ifps@en\enspace\fi #4\par}%
-            \IfValueT{#5}{\vspace{2pt}{\sffamily\fontsize{8.0}{11.6}\selectfont\color{psMuted}#5\par}}%
+            {\sffamily\fontsize{8.6}{13.6}\selectfont\color{psCaption}{\bfseries\color{psInk}\ps@figprefix}\ifps@en\enspace\fi #4\par}%
+            \IfValueT{#5}{\vspace{2.5pt}{\sffamily\fontsize{8.2}{12.4}\selectfont\color{psMuted}#5\par}}%
           \end{minipage}
         \end{addmargin}
       \else
         \centering
         \includegraphics[width=#2]{#3}\par
-        \vspace{5pt}
+        \vspace{7pt}
         \refstepcounter{figure}%
         \begin{minipage}{\linewidth}
           \raggedright
-          {\sffamily\fontsize{8.5}{13.0}\selectfont\color{psInkSoft}{\bfseries\color{psPrimary}\ps@figprefix}\ifps@en\enspace\fi #4\par}%
-          \IfValueT{#5}{\vspace{2pt}{\sffamily\fontsize{8.0}{11.6}\selectfont\color{psMuted}#5\par}}%
+          {\sffamily\fontsize{8.6}{13.6}\selectfont\color{psCaption}{\bfseries\color{psInk}\ps@figprefix}\ifps@en\enspace\fi #4\par}%
+          \IfValueT{#5}{\vspace{2.5pt}{\sffamily\fontsize{8.2}{12.4}\selectfont\color{psMuted}#5\par}}%
         \end{minipage}
       \fi
     }{%
       \centering
       \includegraphics[width=#2]{#3}\par
-      \vspace{5pt}
+      \vspace{7pt}
       \refstepcounter{figure}%
       \begin{minipage}{\linewidth}
         \raggedright
-        {\sffamily\fontsize{8.5}{13.0}\selectfont\color{psInkSoft}{\bfseries\color{psPrimary}\ps@figprefix}\ifps@en\enspace\fi #4\par}%
-        \IfValueT{#5}{\vspace{2pt}{\sffamily\fontsize{8.0}{11.6}\selectfont\color{psMuted}#5\par}}%
+        {\sffamily\fontsize{8.6}{13.6}\selectfont\color{psCaption}{\bfseries\color{psInk}\ps@figprefix}\ifps@en\enspace\fi #4\par}%
+        \IfValueT{#5}{\vspace{2.5pt}{\sffamily\fontsize{8.2}{12.4}\selectfont\color{psMuted}#5\par}}%
       \end{minipage}
     }%
   \end{figure}
 }
 
-% Clean Editorial Tables (Light-slate header, subtle zebra rows, annotation-friendly)
-\renewcommand{\arraystretch}{1.26}
-\setlength{\tabcolsep}{6pt}
-\heavyrulewidth=1.0pt
+% Warm Editorial Tables (Oatmeal header, warm charcoal ink, subtle warm zebra)
+\renewcommand{\arraystretch}{1.30}
+\setlength{\tabcolsep}{6.5pt}
+\heavyrulewidth=0.85pt
 \lightrulewidth=0.45pt
 \cmidrulewidth=0.35pt
 
@@ -636,17 +674,17 @@
 \newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
-\newcommand{\thcell}[1]{\leavevmode{\sffamily\bfseries\color{psPrimary}#1}}
+\newcommand{\thcell}[1]{\leavevmode{\sffamily\bfseries\color{psInk}#1}}
 
 \newenvironment{studytable}[1][htbp]{%
   \begin{table}[#1]%
   \centering%
-  \linespread{1.16}\selectfont%
-  \setlength{\aboverulesep}{2pt}%
-  \setlength{\belowrulesep}{2pt}%
-  \renewcommand{\arraystretch}{1.30}%
+  \linespread{1.22}\selectfont%
+  \setlength{\aboverulesep}{3pt}%
+  \setlength{\belowrulesep}{3pt}%
+  \renewcommand{\arraystretch}{1.34}%
   \arrayrulecolor{psBorder}%
-  \rowcolors{2}{white}{psSurface}%
+  \rowcolors{2}{psCanvas}{psSurface}%
 }{%
   \end{table}%
 }
@@ -657,14 +695,14 @@
 % ----------------------------------------------------------------------------
 \newtcolorbox{leadbox}{
   enhanced, breakable,
-  colback=white,
+  colback=psCanvas,
   frame hidden,
   sharp corners,
-  borderline west={2.0pt}{0pt}{psLeadRule},
+  borderline west={1.8pt}{0pt}{psLeadRule},
   boxsep=0pt,
-  left=11pt, right=4pt, top=2.5pt, bottom=2.5pt,
-  before skip=2pt, after skip=10pt,
-  fontupper=\fontsize{10.2}{15.4}\selectfont\color{psInkSoft},
+  left=12pt, right=4pt, top=2pt, bottom=2pt,
+  before skip=2pt, after skip=13pt,
+  fontupper=\fontsize{10.2}{15.8}\selectfont\color{psInkSoft},
   parbox=false
 }
 
@@ -675,9 +713,9 @@
     sharp corners,
     frame hidden,
     boxsep=0pt,
-    left=11pt, right=9pt, top=6pt, bottom=6pt,
-    before skip=7.5pt plus 2pt,
-    after skip=7.5pt plus 2pt,
+    left=11pt, right=9pt, top=6.5pt, bottom=6.5pt,
+    before skip=8pt plus 2pt,
+    after skip=8pt plus 2pt,
     fonttitle=\sffamily\bfseries\fontsize{9.0}{11.5}\selectfont,
     coltext=psInk,
     parbox=false
@@ -686,19 +724,19 @@
 
 \newtcolorbox{summarybox}[1][Executive Summary]{
   psQuietBase,
-  colback=psPrimarySoft,
-  borderline west={2.2pt}{0pt}{psPrimaryLight},
-  borderline north={0.45pt}{0pt}{psPrimaryBorder},
-  borderline south={0.45pt}{0pt}{psPrimaryBorder},
-  coltitle=psPrimary,
+  colback=psSurface,
+  borderline west={2.0pt}{0pt}{psClayBright},
+  borderline north={0.45pt}{0pt}{psBorder},
+  borderline south={0.45pt}{0pt}{psBorder},
+  coltitle=psInk,
   attach title to upper={\par\nobreak\vspace{3pt}},
   title={#1}
 }
 
 \newtcolorbox{conceptbox}[1][Core Mechanism]{
   psQuietBase,
-  colback=white,
-  borderline west={2.2pt}{0pt}{psTeal},
+  colback=psCanvas,
+  borderline west={2.0pt}{0pt}{psTeal},
   coltitle=psTeal,
   attach title to upper={\par\nobreak\vspace{2.5pt}},
   title={#1}
@@ -706,8 +744,8 @@
 
 \newtcolorbox{pitfallbox}[1][Boundaries \& Failure Modes]{
   psQuietBase,
-  colback=psAlertSoft!65!white,
-  borderline west={2.2pt}{0pt}{psAlert},
+  colback=psAlertSoft!75!psCanvas,
+  borderline west={2.0pt}{0pt}{psAlert},
   borderline north={0.45pt}{0pt}{psAlertBorder},
   borderline south={0.45pt}{0pt}{psAlertBorder},
   coltitle=psAlert,
@@ -718,7 +756,7 @@
 \newtcolorbox{insightbox}[1][Key Trade-Off \& Insight]{
   psQuietBase,
   colback=psAmberSoft,
-  borderline west={2.2pt}{0pt}{psAmberBright},
+  borderline west={2.0pt}{0pt}{psAmberBright},
   coltitle=psAmber,
   attach title to upper={\par\nobreak\vspace{2.5pt}},
   title={#1}
@@ -734,14 +772,14 @@
 
 \newtcolorbox{pullquote}[1][]{
   enhanced, breakable,
-  colback=white,
+  colback=psCanvas,
   frame hidden,
   sharp corners,
-  borderline west={2.2pt}{0pt}{psViolet},
-  left=12pt, right=10pt, top=4pt, bottom=4pt,
-  before skip=7pt, after skip=7pt,
-  fontupper=\sffamily\fontsize{9.8}{14.5}\selectfont\color{psInkSoft},
-  after upper={\ifstrempty{#1}{}{\par\vspace{3pt}\raggedleft\sffamily\fontsize{8}{10.5}\selectfont\color{psMuted}— #1}}
+  borderline west={1.8pt}{0pt}{psBorder},
+  left=13pt, right=10pt, top=4pt, bottom=4pt,
+  before skip=9pt, after skip=9pt,
+  fontupper=\fontsize{10.0}{15.2}\selectfont\color{psInkSoft},
+  after upper={\ifstrempty{#1}{}{\par\vspace{3.5pt}\raggedleft\sffamily\fontsize{8}{10.5}\selectfont\color{psMuted}— #1}}
 }
 
 \newenvironment{metricgrid}[1][3]{%
@@ -757,14 +795,14 @@
   \end{tcbraster}%
 }
 
-\NewDocumentCommand{\metriccard}{O{psPrimary} m m m}{%
+\NewDocumentCommand{\metriccard}{O{psClay} m m m}{%
   \begin{tcolorbox}[
     enhanced,
-    colback=white,
+    colback=psCanvas,
     frame hidden,
     sharp corners,
-    borderline north={1.4pt}{0pt}{#1},
-    borderline south={0.45pt}{0pt}{psRule},
+    borderline north={1.3pt}{0pt}{#1},
+    borderline south={0.45pt}{0pt}{psBorder},
     left=2pt, right=2pt, top=6pt, bottom=6pt
   ]
     {\sffamily\bfseries\fontsize{14}{17}\selectfont\color{#1}#2\par}%
@@ -790,14 +828,14 @@
   \end{tcbraster}%
 }
 
-\NewDocumentCommand{\comparecard}{O{psPrimary} m +m}{%
+\NewDocumentCommand{\comparecard}{O{psClay} m +m}{%
   \begin{tcolorbox}[
     enhanced,
     colback=psSurface,
     frame hidden,
-    arc=2.5pt,
-    borderline north={1.6pt}{0pt}{#1},
-    borderline south={0.45pt}{0pt}{psRule},
+    arc=3pt,
+    borderline north={1.4pt}{0pt}{#1},
+    borderline south={0.45pt}{0pt}{psBorder},
     left=9pt, right=9pt, top=7pt, bottom=7pt
   ]
     {\sffamily\bfseries\fontsize{9.1}{11.5}\selectfont\color{#1}#2\par}%
@@ -814,19 +852,19 @@
   \par\vspace{3pt}%
 }
 
-\NewDocumentCommand{\stepitem}{O{psPrimaryLight} m +m}{%
+\NewDocumentCommand{\stepitem}{O{psClay} m +m}{%
   \stepcounter{ps@step}%
   \noindent\begin{tcolorbox}[
     enhanced, breakable=false,
-    colback=white,
+    colback=psCanvas,
     frame hidden,
     sharp corners,
-    borderline south={0.4pt}{0pt}{psRule},
+    borderline south={0.45pt}{0pt}{psRule},
     left=24pt, right=2pt, top=4.5pt, bottom=5.5pt,
     before skip=1pt, after skip=1pt,
     overlay={%
       \node[
-        circle, draw=#1, line width=1.0pt, fill=#1!8!white, text=#1,
+        circle, draw=#1, line width=0.9pt, fill=#1!10!psCanvas, text=#1,
         minimum size=15pt, inner sep=0pt,
         font=\sffamily\bfseries\fontsize{8.2}{9.5}\selectfont
       ] at ([xshift=8.5pt, yshift=-11.5pt]frame.north west) {\arabic{ps@step}};
@@ -839,13 +877,13 @@
 }
 
 % ----------------------------------------------------------------------------
-% 13. Margin Annotations & Clean Code Blocks
+% 13. Margin Annotations & Warm-Paper Code Blocks
 % ----------------------------------------------------------------------------
 \newcommand{\sidenote}[2][]{%
   \ifps@margin
     \marginnote{%
-      \raggedright\sffamily\fontsize{7.6}{10.2}\selectfont\color{psInkSoft}%
-      \ifstrempty{#1}{}{\textbf{\color{psPrimary}#1}\par\vspace{1.2pt}}%
+      \raggedright\sffamily\fontsize{7.6}{10.4}\selectfont\color{psCaption}%
+      \ifstrempty{#1}{}{\textbf{\color{psInk}#1}\par\vspace{1.2pt}}%
       #2%
     }%
   \else
@@ -855,20 +893,20 @@
 
 \lstdefinestyle{psCode}{
   backgroundcolor=\color{psSurface},
-  basicstyle=\ttfamily\fontsize{8.0}{10.8}\selectfont\color{psInk},
-  keywordstyle=\bfseries\color{psPrimaryLight},
+  basicstyle=\ttfamily\fontsize{8.0}{11.0}\selectfont\color{psCodeInk},
+  keywordstyle=\bfseries\color{psClay},
   commentstyle=\itshape\color{psMuted},
   stringstyle=\color{psTeal},
-  identifierstyle=\color{psInk},
+  identifierstyle=\color{psCodeInk},
   numbers=none,
   frame=tb,
-  framerule=0.5pt,
+  framerule=0.45pt,
   rulecolor=\color{psBorder},
-  framesep=6pt,
+  framesep=6.5pt,
   xleftmargin=2pt,
   xrightmargin=2pt,
-  aboveskip=7pt,
-  belowskip=7pt,
+  aboveskip=8pt,
+  belowskip=8pt,
   tabsize=4,
   showstringspaces=false,
   breaklines=true,
@@ -885,8 +923,11 @@
 \newtcblisting{codeblock}[2][]{
   enhanced, breakable,
   listing only,
+  before upper={\linespread{1.12}\selectfont},
   listing options={
     style=psCode,
+    backgroundcolor={},
+    basicstyle=\ttfamily\fontsize{8.0}{10.4}\selectfont\color{psCodeInk},
     frame=none,
     aboveskip=0pt,
     belowskip=0pt,
@@ -897,14 +938,14 @@
   },
   colback=psSurface,
   colbacktitle=psSurfaceAlt,
-  coltitle=psPrimary,
+  coltitle=psInkSoft,
   colframe=psBorder,
   boxrule=0.5pt,
-  arc=2.5pt,
+  arc=4pt,
   fonttitle=\sffamily\bfseries\fontsize{8.1}{10}\selectfont,
-  toptitle=3.5pt, bottomtitle=3.5pt,
-  left=9pt, right=9pt, top=5pt, bottom=5pt,
-  before skip=7pt, after skip=7pt,
+  toptitle=4pt, bottomtitle=4pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt,
+  before skip=9pt, after skip=9pt,
   title={#2}
 }
 
@@ -913,9 +954,9 @@
 % ----------------------------------------------------------------------------
 \hypersetup{
   colorlinks=true,
-  linkcolor=psPrimaryLight,
-  urlcolor=psTeal,
-  citecolor=psPrimary,
+  linkcolor=psInkSoft,
+  urlcolor=psBlue,
+  citecolor=psBlue,
   pdfborder={0 0 0},
   bookmarksnumbered=true,
   bookmarksopen=true

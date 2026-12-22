@@ -2,19 +2,20 @@
 name: print-study-pdf
 description: >-
   Generate polished, publication-grade A4 digital PDFs modeled on Anthropic
-  Engineering's monograph style using LaTeX (KOMA-Script + Tectonic/XeLaTeX)
-  and warm-stone vector SVG diagrams & charts (composable with `diagram`).
-  Defaults to natural, direct Chinese prose—strictly banning AI-flavor clichés
-  and English-to-Chinese translationese (拒绝 AI 味和翻译腔)—paired with
-  Chinese SVG diagrams (keeping standard English technical terms intact).
+  Research's monograph aesthetic (`working-with-ai`) using LaTeX (KOMA-Script +
+  Tectonic/XeLaTeX) and warm-stone vector SVG diagrams & charts (composable
+  with `diagram`). Defaults to natural, direct Chinese prose—strictly banning
+  AI-flavor clichés and English-to-Chinese translationese (拒绝 AI 味和翻译腔)—paired
+  with Chinese SVG diagrams (keeping standard English technical terms intact).
   Switches BOTH PDF prose and SVG diagrams to English ONLY when the user
   explicitly asks for English (e.g., `use english`), using plain, precise,
   easy-to-read English with exact technical terms. Diagram language always
   matches the PDF language. Built purely for high-DPI screen reading and
-  effortless reader annotation (Zotero/PDF highlights & drawn boxes): pure
-  gallery-white canvas, zero noisy callout boxes or dark banners, crisp
-  serif/sans typography, and warm-stone storytelling diagrams following a
-  6-stage engineering-narrative arc.
+  effortless reader annotation (Zotero/PDF highlights & drawn boxes): warm
+  ivory digital canvas (#FAF9F5), warm charcoal ink (#141413), subtle Anthropic
+  Clay (#D97757) accents, generous reading margins (28mm L/R), zero noisy
+  callout boxes or cold-blue chrome, and rounded warm-stone storytelling
+  diagrams following a 6-stage engineering-narrative arc.
 ---
 
 # Editorial Research & Engineering PDF (`print-study-pdf`)
@@ -38,13 +39,15 @@ Create **clean, calm, visually captivating A4 digital PDFs** modeled on **Anthro
      - Cut stacked「的」chains (e.g.,「基于……的用于……的……机制」)—break them into two crisp clauses with concrete verbs.
    - **Target Chinese voice**: Write like a senior systems engineer walking a sharp peer through a production breakdown—short sentences, concrete grammatical subjects (`InnoDB`、`Purge 线程`、`Next-Key 锁`, not vague「系统」or「它」), direct active verbs (`卡死`、`回表`、`加锁`、`腰斩`、`退化为全表扫描`), hard facts first, natural mixed English tech terms without awkward literal translation.
 
-3. **Pure Gallery-White Canvas — Built for Zotero Highlighting & Box-Drawing**
-   - **Zero noisy callout boxes, zero heavy dark banners, zero drop shadows on prose, and zero rainbow card clutter.**
-   - Over 95% of every page stays pure white with crisp deep-charcoal serif prose (`Songti SC` / `Noto Serif CJK SC` + `Charter`, `#14171F`) and clean sans headings (`PingFang SC` / `Noto Sans CJK SC` + `Helvetica Neue`) so the reader's own yellow/green/pink highlights, underlines, and hand-drawn annotation boxes stand out with 100% clarity.
-   - Visual rhythm comes from **clean editorial typography** (crisp masthead, left-ruled opening `leadbox`, numbered sections with two-tone hairlines, bold run-in thesis paragraphs, clean square-bullet lists, subtle zebra tables) paired tightly with **high-craft warm-stone storytelling diagrams & charts**.
+3. **Warm Ivory Digital Canvas (`#FAF9F5`) — Built for Comfortable Reading & Zotero Annotation**
+   - **Zero noisy callout boxes, zero heavy dark banners, zero cold-blue chrome, and zero drop shadows on prose.**
+   - Every page defaults to Anthropic Research's **Warm Ivory digital paper (`#FAF9F5`)** (`[white]` / `[print]` available for physical paper printing) with **Warm Charcoal serif prose (`Songti SC` Bold—never Black—/ `Noto Serif CJK SC SemiBold` + `Charter`, `#141413`)**, generous editorial reading margins (`28mm` L/R, `23mm` T/B, `154mm` body), and clean sans headings (`PingFang SC` / `Noto Sans CJK SC` + `Helvetica Neue`, `#141413`) with monospace muted indices (`01`, `02`, `#73726C`) and zero colored section underlines.
+   - Quiet warm-oatmeal surfaces (`#F5F4ED` / `#F0EEE6`) replace cold gray-blue for tables, code blocks, and inline code chips (`\codeinline` uses warm `#262624` ink on `#F0EEE6`—reserve `\codeinline` strictly for real commands/config keys/identifiers, not plain system names like `PathGuard` or `Landlock`, to avoid visual fragmentation).
+   - Over 95% of every page stays serene warm ivory so the reader's own yellow/green/pink Zotero highlights, underlines, and hand-drawn boxes stand out effortlessly without glare.
 
-4. **Warm-Stone Editorial Storytelling Diagrams & Charts (Language-Matched, Unified with `diagram`)**
-   - Every figure sits inside a signature **Warm Stone gallery mat (`#E8E5DC`)** framing a **spacious Cream-White rounded stage (`#FAF9F5`, `rx="14"`)**, using warm oatmeal sub-panels (`#EAE7DF`), muted putty dot-grid backdrops (`#D6D2C7`), and calm organic accents: **Forest Emerald (`#1B7F5C`)**, **Terracotta Crimson (`#B83B35` / `#C85A3E`)**, **Soft Sky Blue (`#3B76B8`)**, and **Editorial Lavender (`#6D4DC7`)**.
+4. **Warm-Stone Editorial Storytelling Diagrams & Charts (Aligned to `working-with-ai`, Unified with `diagram`)**
+   - Every figure forms a crisp three-tier warm hierarchy against the `#FAF9F5` page: **rounded Warm Stone outer gallery mat (`#E8E6DC`, `rx="14"`)** hosting a spacious top title band (`#141413` bold title floating directly in the mat) above a **bright-warm rounded inner stage (`#FAFAF8`, `rx="12"`)**.
+   - Use **borderless soft tint bands** (`#F7EDE8` clay tint, `#E7EEF6` blue tint, `#EDF3EE` sage tint, `#F2F0E8` oatmeal) and whisper hairlines (`#D8D5CB`) instead of heavy nested borders or dark pill headers. Restrict each figure to **at most 2 organic accents + warm neutral grays**: **Anthropic Clay (`#D97757`)**, **Clear Cobalt Blue (`#3987E5`)**, **Muted Fig (`#C46686`)**, and **Warm Sage-Olive (`#5E8A6A` / `#788C5D`)**—no high-saturation purple pills or harsh blood-red banners. Keep minimum label size `>= 10.2px`.
    - **Diagram labels match the PDF language**: concise, natural Chinese + standard English tech terms in default Chinese PDFs; short, simple, precise English in `[en]` PDFs (`use english`). Always carry concrete numbers, failure callouts, and direct value annotations—never abstract buzzwords.
    - See [diagram-spec.md](./references/diagram-spec.md) (and the standalone `diagram` skill) for all **6 signature visual archetypes**: annotated pipelines with failure lollipops, two-tier context strip + annotated time-series charts, state-space dot-grid matrices, parallel tracks + diff zoom, nested feedback loops with dim-and-focus progression, and small-multiples sparklines / terracotta bar charts.
 
@@ -95,10 +98,12 @@ Pass options to `\usepackage[...]{print-study}`:
 
 | Option | Purpose | When to Use |
 | :--- | :--- | :--- |
-| `study` *(default)* | Balanced single-column editorial layout (`164mm` body; `23mm` L/R, `20mm` T/B) | Default for monographs, architecture breakdowns, and deep Zotero annotation |
-| `compact` | Higher-density single-column layout (`176mm` body; `17mm` L/R, `18mm` T/B) | Dense technical specs and multi-table comparisons |
-| `margin` | Wide-margin Tufte sidenote layout (`135mm` body + `58mm` right note column) | Essays with explicit `\sidenote` commentary alongside prose |
-| `twocol` | 2-column executive layout (`15mm` margins, `7mm` gutter) | Compact multi-topic reference briefs |
+| `study` *(default)* | Airy single-column editorial reading column (`154mm` body; `28mm` L/R, `23mm` T/B) | Default for monographs, architecture breakdowns, and deep Zotero annotation |
+| `compact` | Higher-density single-column layout (`172mm` body; `19mm` L/R, `19mm` T/B) | Dense technical specs and multi-table comparisons |
+| `margin` | Wide-margin Tufte sidenote layout (`134mm` body + `58mm` right note column) | Essays with explicit `\sidenote` commentary alongside prose |
+| `twocol` | 2-column executive layout (`16mm` margins, `7.5mm` gutter) | Compact multi-topic reference briefs |
+| `ivory` *(default)* | Warm Ivory digital canvas (`#FAF9F5`, Anthropic Research style) | Default for high-DPI screen & Zotero reading |
+| `white` / `print` | Pure white paper (`#FFFFFF`) | Physical paper printing |
 | `zh` *(default)* | Chinese prose (`xeCJK`, `图`/`表` labels) + Chinese SVG figures | **Always use by default** unless user says `use english` |
 | `en` | Pure English prose (`Figure`/`Table` labels) + English SVG figures | **Use ONLY when user explicitly specifies `use english`** |
 
@@ -118,9 +123,9 @@ Pass options to `\usepackage[...]{print-study}`:
 ### Step 2: Author Warm-Stone SVG Diagrams & Charts (Same Language as PDF)
 Follow `diagram` and [diagram-spec.md](./references/diagram-spec.md):
 - Place standalone `.svg` files in `figures/` alongside the `.tex` file.
-- Use the exact warm-stone visual system: `#E8E5DC` outer mat → `#FAF9F5` rounded inner stage (`rx="14"`) → `#EAE7DF` oatmeal sub-zones → organic muted accents (`#1B7F5C` emerald, `#B83B35`/`#C85A3E` terracotta, `#3B76B8` sky blue, `#6D4DC7` lavender).
+- Use the exact Anthropic-aligned Warm-Stone system: rounded `#E8E6DC` outer mat (`rx="14"`) with spacious top title band → `#FAFAF8` rounded inner stage (`rx="12"`) → borderless soft tint bands (`#F7EDE8`, `#E7EEF6`, `#EDF3EE`, `#F2F0E8`) → at most 2 organic accents per figure (`#D97757` clay, `#3987E5` blue, `#C46686` fig, `#5E8A6A` sage-olive), zero harsh dark pill headers, and minimum font size `>= 10.2px`.
 - Keep SVG labels in the **same language as the PDF** (concise Chinese + standard English tech terms by default; short, simple, precise English in `[en]` mode) with real concrete examples and direct numeric callouts.
-- Embed via `\studyfigure[0.97\linewidth]{figures/fig1.pdf}{中文说明文字。\label{fig:1}}` (or plain-English caption in `[en]` mode). `build_pdf.py` automatically converts `figures/*.svg` → `figures/*.pdf` via `rsvg-convert -f pdf`.
+- Embed via `\studyfigure[0.99\linewidth]{figures/fig1.pdf}{\textbf{一句话概括图的核心结论。} 补充说明细节与图例含义。\label{fig:1}}` (or plain-English caption in `[en]` mode). `build_pdf.py` automatically converts `figures/*.svg` → `figures/*.pdf` via `rsvg-convert -f pdf`.
 
 ### Step 3: Write the `.tex` Document
 - Use [document-template.tex](./templates/document-template.tex) (Chinese default) or [document-template-en.tex](./templates/document-template-en.tex) (only on `use english`), following [typography-and-components.md](./references/typography-and-components.md).
@@ -143,9 +148,9 @@ Always inspect **every** rendered `page-*.png` with `read_file`:
    - Default (Chinese): confirm crisp, natural Chinese prose AND Chinese SVG diagram labels (standard English tech terms intact), with **zero AI clichés and zero translationese**.
    - Explicit `use english` (`[en]`): confirm zero stray Chinese characters in both prose and SVGs, AND plain, simple, accurate English throughout.
 2. **Concreteness & narrative logic**: Does the piece open with a real mental model and concrete stakes, explain why naive approaches fail, show real numbers/bugs, and close with testable principles?
-3. **Annotation clarity**: Pure gallery-white canvas, crisp serif prose, zero distracting boxes or heavy dark fills competing with reader highlights.
-4. **Warm-stone diagram craft**: Confirm warm-stone mat (`#E8E5DC`) + cream stage (`#FAF9F5`) alignment, zero clipped or overlapping labels, generous internal padding, and clean arrow routing.
-5. **Layout & pagination integrity**: No orphan headings, no awkward half-empty pages, no overfull lines, balanced CJK/Latin spacing, and clean `1/N` pagination.
+3. **Annotation clarity & warm-ivory harmony**: Warm ivory canvas (`#FAF9F5`), crisp warm-charcoal serif prose (`#141413`), restrained inline code chips (no blue patch clutter), gentle bold weight (never Black), and zero distracting boxes or cold-blue chrome.
+4. **Warm-stone diagram craft**: Confirm rounded `#E8E6DC` outer mat (`rx="14"`) with floating top title + bright-warm `#FAFAF8` stage alignment, <= 2 organic accents per figure, zero clipped or overlapping labels (`>= 10.2px`), generous internal padding, and clean arrow routing.
+5. **Layout & pagination integrity**: No orphan headings, no awkward half-empty pages, no overfull lines, balanced CJK/Latin spacing, airy top margins (no top header rule), and clean quiet bottom footer (`short title` + `1/N`).
 
 ### Step 6: Archive PDF & Native Sources to Zotero (`zmind` Provenance Loop)
 Always archive both the compiled PDF **and** its native LaTeX + SVG sources (`~/Zotero/mind-sources/`, indexed by `~/Zotero/mind-sources/index.json`) via `zmind` so future updates can edit the original `.tex` and `figures/*.svg` directly without rewriting from scratch:
@@ -172,4 +177,4 @@ When asked to **update or revise an existing PDF** in Zotero:
 2. **Fork / pull native sources**:
    - Local (`1001`): `zmind source fork [key]` copies the original `.tex` + `figures/*.svg` into a fresh work directory and prints exact compile & `v2`/`v3` import commands.
    - Remote (`1002`/`1003`): pull `absSourceDir` from `1001` via `scp -r "1001:<absSourceDir>" /tmp/print-study-rev-<slug>/` and edit locally before recompiling.
-3. **Edit incrementally, recompile, visual-QA, and import as a new version** (`--based-on <oldKey>` + `--source-dir <workDir>` + `v2`/`v3` title) — never overwrite the historical PDF or its archived source version.
+3. **Edit incrementally, recompile, visual-QA, and import as a new version** (`--based-on <oldKey>` + `--source-dir <workDir>` + clean title) — preserving archived source snapshots for rollback.

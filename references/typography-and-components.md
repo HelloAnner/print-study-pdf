@@ -1,47 +1,47 @@
-# Typography & Component Reference (`print-study.sty` v6.0)
+# Typography & Component Reference (`print-study.sty` v7.0)
 
 ## 1. Cross-Platform CJK + Latin Font Architecture
 
-`print-study.sty` defaults to **Chinese prose** (`xeCJK` loaded automatically, `图`/`表` caption prefixes, `1.42` line-height) and supports pure **English prose** via `\usepackage[en,...]{print-study}` (`use english` opt-in). Layered `\IfFontExistsTF` fallbacks compile cleanly on macOS, Linux, and Windows:
+`print-study.sty` defaults to **Warm Ivory digital paper (`#FAF9F5`)** + **Chinese prose** (`xeCJK` loaded automatically, `图`/`表` caption prefixes, `1.48` line-height, `28mm` L/R reading margins) and supports pure **English prose** via `\usepackage[en,...]{print-study}` (`use english` opt-in) and pure **white paper** via `[white]` / `[print]`. Layered `\IfFontExistsTF` fallbacks compile cleanly on macOS, Linux, and Windows:
 
 | Slot | Fallback Chain | Purpose |
 | :--- | :--- | :--- |
-| CJK Serif *(default mode)* | `Songti SC` $\to$ `Noto Serif CJK SC` $\to$ `Source Han Serif SC` $\to$ `SimSun` $\to$ `FandolSong` | Primary Chinese body prose (`#14171F`) — calm, crisp editorial readability |
-| CJK Sans *(default mode)* | `PingFang SC` $\to$ `Hiragino Sans GB` $\to$ `Noto Sans CJK SC` $\to$ `Source Han Sans SC` $\to$ `Microsoft YaHei` $\to$ `STHeiti` $\to$ `FandolHei` | Chinese masthead, section headings, figure captions, running headers, table headers |
+| CJK Serif *(default mode)* | `Songti SC` (`Regular` + `Bold`, never `Black`) $\to$ `Noto Serif CJK SC` (`Regular` + `SemiBold`/`Bold`) $\to$ `Source Han Serif SC` $\to$ `SimSun` $\to$ `FandolSong` | Primary Chinese body prose (`#141413`) — warm, balanced editorial readability |
+| CJK Sans *(default mode)* | `PingFang SC` $\to$ `Hiragino Sans GB` $\to$ `Noto Sans CJK SC` $\to$ `Source Han Sans SC` $\to$ `Microsoft YaHei` $\to$ `STHeiti` $\to$ `FandolHei` | Chinese masthead, section headings, figure captions, running footer, table headers |
 | Latin Serif | `Charter` $\to$ `Source Serif 4` $\to$ `Noto Serif` $\to$ `Georgia` $\to$ `Liberation Serif` $\to$ `TeX Gyre Termes` | English terms in Chinese mode & primary body prose in `[en]` mode |
 | Latin Sans | `Helvetica Neue` $\to$ `Inter` $\to$ `Noto Sans` $\to$ `Liberation Sans` $\to$ `Arial` $\to$ `TeX Gyre Heros` | Latin headings, captions, table headers & numbers |
-| Monospace | `Maple Mono NF CN` $\to$ `JetBrains Mono` $\to$ `Fira Code` $\to$ `Cascadia Mono` $\to$ `DejaVu Sans Mono` $\to$ `Menlo` $\to$ `Latin Modern Mono` | Inline code spans, code blocks, SQL/CLI, aligned metrics |
+| Monospace | `Maple Mono NF CN` $\to$ `JetBrains Mono` $\to$ `Fira Code` $\to$ `Cascadia Mono` $\to$ `DejaVu Sans Mono` $\to$ `Menlo` $\to$ `Latin Modern Mono` | Section indices (`01`, `02`), inline code spans, code blocks, SQL/CLI, aligned metrics |
 | Math | `STIX Two Math` $\to$ `Libertinus Math` $\to$ `Latin Modern Math` | Equations, operators, subscripts/superscripts |
 
 Run `python3 scripts/build_pdf.py --check-env` to inspect font resolution on your current host.
 
 ---
 
-## 2. Clean Editorial Masthead & Running Chrome
+## 2. Minimalist Anthropic Masthead & Running Chrome
 
 ```latex
-\studycategory{SYSTEMS ENGINEERING · 2026-12-17}
-\studytitle{Migrating a High-Throughput API Without Downtime}
-\studysubtitle{Optional concise scope statement grounding the architecture and metrics}
-\studymeta{Published: 2026-12-17 \enspace · \enspace Scope: Production Infrastructure}
-\studyshorttitle{2026-12-17 · High-Throughput API Migration}
+\studycategory{系统架构演进复盘 · 2026-12-22}
+\studytitle{主标题：直奔主题的工程问题或核心机制}
+\studysubtitle{一句话交代系统对象、核心指标与适用边界}
+\studymeta{日期：2026-12-22 \enspace · \enspace 范围：生产基础设施}
+\studyshorttitle{2026-12-22 · 简短页脚标题}
 
 \begin{document}
 \makestudyheader
 ```
 
-- **Masthead**: Left-aligned quiet uppercase steel-blue eyebrow, bold `20.5pt` charcoal title, optional calm slate subtitle, quiet muted metadata line, and crisp two-tone horizontal rule (`26mm` steel-navy + whisper `#E5E9F0` rule). Zero dark banner blocks.
-- **Running Header (Pages 2..N)**: Left = `\studyshorttitle`; Right = current section number & title; separated by a subtle `0.45pt` `#E5E9F0` hairline.
-- **Footer (All Pages)**: Right-aligned minimal `1/N` page counter.
+- **Masthead**: Left-aligned quiet Anthropic Clay (`#C6613F`) eyebrow, bold `21pt` warm-charcoal (`#141413`) title with airy `27.5pt` leading, calm secondary subtitle (`#3D3D3A`), muted metadata line (`#73726C`), and a single whisper-clean `0.6pt` warm-stone hairline (`#DEDCD1`). Zero blue bars or dark banner blocks.
+- **Top Margin (Pages 2..N)**: Completely clean and unobstructed (zero top hairline or running header text) for generous editorial breathing room.
+- **Footer (Pages 2..N)**: Left = `\studyshorttitle` (`#87867F`); Right = minimal `1/N` page counter (`#73726C`). Page 1 shows only the right-aligned page counter.
 
 ---
 
 ## 3. Core Editorial Building Blocks (Chinese Default + `[en]` Opt-In)
 
-Keep body pages pure white, airy, and free of noisy callout boxes. Build flagship monographs using these clean primitives (default Chinese shown below; pass `[en]` when English prose is requested):
+Keep body pages serene warm ivory (`#FAF9F5`), airy, and free of noisy callout boxes. Build flagship monographs using these clean primitives:
 
 ### 3.1 Opening Lead Abstract (`leadbox`)
-Clean white opening scope statement with a quiet `2pt` vertical left bar:
+Seamless warm-ivory opening scope statement (keep to 3–4 crisp lines) with a quiet `1.8pt` Anthropic Clay (`#D97757`) vertical left rule:
 ```latex
 \begin{leadbox}
 拆解高并发写入下 InnoDB 的 B+Tree 页布局与锁边界——靠游标翻页、覆盖索引和 RC 隔离级别，把 5\,ms 无锁查询占比从 24\% 拉到 99.6\%。
@@ -49,19 +49,19 @@ Clean white opening scope statement with a quiet `2pt` vertical left bar:
 ```
 
 ### 3.2 Sectioning Hierarchy (`\section`, `\subsection`, `\subsubsection`)
-- `\section{为什么测试环境拦不住线上瓶颈}` renders `01 为什么测试环境拦不住线上瓶颈` underscored by a short steel-blue accent bar fading into a whisper hairline.
-- `\subsection{默认配置里藏着两处静音陷阱}` renders `1.1 默认配置里藏着两处静音陷阱`.
+- `\section{为什么测试环境拦不住线上瓶颈}` renders monospace muted `01` (`#73726C`) + bold `#141413` sans title with generous `22pt` top spacing and **zero underlines or colored bars**.
+- `\subsection{默认配置里藏着两处静音陷阱}` renders monospace muted `1.1` + clean `#141413` sans title.
 
 ### 3.3 Prose, Run-In Thesis Paragraphs & Editorial Lists
-- Write crisp serif paragraphs directly on pure white paper—natural Chinese by default (zero AI clichés or translationese), or plain English in `[en]` mode.
-- Use **bold run-in lead sentences** (`\textbf{盯紧你要改的那条热路径，别被集群平均指标糊弄。} 六月那两次漏索引回退...`) for failure modes and closing judgments.
-- Use standard `itemize` (clean steel-navy square bullet) with bold lead-ins (`\item \textbf{ReadView 的复用粒度。} ...`) for mechanism breakdowns.
+- Write crisp warm-charcoal serif paragraphs (`#141413`) directly on `#FAF9F5` ivory paper (`154mm` measure, ~36–40 CJK chars/line).
+- Use **bold run-in lead sentences** (`\textbf{盯紧你要改的那条热路径，别被集群平均指标糊弄。} ...`) sparingly (10–20 Chinese chars per bold span—avoid bolding whole paragraphs).
+- Use standard `itemize` (soft warm-gray round bullet `•`, `#5E5D59`) with bold lead-ins (`\item \textbf{ReadView 的复用粒度。} ...`) for mechanism breakdowns.
 
 ### 3.4 Frameless Warm-Stone Figures (`\studyfigure`)
-Embed warm-stone SVG-to-PDF figures cleanly without extra borders or drop shadows—both the SVG labels and the `\studyfigure` caption match the PDF prose language (Chinese by default, plain English in `[en]` mode):
+Embed rounded warm-stone SVG-to-PDF figures cleanly without extra borders. Follow Anthropic's caption hierarchy: **bold lead-in sentence (`#141413`)** stating the headline takeaway + regular muted explanation (`#5E5D59`):
 ```latex
-\studyfigure[0.97\linewidth]{figures/fig1-pipeline.pdf}
-  {核心请求链路与故障锚点。实心红点代表线上实际踩过的故障，空心红圈代表设计期已规避的风险。\label{fig:pipeline}}
+\studyfigure[0.99\linewidth]{figures/fig1-pipeline.pdf}
+  {\textbf{核心请求链路与故障锚点。} 实心陶土红点代表线上实际踩过的故障，空心圈代表设计期已规避的风险。\label{fig:pipeline}}
 ```
 In `[margin]` mode, `\studyfigure*` extends `26mm` into the right margin for wide graphics.
 
@@ -70,11 +70,11 @@ In `[margin]` mode, `\studyfigure*` extends `26mm` into the right margin for wid
 ## 4. Tables, Code Blocks, Inline Helpers & Optional Components
 
 - **Inline semantics**:
-  - `\codeinline{SELECT ... FOR UPDATE}` — borderless soft Slate-100 inline code span (raw `_` supported via `\detokenize`)
-  - `\keyterm{Term}` — clean bold charcoal emphasis
-  - `\tagpill[psTeal]{Recommended}` — understated pastel status tag (use sparingly in tables)
-- **Editorial Tables (`studytable` + `\thcell`)**:
-  Light-slate header (`\rowcolor{psTableHeader}` + `\thcell{...}`), tight `1.16` table leading, and whisper `#F8FAFC` zebra rows:
+  - `\codeinline{SELECT ... FOR UPDATE}` — quiet warm oatmeal (`#F0EEE6`) inline code span with warm charcoal ink (`#262624`, raw `_` supported via `\detokenize`). **Discipline**: use `\codeinline` only for real commands, config keys, paths, error codes, and API symbols—write plain product/component names (`PathGuard`, `Landlock`, `MicroVM`) in regular body font so prose stays smooth and uninterrupted.
+  - `\keyterm{Term}` — clean bold warm-charcoal emphasis.
+  - `\tagpill[psTeal]{Recommended}` — understated warm pastel status tag (use sparingly in tables).
+- **Warm Editorial Tables (`studytable` + `\thcell`)**:
+  Warm oatmeal header (`\rowcolor{psTableHeader}` `#F0EEE6` + `#141413` bold `\thcell`), `1.22` table leading, warm-stone borders (`#DEDCD1`), and barely-there `#F5F4ED` alternating rows:
   ```latex
   \begin{studytable}[htbp]
     \caption{Isolation levels, locking behavior, and production trade-offs}
@@ -89,8 +89,8 @@ In `[margin]` mode, `\studyfigure*` extends `26mm` into the right margin for wid
     \end{tabularx}
   \end{studytable}
   ```
-- **Light-Header Code Blocks (`codeblock` & `lstlisting`)**:
-  Clean soft `#F8FAFC` surface with subtle `#F1F5F9` header strip and calm syntax highlighting (zero heavy black bars):
+- **Warm-Paper Code Blocks (`codeblock` & `lstlisting`)**:
+  Clean warm `#F5F4ED` surface with `#F0EEE6` header strip, `#DEDCD1` hairline frame, clay keywords (`#C6613F`), sage strings (`#4F7358`), and warm-gray comments (`#73726C`):
   ```latex
   \begin{codeblock}[language=SQL]{SQL · Concurrent gap-lock deadlock trace}
   SELECT * FROM orders WHERE user_id = 20 FOR UPDATE;

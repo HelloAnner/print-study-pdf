@@ -1,95 +1,78 @@
-# Warm-Stone Editorial Vector Diagram & Chart Specification
+# Warm-Stone Editorial Vector Diagram & Chart Specification (Anthropic `working-with-ai` Aligned)
 
-Diagrams and charts in `print-study-pdf` are authored as **standalone vector SVG** and compiled to **lossless vector PDF** via `rsvg-convert -f pdf`. Every figure follows the **Warm-Stone Editorial Storytelling** visual language (benchmarked to modern research-engineering monographs such as Anthropic Engineering articles): **a calm warm-stone gallery mat framing a spacious cream-white stage**, muted organic accents, generous rounded geometry, direct concrete annotations matching the PDF's language, and zero visual clutter.
+Diagrams and charts in `print-study-pdf` are authored as **standalone vector SVG** and compiled to **lossless vector PDF** via `rsvg-convert -f pdf`. Every figure follows the **Anthropic Warm-Stone Gallery** visual language (benchmarked directly to `https://www.anthropic.com/research/working-with-ai`): **a rounded warm-stone gallery mat (`#E8E6DC`) with a spacious top title band framing a bright-warm inner stage (`#FAFAF8`)**, borderless soft tint bands, at most 2 organic accents per figure, generous padding, and zero visual clutter.
 
 ---
 
-## 1. Core Storytelling Principles
+## 1. Core Storytelling & Craft Principles
 
 1. **Every figure tells one clear story**: Never draw a generic architecture dump. Each diagram isolates a single tension, mechanism, failure mode, or empirical trajectory that prose alone cannot convey in 3 seconds.
-2. **Concrete signal over abstract labels**: Populate nodes and annotations with real component names, concrete failures, byte offsets, latencies, or counts (e.g., `A 1M limit read as 200K`, `20 options make over a million combinations`, `24% → 99.6%`)—never hollow buzzwords (`Core Engine`, `Smart Hub`, `Data Loop`).
-3. **Match the PDF language inside figures**: Keep SVG label language consistent with the PDF body—concise, natural **Chinese** + standard English technical terms (`ReadView`, `WAL`, `P99`, `16 KB`) in default Chinese PDFs, and short, simple, precise **plain English** in `[en]` PDFs (`use english`).
-   *(For standalone SVG/PNG export rules, color tokens, and copy-ready SVG examples of all 6 archetypes, see the companion `diagram` skill.)*
-4. **Quiet enough for active annotation**: Zero drop shadows, zero dark solid banners, zero neon gradients, and zero heavy outer outlines. The warm stone mat cleanly frames the graphic on a white page while keeping the visual tone calm and dignified.
+2. **Three-tier warm depth against the `#FAF9F5` PDF canvas**:
+   - **Page canvas**: `#FAF9F5` (Anthropic Ivory Light)
+   - **Outer figure mat**: **`#E8E6DC` with rounded corners (`rx="14"`)** — hosts the generous **top title band** (`15–16px` bold `#141413` centered or left-aligned cleanly in the mat, NOT cramped inside the white card).
+   - **Inner stage**: **`#FAFAF8` (`rx="12"`)** — bright warm white that feels luminous and crisp inside the mat.
+3. **Strict ≤ 2 organic accents per figure**: Never stack 4–5 bright colors (green + purple + blue + crimson) on one canvas. Pick **1 primary accent + 1 contrast accent + warm neutral grays** (e.g., Anthropic Clay `#D97757` + Cobalt Blue `#3987E5`, or Sage-Olive `#5E8A6A` + Clay `#D97757`). Ban high-saturation purple pills and harsh dark/blood-red solid top banners.
+4. **Borderless soft tint bands over nested boxes**: Group regions with borderless ultra-soft washes (`#F7EDE8` clay wash, `#E7EEF6` blue wash, `#EDF3EE` sage wash, `#F2F0E8` oatmeal) and whisper hairlines (`#D8D5CB`, `0.8–1.0px`) instead of three layers of thick colored borders. Reserve `1.4px` colored borders strictly for the single primary focal node or final architecture.
+5. **Concrete signal & readable scale (`>= 10.2px`)**: Populate nodes and annotations with real component names, latencies, failure modes, and counts—never buzzwords. Keep minimum body text inside SVG at **`>= 10.2px`** on an `820px` canvas (maximum 1 bold title + 2 crisp short lines per card) with generous padding.
+6. **Match the PDF language inside figures**: Concise, natural **Chinese** + standard English technical terms (`ReadView`, `WAL`, `P99`, `16 KB`) in default Chinese PDFs; short, simple, precise **plain English** in `[en]` PDFs (`use english`).
 
 ---
 
-## 2. Exact Warm-Stone Editorial Color System
+## 2. Exact Anthropic-Aligned Warm-Stone Color System
 
-| Semantic Role | Primary Stroke / Text / Solid | Soft Fill / Area Wash | Usage |
+| Semantic Role | Primary Stroke / Text / Solid | Soft Tint Band / Area Wash | Usage |
 | :--- | :--- | :--- | :--- |
-| **Gallery Outer Mat** | — | `#E8E5DC` | Outer square/slightly-rounded canvas mat (`14–18px` padding around stage) |
-| **Inner Stage Card** | *(none — flat edge against mat)* | `#FAF9F5` (or `#FFFFFF`) | Main rounded card (`rx="14"`–`16"`) hosting the diagram or chart |
-| **Grouped Sub-Zone** | *(none or `#D8D4C9`)* | `#EAE7DF` | Pipeline stage groups (`Input path`, `Output path`), neutral comparison blocks |
-| **Matrix / Data Backdrop** | `#B8B3A6` (1px optional) | `#D6D2C7` | Dot-grid state spaces, legacy/baseline comparison backdrops, phase bars |
-| **Warm Ink & Secondary Text** | `#1F1E1C` (bold) / `#6E6B64` (muted) | — | Titles, axis labels, subtitles, arrows (`#7A766E`), hairlines (`#CCC7BA`) |
-| **Forest Emerald (Verified / Metric)** | `#1B7F5C` | `#E4F2EC` (area wash) / `#FFFFFF` (island) | Verified paths, matching dots, median trend curves, checked state-space islands |
-| **Terracotta Crimson (Bug / Surge)** | `#B83B35` / `#C85A3E` (bars) | `#B83333` (top pill banner, white text) | Failure lollipops (solid = found bug; hollow = prevented/missed), diffs, bar charts |
-| **Soft Sky Blue (Active System)** | `#3B76B8` | `#EAF2FB` (node fill) / `#7BAAD8` (area) | New/target system steps, active pipeline modules, post-migration series |
-| **Editorial Lavender (Agent / Auto)** | `#6D4DC7` | `#F2EEFD` | Autonomous agents, orchestration wrappers, automated verifiers |
+| **Gallery Outer Mat** | *(none — rounded `rx="14"`)* | `#E8E6DC` | Outer rounded canvas mat (`16px` side/bottom inset, `48–56px` top title band) |
+| **Inner Stage Card** | *(none — flat edge against mat)* | `#FAFAF8` | Main rounded inner stage (`rx="12"`) hosting the diagram or chart |
+| **Neutral Sub-Zone / Card** | `#D8D5CB` (`0.9–1.0px` hairline) | `#F2F0E8` / `#FFFFFF` | Neutral grouped zones, step cards, baseline pills |
+| **Matrix / Baseline Backdrop** | `#C8C4B8` (`1px` optional) | `#E2DFD5` | Dot-grid state spaces, legacy/baseline comparison bars |
+| **Warm Ink Ramp** | `#141413` (title) / `#3A3935` (body) / `#73726C` (muted) | — | Headings, node text, axes, arrows (`#73726C`), whisper hairlines (`#E5E2D9`) |
+| **Anthropic Clay (Primary Highlight)** | `#D97757` (`#B85233` dark text) | `#F7EDE8` | Core takeaway, primary focus, key evolution arrows, highlight scatter/bars |
+| **Cobalt Blue (Contrast / Flow)** | `#3987E5` (`#2463AE` dark text) | `#E7EEF6` | Active pipeline steps, secondary comparison track, business/non-tech series |
+| **Muted Fig (Risk / Cut / Failure)** | `#C46686` (`#9F3F5E` dark text) or `#C45746` | `#F8ECEF` / `#FAF0EE` | Observed failure lollipops, cost cuts, regressions (replaces harsh `#B83333`) |
+| **Warm Sage-Olive (Verified / Final)** | `#5E8A6A` / `#788C5D` (`#3B6147` dark text) | `#EDF3EE` | Verified paths, final target state, safe islands, median parity curves |
 
 ---
 
 ## 3. Six Signature Visual Storytelling Archetypes
 
-Choose the archetype that best fits the idea of each section (aim for 1–2 distinct archetypes per 2–3 pages so the document feels alive, varied, and deeply explanatory):
+Choose the archetype that best fits each section (aim for 1–2 distinct archetypes per 2–3 pages):
 
 ### Archetype A — Annotated Pipeline + Failure Lollipops
-- **Best for**: Request lifecycles, data paths, distributed protocols, and concrete failure modes along each stage.
-- **Structure**:
-  - Warm stone mat (`#E8E5DC`) → Cream-white rounded stage (`#FAF9F5`, `rx="14"`).
-  - Two or more warm oatmeal grouped zones (`#EAE7DF`, `rx="12"`) titled with bold lead + muted qualifier (e.g., `**Input path** before the model` vs. `**Output path** after the model`).
-  - Optional crisp terracotta pill badge perched on the top edge of a zone (`#B83333`, `rx="12"`, white bold text) stating the headline finding.
-  - Rounded sky-blue step cards (`#EAF2FB` fill, `#3B76B8` `1.4px` stroke, `rx="9"`) containing a bold 2–3 word title and muted 2-line subtitle, linked by clean thin arrows (`#7A766E`), with neutral stone capsules (`#EAE7DF` + `#9C978B` stroke) for unchanged external components.
-  - **Failure Lollipops**: vertical crimson stems (`1.4px`, `#B83B35`) hanging straight down from specific steps to either a **solid crimson dot (`r="5.5"`)** (observed bug/failure) or a **hollow crimson ring (`fill="#FAF9F5" stroke="#B83B35" stroke-width="2"`)** (designed-against / prevented failure), with a crisp 2–3 line concrete caption directly underneath each dot!
+- **Structure**: Rounded `#E8E6DC` mat (`rx="14"`) with top title → `#FAFAF8` stage (`rx="12"`). Two borderless soft-oatmeal (`#F2F0E8`) or soft-blue (`#E7EEF6`) grouped zones flanking a neutral anchor node. Clean white/soft-blue step cards (`#FFFFFF` or `#E7EEF6`, `1px` `#C9D8EB` stroke) with subtle open-chevron arrows (`#73726C`).
+- **Failure Lollipops**: vertical muted-clay/fig stems (`1.3px`, `#C45746`) dropping to a **solid dot (`r="5.5"`, `#C45746`)** for observed bugs or a **hollow ring (`fill="#FAFAF8"`, `1.8px` `#C45746`)** for prevented risks, with crisp 2–3 line captions (`>= 10.2px`). Avoid loud dark solid pill headers perched on top; use clean soft-tinted inline badges (`#F7EDE8` fill, `#B85233` bold text) instead.
 
 ### Archetype B — Two-Tier Context Strip + Annotated Time-Series Chart
-- **Best for**: Rollout parity curves, latency/error trajectories over time, benchmark convergence, or phased experiments.
-- **Structure**:
-  - **Top mini-stage** (`#FAF9F5`, `rx="14"`): ultra-compact horizontal pipeline strip highlighting *which exact segment* is measured in green (`#E4F2EC` fill + `#1B7F5C` `1.6px` border) while dimming unmeasured or separately measured parts (`dashed #B8B3A6` box).
-  - **Bottom main chart stage** (`#FAF9F5`, `rx="14"`):
-    - Clean L-axes (`#6E6B64`, `1px`, NO top/right spines, NO heavy gridlines).
-    - Pale emerald area fill (`#E4F2EC`) beneath a bold `2.5px` Forest Emerald (`#1B7F5C`) smoothed/median curve + translucent individual daily dots (`r="3.2"`, `fill-opacity="0.45"`).
-    - Large bold anchor values (`15–17px` bold `#1F1E1C`) paired with solid dark anchor dots (`r="4.5"`, `#1F1E1C`) at start, trough, and end points (`24%`, `6.5%`, `99.6%`).
-    - Minimalist plain-text callouts with hairline leader pins (`Fixes roll out`, `Two falls from changes on the Rust side`) and a clean legend pill (`#EAE7DF`).
-    - **Bottom phase strip** below the x-axis: two rounded horizontal bars (`#EAE7DF` + `#D6D2C7`) showing how the measurement scope or rollout phase shifted over time!
+- **Structure**: Top `#FAFAF8` mini-stage highlighting the measured pipeline segment in soft sage (`#EDF3EE` fill, `#5E8A6A` `1.4px` stroke) + bottom `#FAFAF8` chart stage with clean L-axes (`#73726C`, `1px`), whisper horizontal gridlines (`#E5E2D9`), pale sage/clay area wash beneath a `2.4px` curve, large bold anchor numbers (`16–18px` `#141413`), and clean phase strips below the x-axis.
 
 ### Archetype C — Coverage / State-Space Dot-Grid Matrix
-- **Best for**: Combinatorial explosion, test coverage gaps, sampling bias, lock/key-space contention, or bug clustering.
-- **Structure**:
-  - Two-column comparison inside one cream-white stage (`#FAF9F5`): left side shows a structural flaw (e.g., coupled/narrow check inside a lavender wrapper `#F2EEFD`), right side shows a large warm putty matrix (`#D6D2C7`, `rx="10"`) filled with an even grid of subtle dots (`#A7A295`, `r="1.8"`).
-  - Draw crisp white rounded "islands" with emerald borders (`#FFFFFF` fill, `#1B7F5C` `1.5px` stroke, `rx="7"`) enclosing emerald checked dots (`#1B7F5C`), contrasted against scattered hollow crimson rings (`#B83B35`, `r="3.6"`) representing missed edge cases—plus a bottom directional axis (`simple requests ─────▶ production combines features`).
+- **Structure**: Soft putty matrix (`#E2DFD5`, `rx="10"`) filled with faint warm dots (`#B8B4A8`, `r="1.8"`). Crisp `#FAFAF8` rounded islands (`#5E8A6A` `1.4px` stroke) enclosing verified dots, contrasted against scattered hollow clay/fig rings (`#D97757` / `#C45746`) showing missed combinatorial edge cases.
 
-### Archetype D — Parallel Track Comparison + Checkpoint / Diff Zoom
-- **Best for**: Comparing legacy vs. new architectures, partial vs. full rewrites, protocol interleavings, or pinpointing exact divergence points.
-- **Structure**:
-  - Vertically stacked aligned pipelines (`Partial` vs. `Full`, or `Old` vs. `New`) so corresponding stages align vertically.
-  - Mark boundary crossings with crisp solid dark numbered circles (`1`, `2`, `3`) on dashed vertical divider lines—or show green `Same` vs. crimson `First to differ` dots between aligned steps, dropping a clean pointer down to a zoomed-in payload/byte-offset comparison bar!
+### Archetype D — Aligned Parallel Tracks / Horizontal Role-or-Stack Comparison
+- **Structure**: Vertically stacked aligned tracks or clean side-by-side borderless soft tint bands (`#F2F0E8` legacy vs. `#EDF3EE` or `#F7EDE8` target), or ultra-clean text-to-text arrow lists (like `working-with-ai`'s "Broadening roles" diagram using `#D97757` clay arrows with zero unnecessary boxes!).
 
-### Archetype E — Nested Feedback Loops + Dim-and-Focus Zoom Progression
-- **Best for**: Multi-timescale control loops, layered architectures, or iterative workflows.
-- **Structure**:
-  - Three nested rounded white/cream frames (`Inner loop` ⊂ `Outer loop` ⊂ `Memory loop`) anchored to a bottom horizontal timescale arrow (`Under a second` → `Hours or days` → `As corrections come in`).
-  - When a subsequent subsection explains one specific loop in depth, **reuse the exact same outer frame geometry and dim the inactive loops (`opacity="0.28"`)** while expanding the active loop with crisp flow nodes and decision labels.
+### Archetype E — Nested Multi-Timescale Feedback Loops + Dim-and-Focus Zoom
+- **Structure**: Three concentric rounded `#FAFAF8` / `#F2F0E8` frames (`1px` `#C8C4B8` stroke, `rx="12"`) anchored to a bottom timescale arrow. When zooming into one loop, reuse the identical frame silhouette and dim inactive loops (`opacity="0.28"`).
 
-### Archetype F — Small-Multiples Metric Sparklines & Warm Terracotta Bar Charts
-- **Best for**: Before/after performance outcomes (CPU, memory, latency) and growth/throughput trends.
-- **Structure**:
-  - **Small multiples**: 3 side-by-side cream-white cards (`#FAF9F5`, `rx="12"`) inside one warm-stone mat (`#E8E5DC`). Each card displays a muted metric label (`CPU used per request`), a bold headline delta (`about 70% less`), a normalized baseline-100 chart contrasting muted stone (`#D6D2C7`) vs. soft blue (`#7BAAD8`) area fills, a bold black trend line, and a clean vertical delta arrow!
-  - **Bar charts**: clean terracotta-orange bars (`#C85A3E`, `rx="1.5"` top corners), crisp whisper horizontal gridlines (`#E8E5DC`), zero vertical gridlines, and bold axis labels.
+### Archetype F — Small-Multiples Metric Sparklines & Anthropic Horizontal / Vertical Bar Charts
+- **Structure**: Side-by-side `#FAFAF8` cards inside one rounded `#E8E6DC` mat (`rx="14"`), or clean grouped horizontal bars (like `working-with-ai`'s Figure 2: Cobalt Blue `#3987E5`, Fig `#C46686`, Clay `#D97757`, Warm Gray `#73726C`, `rx="3"` bar tips, bold direct percentage/cost labels right next to each bar, zero legend box).
 
 ---
 
 ## 4. Technical SVG Craft Rules
 
-- **Standard canvas width**: **`viewBox="0 0 820 H"`** (gives airy proportions matching the `164mm` A4 measure). Always start with the outer warm-stone mat `<rect x="0" y="0" width="820" height="H" fill="#E8E5DC"/>` and place the inner cream-white rounded stage card(s) inset by `14–16px` (`rx="14"`).
+- **Standard canvas width**: **`viewBox="0 0 820 H"`** (explicit `width="820" height="H"`).
+  - Outer mat: `<rect x="0" y="0" width="820" height="H" rx="14" fill="#E8E6DC"/>`
+  - Top title inside mat: `y="34"`–`38"` (`15.0–15.5px` Bold `#141413`), optional muted subtitle on right or below (`10.5px` `#73726C`).
+  - Inner stage: `<rect x="16" y="52" width="788" height="H-68" rx="12" fill="#FAFAF8"/>` (for single-stage figures; adjust `y` to `56` if subtitle sits under title).
 - **Typography scale (on `820px` canvas)**:
-  - Section / Panel Title: **`13px–14px` Bold** (`#1F1E1C`)
-  - Node Title / Bold Callout: **`11.5px–12.5px` Bold** (`#1F1E1C`)
-  - Node Subtitle / Axis Label / Legend: **`10.2px–11.2px`** (`#5C5A54` or `#1F1E1C`)
-  - Big Chart Anchor Numbers: **`16px–19px` Bold** (`#1F1E1C`)
+  - Mat Top Title: **`15.0px–16.0px` Bold** (`#141413`)
+  - Zone / Panel Heading: **`12.0px–12.8px` Bold** (`#141413`)
+  - Node Title / Bold Callout: **`11.0px–11.5px` Bold** (`#141413`)
+  - Body / Subtitle / Axis / Lollipop Caption: **`10.2px–10.8px`** (`#3A3935` or `#73726C`) — never drop below `10.0px` for readable prose!
+  - Big Chart Anchor Numbers: **`15.5px–18.0px` Bold** (`#141413`)
 - **Cross-platform font stack**:
   - Sans: `font-family="Helvetica Neue, Inter, PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, STHeiti, sans-serif"`
-  - Mono (when showing code/offsets/SQL): `font-family="Maple Mono NF CN, JetBrains Mono, DejaVu Sans Mono, monospace"`
-- **Generous internal padding**: Keep at least `12–16px` horizontal padding inside every rounded box and `16–22px` gutters between zones. Never pack text wall-to-wall.
-- **Verify visually**: Always compile via `scripts/build_pdf.py --preview-dir ...` and inspect every rendered page PNG with `read_file` to guarantee zero text clipping, zero overlapping arrows, and balanced warm-stone visual harmony.
+  - Mono: `font-family="Maple Mono NF CN, JetBrains Mono, DejaVu Sans Mono, monospace"`
+- **Generous internal padding**: Keep `>= 14–16px` horizontal padding inside cards and `>= 16–20px` gutters between zones. Never pack 4–5 tiny lines inside a narrow box.
+- **Verify visually**: Always compile via `scripts/build_pdf.py --preview-dir ...` and inspect every rendered page PNG with `read_file`.
