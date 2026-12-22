@@ -146,3 +146,30 @@ Always inspect **every** rendered `page-*.png` with `read_file`:
 3. **Annotation clarity**: Pure gallery-white canvas, crisp serif prose, zero distracting boxes or heavy dark fills competing with reader highlights.
 4. **Warm-stone diagram craft**: Confirm warm-stone mat (`#E8E5DC`) + cream stage (`#FAF9F5`) alignment, zero clipped or overlapping labels, generous internal padding, and clean arrow routing.
 5. **Layout & pagination integrity**: No orphan headings, no awkward half-empty pages, no overfull lines, balanced CJK/Latin spacing, and clean `1/N` pagination.
+
+### Step 6: Archive PDF & Native Sources to Zotero (`zmind` Provenance Loop)
+Always archive both the compiled PDF **and** its native LaTeX + SVG sources (`~/Zotero/mind-sources/`, indexed by `~/Zotero/mind-sources/index.json`) via `zmind` so future updates can edit the original `.tex` and `figures/*.svg` directly without rewriting from scratch:
+
+```bash
+# On the Zotero host (1001): import PDF and archive native .tex + figures/*.svg in one command
+zmind item import "./<semantic-name>.pdf" \
+  --collection "<target-collection>" \
+  --title "<document-title>" \
+  --source-dir "/tmp/print-study-<slug>"
+
+# On a remote build machine (e.g. 1002/1003 -> 1001 over SSH):
+# MUST transfer BOTH the compiled PDF and its native .tex + figures/*.svg directory together!
+scp -r /tmp/print-study-<slug> 1001:/tmp/pdf-incoming-<slug>
+scp "./<semantic-name>.pdf" "1001:/tmp/pdf-incoming-<slug>/<semantic-name>.pdf"
+ssh 1001 '~/bin/zmind item import "/tmp/pdf-incoming-<slug>/<semantic-name>.pdf" \
+  --collection "<target-collection>" \
+  --title "<document-title>" \
+  --source-dir "/tmp/pdf-incoming-<slug>" && rm -rf "/tmp/pdf-incoming-<slug>"'
+```
+
+When asked to **update or revise an existing PDF** in Zotero:
+1. **Check provenance first** (`zmind source get [key]` / `zmind context` / `zmind item get [key]`, or over SSH `ssh 1001 '~/bin/zmind --json source get <key>'`) to see if native `.tex` + `figures/*.svg` exist in `~/Zotero/mind-sources/`.
+2. **Fork / pull native sources**:
+   - Local (`1001`): `zmind source fork [key]` copies the original `.tex` + `figures/*.svg` into a fresh work directory and prints exact compile & `v2`/`v3` import commands.
+   - Remote (`1002`/`1003`): pull `absSourceDir` from `1001` via `scp -r "1001:<absSourceDir>" /tmp/print-study-rev-<slug>/` and edit locally before recompiling.
+3. **Edit incrementally, recompile, visual-QA, and import as a new version** (`--based-on <oldKey>` + `--source-dir <workDir>` + `v2`/`v3` title) — never overwrite the historical PDF or its archived source version.
