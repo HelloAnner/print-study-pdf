@@ -172,9 +172,9 @@ ssh 1001 '~/bin/zmind item import "/tmp/pdf-incoming-<slug>/<semantic-name>.pdf"
   --source-dir "/tmp/pdf-incoming-<slug>" && rm -rf "/tmp/pdf-incoming-<slug>"'
 ```
 
-When asked to **update or revise an existing PDF** in Zotero:
-1. **Check provenance first** (`zmind source get [key]` / `zmind context` / `zmind item get [key]`, or over SSH `ssh 1001 '~/bin/zmind --json source get <key>'`) to see if native `.tex` + `figures/*.svg` exist in `~/Zotero/mind-sources/`.
+When asked to **update or revise an existing PDF** in Zotero (**default: overwrite/replace cleanly without `v2`/`v3` suffix + preserve annotations**):
+1. **Check provenance & export annotations first** (`zmind source get [key]` and `zmind --json ann list <key>`, or over SSH on `1001`) to locate native `.tex` + `figures/*.svg` and record all user highlights/boxes/notes to preserve.
 2. **Fork / pull native sources**:
-   - Local (`1001`): `zmind source fork [key]` copies the original `.tex` + `figures/*.svg` into a fresh work directory and prints exact compile & `v2`/`v3` import commands.
+   - Local (`1001`): `zmind source fork [key]` copies the original `.tex` + `figures/*.svg` into a fresh work directory.
    - Remote (`1002`/`1003`): pull `absSourceDir` from `1001` via `scp -r "1001:<absSourceDir>" /tmp/print-study-rev-<slug>/` and edit locally before recompiling.
-3. **Edit incrementally, recompile, visual-QA, and import as a new version** (`--based-on <oldKey>` + `--source-dir <workDir>` + clean title) — preserving archived source snapshots for rollback.
+3. **Edit incrementally, recompile with the original clean filename/title (no `v2`/`v3`), visual-QA, import, migrate annotations, and replace**: import with `--based-on <oldKey>` + `--source-dir <workDir>` using the **same clean title**, recreate all preserved user annotations/highlights in their exact original type, color, and recomputed PDF coordinates, verify via `zmind --json ann list <newKey>`, and then remove the old superseded Zotero item (`zmind item delete <oldKey>`).
