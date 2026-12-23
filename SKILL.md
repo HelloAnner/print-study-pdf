@@ -52,8 +52,13 @@ Create **clean, calm, visually captivating A4 digital PDFs** modeled on **Anthro
    - **严禁「文字套壳 / PPT 框墙」反模式**：禁止把正文里的三四段话或几条 bullet 直接塞进三列等宽矩形卡片里当成“配图”——如果读者仍要逐行把框里的句子从头读到尾才能明白结论，那只是“加了边框的文字排版”，不是可视化，必须推翻重画（或者干脆用正文/表格，绝不凑数画框墙）。
    - **眯眼去字检验（Squint / Blur Test）**：把图里的字模糊掉或直接拿掉，仅凭形状、大小、位置、边界墙、颜色对比和箭头走向，2 秒内是否仍能看懂核心论点？如果模糊后只剩“几个一样大的方块堆满灰字”，判定不合格，立刻改用真正的视觉编码重构。
    - **图内文字只做锚点，不做段落**：节点只保留极短锚点词（2–6 字）+ 硬数字/单位（如 `347 ms`、`80%`、`14–17×`），单张小卡禁止堆 3–4 行完整解释句；因果解释交给正文和图注。
+   - **严禁图顶部冗余文字头（Zero Redundant SVG Header — 绝对禁止三件套）**：PDF 图下方已有 LaTeX `\studyfigure` 的 `图 X` 编号与完整图注，因此 SVG 顶部暖石外衬中：
+     - **严禁**写 `FIG 04 · ENGLISH KICKER` / `FIGURE X` 等重复编号或全大写英文眉标；
+     - **严禁**在图标题下方再塞一整行解释性副标题 / 摘要句（与下方 `图 X` 图注重复，显得啰嗦且挤压画布）；
+     - **严禁**写超长冒号拼接标题（如 `XX 生命周期：A、B 与 C`）。
+     - **PDF 图顶部二选一**：**默认采用「零标题纯净画框（Headerless Mat）」**——四周均匀 `14–16px` 圆角暖石外衬 `#E8E6DC` 直接包裹 `#FAFAF8` 内舞台，标题与说明全部交由下方 `图 X` 图注承担；仅在强数据结论图（如散点图、柱状图）确需一眼亮观点时，才允许在外衬顶部保留**唯一一行极短居中结论句**（中文 ≤ 14 字 / 英文 4–8 词），且**上方绝无 `FIG XX` 眉标、下方绝无副标题说明句**。
    - **Anthropic `working-with-ai` 暖石画廊规范（与 `diagram` 统一）**：
-     - 与 `#FAF9F5` 纸底形成三层暖调层次：**圆角暖石外衬 `#E8E6DC`（`rx="14"`）**（顶部留足空间居中浮排大标题 `#141413`）→ **清透暖白圆角内舞台 `#FAFAF8`（`rx="12"`）** → **无描边浅色带**（`#F7EDE8` / `#E7EEF6` / `#EDF3EE` / `#F2F0E8`）与发丝线（`#D8D5CB`）。
+     - 与 `#FAF9F5` 纸底形成三层暖调层次：**圆角暖石外衬 `#E8E6DC`（`rx="14"`）**（默认四周等距无冗余顶栏；若放单行短结论句则留 `46–48px` 单行顶栏）→ **清透暖白圆角内舞台 `#FAFAF8`（`rx="12"`）** → **无描边浅色带**（`#F7EDE8` / `#E7EEF6` / `#EDF3EE` / `#F2F0E8`）与发丝线（`#D8D5CB`）。
      - **单图 `≤ 2` 个有机强调色 + 暖灰阶**：Anthropic 陶土橘 `#D97757`、钴蓝 `#3987E5`、无花果/柔陶红 `#C46686`/`#C45746`、鼠尾草绿 `#5E8A6A`；禁用高饱和亮紫胶囊和重底血红药丸；图内最小字号 `≥ 10.2px`。
      - **图内语言与 PDF 正文一致**（默认中文 + 标准英文技术词；仅 `use english` 时全英文）。6 类视觉原型详见 [diagram-spec.md](./references/diagram-spec.md) 与 `diagram` skill。
 
@@ -129,7 +134,7 @@ Pass options to `\usepackage[...]{print-study}`:
 ### Step 2: Author Warm-Stone SVG Diagrams & Charts (Same Language as PDF)
 Follow `diagram` and [diagram-spec.md](./references/diagram-spec.md):
 - Place standalone `.svg` files in `figures/` alongside the `.tex` file.
-- Use the exact Anthropic-aligned Warm-Stone system: rounded `#E8E6DC` outer mat (`rx="14"`) with spacious top title band → `#FAFAF8` rounded inner stage (`rx="12"`) → borderless soft tint bands (`#F7EDE8`, `#E7EEF6`, `#EDF3EE`, `#F2F0E8`) → at most 2 organic accents per figure (`#D97757` clay, `#3987E5` blue, `#C46686` fig, `#5E8A6A` sage-olive), zero harsh dark pill headers, and minimum font size `>= 10.2px`.
+- Use the exact Anthropic-aligned Warm-Stone system: rounded `#E8E6DC` outer mat (`rx="14"`) → `#FAFAF8` rounded inner stage (`rx="12"`) → borderless soft tint bands (`#F7EDE8`, `#E7EEF6`, `#EDF3EE`, `#F2F0E8`) → at most 2 organic accents per figure (`#D97757` clay, `#3987E5` blue, `#C46686` fig, `#5E8A6A` sage-olive), zero harsh dark pill headers, and minimum font size `>= 10.2px`. **Default to a headerless symmetric mat (`16px` padding on all 4 sides) inside PDFs** so zero text duplicates the LaTeX caption below; if a data chart uses a top mat headline, allow **at most one single short line** (`<= 14` CJK chars / `4–8` English words)—NEVER add `FIG XX · ...` eyebrows or explanatory subtitle sentences.
 - Keep SVG labels in the **same language as the PDF** (concise Chinese + standard English tech terms by default; short, simple, precise English in `[en]` mode) with real concrete examples and direct numeric callouts.
 - Embed via `\studyfigure[0.99\linewidth]{figures/fig1.pdf}{\textbf{一句话概括图的核心结论。} 补充说明细节与图例含义。\label{fig:1}}` (or plain-English caption in `[en]` mode). `build_pdf.py` automatically converts `figures/*.svg` → `figures/*.pdf` via `rsvg-convert -f pdf`.
 
@@ -155,7 +160,7 @@ Always inspect **every** rendered `page-*.png` with `read_file`:
    - Explicit `use english` (`[en]`): confirm zero stray Chinese characters in both prose and SVGs, AND plain, simple, accurate English throughout.
 2. **Concreteness & narrative logic**: Does the piece open with a real mental model and concrete stakes, explain why naive approaches fail, show real numbers/bugs, and close with testable principles?
 3. **Annotation clarity & warm-ivory harmony**: Warm ivory canvas (`#FAF9F5`), crisp warm-charcoal serif prose (`#141413`), restrained inline code chips (no blue patch clutter), gentle bold weight (never Black), and zero distracting boxes or cold-blue chrome.
-4. **Warm-stone diagram craft & True Visualization Gate**: Run the **Squint/Blur Test** on every figure—confirm its geometry alone (proportions, positions, forks, walls, dot density, alignment) communicates a distinct visual concept rather than prose stuffed into boxes. Also confirm rounded `#E8E6DC` outer mat (`rx="14"`) with floating top title + bright-warm `#FAFAF8` stage alignment, `<= 2` organic accents per figure, concise non-paragraph labels (`>= 10.2px`), zero clipping/overlaps, generous padding, and clean arrow routing.
+4. **Warm-stone diagram craft, Zero Redundant Header & True Visualization Gate**: Run the **Squint/Blur Test** on every figure—confirm its geometry alone (proportions, positions, forks, walls, dot density, alignment) communicates a distinct visual concept rather than prose stuffed into boxes. Confirm **zero redundant SVG top header bloat** (no `FIG XX` eyebrow, no subtitle summary sentence duplicating the `图 X` caption below; prefer headerless symmetric `#E8E6DC` mat or at most one crisp short headline). Also confirm rounded `#E8E6DC` outer mat (`rx="14"`) + `#FAFAF8` stage alignment, `<= 2` organic accents per figure, concise non-paragraph labels (`>= 10.2px`), zero clipping/overlaps, generous padding, and clean arrow routing.
 5. **Layout & pagination integrity**: No orphan headings, no awkward half-empty pages, no overfull lines, balanced CJK/Latin spacing, airy top margins (no top header rule), and clean quiet bottom footer (`short title` + `1/N`).
 
 ### Step 6: Archive PDF & Native Sources to Zotero (`zmind` Provenance Loop)

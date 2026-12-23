@@ -1,6 +1,6 @@
 # Warm-Stone Editorial Vector Diagram & Chart Specification (Anthropic `working-with-ai` Aligned)
 
-Diagrams and charts in `print-study-pdf` are authored as **standalone vector SVG** and compiled to **lossless vector PDF** via `rsvg-convert -f pdf`. Every figure follows the **Anthropic Warm-Stone Gallery** visual language (benchmarked directly to `https://www.anthropic.com/research/working-with-ai`): **a rounded warm-stone gallery mat (`#E8E6DC`) with a spacious top title band framing a bright-warm inner stage (`#FAFAF8`)**, borderless soft tint bands, at most 2 organic accents per figure, generous padding, and zero visual clutter.
+Diagrams and charts in `print-study-pdf` are authored as **standalone vector SVG** and compiled to **lossless vector PDF** via `rsvg-convert -f pdf`. Every figure follows the **Anthropic Warm-Stone Gallery** visual language (benchmarked directly to `https://www.anthropic.com/research/working-with-ai`): **a clean rounded warm-stone gallery mat (`#E8E6DC`) framing a bright-warm inner stage (`#FAFAF8`)—with zero redundant `FIG XX` eyebrows or subtitle sentences duplicating the LaTeX caption below**, borderless soft tint bands, at most 2 organic accents per figure, generous padding, and zero visual clutter.
 
 ---
 
@@ -14,9 +14,11 @@ Diagrams and charts in `print-study-pdf` are authored as **standalone vector SVG
      - *Alignment / Density / Nesting* (aligned parallel tracks exposing exact divergence, dot-grid islands vs. untested space, concentric timescale loops)
    - **Pass the Squint / Blur Test**: Blur the figure's text. If you can no longer perceive the core thesis—only seeing 3–4 identical boxes full of text lines—it is **text stacking, NOT visualization**. Strip the text wall and redesign around visual structure; keep text strictly as short anchors + exact numbers.
 1. **Every figure tells one clear story**: Never draw a generic architecture dump or a boxed summary of the preceding section. Each diagram isolates a single tension, mechanism, proportion, failure mode, or empirical trajectory that prose alone cannot convey in 3 seconds.
-2. **Three-tier warm depth against the `#FAF9F5` PDF canvas**:
+2. **Three-tier warm depth & Zero Redundant Top Header (严禁图顶堆砌冗余文字头)**:
    - **Page canvas**: `#FAF9F5` (Anthropic Ivory Light)
-   - **Outer figure mat**: **`#E8E6DC` with rounded corners (`rx="14"`)** — hosts the generous **top title band** (`15–16px` bold `#141413` centered or left-aligned cleanly in the mat, NOT cramped inside the white card).
+   - **Outer figure mat**: **`#E8E6DC` with rounded corners (`rx="14"`)**. Because LaTeX `\studyfigure` already prints `图 X` and the full caption underneath, **NEVER stack a 2- or 3-line header inside the SVG mat** (strictly ban `FIG 04 · ENGLISH KICKER` eyebrows, long colon-stuffed titles, and explanatory subtitle sentences).
+     - **PDF default (Headerless Symmetric Mat)**: `16px` uniform `#E8E6DC` padding on all 4 sides (`stage` starts directly at `y="16"`), leaving 100% of title/explanation to the LaTeX caption below.
+     - **Standalone data-chart exception (Single-Line Headline Only)**: At most **ONE** ultra-short centered takeaway line (`<= 14` Chinese chars / `4–8` English words, `15px` Bold `#141413` at `y="33"`, `stage` at `y="48"`)—zero eyebrow above it, zero subtitle below it.
    - **Inner stage**: **`#FAFAF8` (`rx="12"`)** — bright warm white that feels luminous and crisp inside the mat.
 3. **Strict ≤ 2 organic accents per figure**: Never stack 4–5 bright colors (green + purple + blue + crimson) on one canvas. Pick **1 primary accent + 1 contrast accent + warm neutral grays** (e.g., Anthropic Clay `#D97757` + Cobalt Blue `#3987E5`, or Sage-Olive `#5E8A6A` + Clay `#D97757`). Ban high-saturation purple pills and harsh dark/blood-red solid top banners.
 4. **Borderless soft tint bands over nested boxes**: Group regions with borderless ultra-soft washes (`#F7EDE8` clay wash, `#E7EEF6` blue wash, `#EDF3EE` sage wash, `#F2F0E8` oatmeal) and whisper hairlines (`#D8D5CB`, `0.8–1.0px`) instead of three layers of thick colored borders. Reserve `1.4px` colored borders strictly for the single primary focal node or final architecture.
@@ -29,7 +31,7 @@ Diagrams and charts in `print-study-pdf` are authored as **standalone vector SVG
 
 | Semantic Role | Primary Stroke / Text / Solid | Soft Tint Band / Area Wash | Usage |
 | :--- | :--- | :--- | :--- |
-| **Gallery Outer Mat** | *(none — rounded `rx="14"`)* | `#E8E6DC` | Outer rounded canvas mat (`16px` side/bottom inset, `48–56px` top title band) |
+| **Gallery Outer Mat** | *(none — rounded `rx="14"`)* | `#E8E6DC` | Outer rounded canvas mat (PDF default: symmetric `16px` inset, headerless; standalone chart: optional single short line `48px` top band, ZERO eyebrow/subtitle) |
 | **Inner Stage Card** | *(none — flat edge against mat)* | `#FAFAF8` | Main rounded inner stage (`rx="12"`) hosting the diagram or chart |
 | **Neutral Sub-Zone / Card** | `#D8D5CB` (`0.9–1.0px` hairline) | `#F2F0E8` / `#FFFFFF` | Neutral grouped zones, step cards, baseline pills |
 | **Matrix / Baseline Backdrop** | `#C8C4B8` (`1px` optional) | `#E2DFD5` | Dot-grid state spaces, legacy/baseline comparison bars |
@@ -70,8 +72,8 @@ Choose the archetype that best fits each section (aim for 1–2 distinct archety
 
 - **Standard canvas width**: **`viewBox="0 0 820 H"`** (explicit `width="820" height="H"`).
   - Outer mat: `<rect x="0" y="0" width="820" height="H" rx="14" fill="#E8E6DC"/>`
-  - Top title inside mat: `y="34"`–`38"` (`15.0–15.5px` Bold `#141413`), optional muted subtitle on right or below (`10.5px` `#73726C`).
-  - Inner stage: `<rect x="16" y="52" width="788" height="H-68" rx="12" fill="#FAFAF8"/>` (for single-stage figures; adjust `y` to `56` if subtitle sits under title).
+  - **PDF default (Headerless Mat — zero caption duplication)**: `<rect x="16" y="16" width="788" height="H-32" rx="12" fill="#FAFAF8"/>`.
+  - **Optional single-line headline (data charts only)**: ONE short centered line at `y="33"` (`15.0px` Bold `#141413`, `<= 14` CJK chars / `4–8` English words), then `<rect x="16" y="48" width="788" height="H-64" rx="12" fill="#FAFAF8"/>`. **Strictly forbidden**: `FIG XX · ...` eyebrows and explanatory subtitle lines under the title!
 - **Typography scale (on `820px` canvas)**:
   - Mat Top Title: **`15.0px–16.0px` Bold** (`#141413`)
   - Zone / Panel Heading: **`12.0px–12.8px` Bold** (`#141413`)
