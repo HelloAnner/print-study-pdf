@@ -20,17 +20,17 @@ Run `python3 scripts/build_pdf.py --check-env` to inspect font resolution on you
 ## 2. Minimalist Anthropic Masthead & Running Chrome
 
 ```latex
-\studycategory{系统架构演进复盘 · 2026-12-22}
-\studytitle{主标题：直奔主题的工程问题或核心机制}
-\studysubtitle{一句话交代系统对象、核心指标与适用边界}
+\studycategory{系统架构复盘 · 2026-12-22}
+\studytitle{企业级 Agent 沙箱的三代演进}
+\studysubtitle{从 hostPath、S3Fuse 到云托管 MicroVM：隔离边界、文件事实源与成本收敛}
 \studymeta{日期：2026-12-22 \enspace · \enspace 范围：生产基础设施}
-\studyshorttitle{2026-12-22 · 简短页脚标题}
+\studyshorttitle{2026-12-22 · 企业级 Agent 沙箱演进}
 
 \begin{document}
 \makestudyheader
 ```
 
-- **Masthead**: Left-aligned quiet Anthropic Clay (`#C6613F`) eyebrow, bold `21pt` warm-charcoal (`#141413`) title with airy `27.5pt` leading, calm secondary subtitle (`#3D3D3A`), muted metadata line (`#73726C`), and a single whisper-clean `0.6pt` warm-stone hairline (`#DEDCD1`). Zero blue bars or dark banner blocks.
+- **Masthead**: Left-aligned quiet Anthropic Clay (`#C6613F`) eyebrow, bold `21pt` warm-charcoal (`#141413`) title (**keep concise: 10–18 CJK chars / 4–9 English words; put scope, version ranges & metrics in `\studysubtitle`, never cram them into `\studytitle`**), calm secondary subtitle (`#3D3D3A`), muted metadata line (`#73726C`), and a single whisper-clean `0.6pt` warm-stone hairline (`#DEDCD1`). Zero blue bars or dark banner blocks.
 - **Top Margin (Pages 2..N)**: Completely clean and unobstructed (zero top hairline or running header text) for generous editorial breathing room.
 - **Footer (Pages 2..N)**: Left = `\studyshorttitle` (`#87867F`); Right = minimal `1/N` page counter (`#73726C`). Page 1 shows only the right-aligned page counter.
 
@@ -48,9 +48,11 @@ Seamless warm-ivory opening scope statement (keep to 3–4 crisp lines) with a q
 \end{leadbox}
 ```
 
-### 3.2 Sectioning Hierarchy (`\section`, `\subsection`, `\subsubsection`)
-- `\section{为什么测试环境拦不住线上瓶颈}` renders monospace muted `01` (`#73726C`) + bold `#141413` sans title with generous `22pt` top spacing and **zero underlines or colored bars**.
-- `\subsection{默认配置里藏着两处静音陷阱}` renders monospace muted `1.1` + clean `#141413` sans title.
+### 3.2 Sectioning Hierarchy (`\section`, `\subsection`, `\subsubsection`) — Keep Headings Short!
+- **Length budget (TOC-scannable)**: `\section` **4–12 CJK chars** (`<= 14`, or 2–6 English words); `\subsection` **4–12 CJK chars** (`<= 15`); `\subsubsection` **4–10 CJK chars**.
+- **Strictly ban**: colon-chains (`XX：A、B 与 C`), multi-item lists in headings, and dates/ticket IDs/raw counts crammed into headings—put concrete dates, numbers, and issue IDs in the opening prose sentence instead.
+- `\section{为什么测试环境拦不住瓶颈}` renders monospace muted `01` (`#73726C`) + bold `#141413` sans title with generous `22pt` top spacing and **zero underlines or colored bars**.
+- `\subsection{默认配置里的两处陷阱}` renders monospace muted `1.1` + clean `#141413` sans title.
 
 ### 3.3 Prose, Run-In Thesis Paragraphs & Editorial Lists
 - Write crisp warm-charcoal serif paragraphs (`#141413`) directly on `#FAF9F5` ivory paper (`154mm` measure, ~36–40 CJK chars/line).

@@ -62,6 +62,18 @@ Create **clean, calm, visually captivating A4 digital PDFs** modeled on **Anthro
      - **单图 `≤ 2` 个有机强调色 + 暖灰阶**：Anthropic 陶土橘 `#D97757`、钴蓝 `#3987E5`、无花果/柔陶红 `#C46686`/`#C45746`、鼠尾草绿 `#5E8A6A`；禁用高饱和亮紫胶囊和重底血红药丸；图内最小字号 `≥ 10.2px`。
      - **图内语言与 PDF 正文一致**（默认中文 + 标准英文技术词；仅 `use english` 时全英文）。6 类视觉原型详见 [diagram-spec.md](./references/diagram-spec.md) 与 `diagram` skill。
 
+5. **标题精炼铁律：文档标题与正文各级标题严禁过长（Concise, Scannable Headings — Never Summary-Stuffed）**
+   - 对标 Anthropic `working-with-ai`（如 *Top-down automation*、*Broadening roles*、*Building common infrastructure*），**标题只负责定位“这一节讲什么”，绝不把整节摘要、日期、工单号、报错名和三四个关键词串烧塞进标题**，确保在正文和 Zotero 左侧目录栏里都能一眼扫完、不折行、不截断：
+     - **文档主标题（`\studytitle`）**：中文建议 **10–18 字**（上限 ≤ 22 字；英文 4–9 词），简洁点题；范围、版本号、阶段演进与核心指标统一放到 `\studysubtitle`，绝不把副标题塞进主标题。
+     - **一级章节标题（`\section`）**：中文 **4–12 字**（上限 ≤ 14 字；英文 2–6 词）。
+     - **二级小节标题（`\subsection`）**：中文 **4–12 字**（上限 ≤ 15 字；英文 2–6 词），只聚焦单一主题。
+     - **三级标题（`\subsubsection`）**：中文 **4–10 字**。
+   - **四类绝对禁止的长标题反模式**：
+     - **严禁「冒号串烧体」**（❌ `进程内委派为什么撑不住：Moss V3 的路由抽象与 5/31 压测现场` → ✅ `进程内委派为什么撑不住`）
+     - **严禁「顿号多段罗列体」**（❌ `把状态交给数据库：Moss V5 AgentRun、Fencing 状态机与报告契约` → ✅ `把状态交给数据库`）
+     - **严禁把日期、工单号、长数字与报错名堆进标题**（❌ `07/30 血坑：HPA 缩容误杀与 SIGTERM 漏排空 AgentRunWorker` / `Wufan 的两记当头棒喝：77,581 条观测盲区与 g-7160081319 误判` → ✅ `HPA 缩容误杀与优雅排空` / `Wufan 的观测盲区`；日期、数字与工单号全部放进正文首句！）
+     - **严禁情绪化标题党词**：禁止在标题中写「血坑」「当头棒喝」「硬核」「全景深潜」「终极指南」，保持冷静克制的工程专论口吻。
+
 ---
 
 ## Narrative Logic & Editorial Discipline (Anthropic Engineering Playbook)
@@ -127,7 +139,7 @@ Pass options to `\usepackage[...]{print-study}`:
 ### Step 1: Confirm Language, Concrete Fact Inventory & Blueprint (Before Writing `.tex`)
 1. **Confirm Language Mode**: Default to **Chinese prose + Chinese SVG figures** (`\usepackage[study]{print-study}`). Switch **both prose and SVG figures** to **plain English** (`\usepackage[en,study]{print-study}`) **only** if the user explicitly requested `use english` / 英文版.
 2. **Inventory All Concrete Details**: List every hard fact, number, threshold, named system/tool/company, bug example, config/SQL, and failure mode from the source material—zero loss of concrete detail.
-3. **Structure the 6-Stage Arc**: Map the material into 3–5 clear sections (`\section`), progressing from mental model & problem escalation → why naive fixes fail → mechanism decomposition → unifying model → honest outcomes & distilled judgments.
+3. **Structure the 6-Stage Arc with Short, Scannable Headings**: Map the material into 3–5 clear sections (`\section`), progressing from mental model & problem escalation → why naive fixes fail → mechanism decomposition → unifying model → honest outcomes & distilled judgments. Keep `\studytitle` `<= 18–22` CJK chars (details go in `\studysubtitle`), and keep every `\section` / `\subsection` crisp (`4–12` CJK chars, zero `XX：A、B与C` colon-chains, zero dates/ticket IDs/numbers stuffed into headings).
 4. **Plan 2–4 Purposeful Visual-First Figures (Never Text-in-Boxes)**: For each key turning point, identify a **distinct visual-spatial angle** that prose cannot deliver linearly (magnitude/ratio bars, 2D trade-off space, traffic fork/bypass, isolation wall, dot-grid coverage gap, or aligned track divergence) and match it to [diagram-spec.md](./references/diagram-spec.md) / `diagram`. Do NOT design "summary cards" that merely repeat prose bullets inside rectangles.
 5. **Keep Prose Box-Free**: Do **not** wrap sections in colored boxes, KPI card strips, or shaded callouts in the default monograph style—let crisp serif prose, bold run-in lead sentences, clean editorial lists, and warm-stone diagrams carry the visual rhythm.
 
@@ -161,7 +173,7 @@ Always inspect **every** rendered `page-*.png` with `read_file`:
 2. **Concreteness & narrative logic**: Does the piece open with a real mental model and concrete stakes, explain why naive approaches fail, show real numbers/bugs, and close with testable principles?
 3. **Annotation clarity & warm-ivory harmony**: Warm ivory canvas (`#FAF9F5`), crisp warm-charcoal serif prose (`#141413`), restrained inline code chips (no blue patch clutter), gentle bold weight (never Black), and zero distracting boxes or cold-blue chrome.
 4. **Warm-stone diagram craft, Zero Redundant Header & True Visualization Gate**: Run the **Squint/Blur Test** on every figure—confirm its geometry alone (proportions, positions, forks, walls, dot density, alignment) communicates a distinct visual concept rather than prose stuffed into boxes. Confirm **zero redundant SVG top header bloat** (no `FIG XX` eyebrow, no subtitle summary sentence duplicating the `图 X` caption below; prefer headerless symmetric `#E8E6DC` mat or at most one crisp short headline). Also confirm rounded `#E8E6DC` outer mat (`rx="14"`) + `#FAFAF8` stage alignment, `<= 2` organic accents per figure, concise non-paragraph labels (`>= 10.2px`), zero clipping/overlaps, generous padding, and clean arrow routing.
-5. **Layout & pagination integrity**: No orphan headings, no awkward half-empty pages, no overfull lines, balanced CJK/Latin spacing, airy top margins (no top header rule), and clean quiet bottom footer (`short title` + `1/N`).
+5. **Layout, Heading Brevity & Pagination Integrity**: Confirm `\studytitle` and every `\section` / `\subsection` stay short and scannable in the PDF TOC sidebar (`4–12` CJK chars for headings, no colon-stuffed summary titles, no dates/ticket IDs/numbers crammed into headings). Also verify no orphan headings, no awkward half-empty pages, no overfull lines, balanced CJK/Latin spacing, airy top margins (no top header rule), and clean quiet bottom footer (`short title` + `1/N`).
 
 ### Step 6: Archive PDF & Native Sources to Zotero (`zmind` Provenance Loop)
 Always archive both the compiled PDF **and** its native LaTeX + SVG sources (`~/Zotero/mind-sources/`, indexed by `~/Zotero/mind-sources/index.json`) via `zmind` so future updates can edit the original `.tex` and `figures/*.svg` directly without rewriting from scratch:
