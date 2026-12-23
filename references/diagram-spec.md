@@ -6,7 +6,14 @@ Diagrams and charts in `print-study-pdf` are authored as **standalone vector SVG
 
 ## 1. Core Storytelling & Craft Principles
 
-1. **Every figure tells one clear story**: Never draw a generic architecture dump. Each diagram isolates a single tension, mechanism, failure mode, or empirical trajectory that prose alone cannot convey in 3 seconds.
+0. **True Visualization Over Text-in-Boxes (核心铁律：图是可视化的体现，不是文字的堆砌)**
+   - **Produce a concept from a distinct visual-spatial angle—never repackage prose into boxes.** Prose explains linearly; a diagram earns its place ONLY by encoding insight through **visual geometry**:
+     - *Position / 2D Space* (scatter, quadrant, trade-off frontier: e.g., organizational change vs. business value)
+     - *Magnitude / Proportion* (bar length, bubble area, width/split ratio: e.g., `80%` bypass vs. `20%` compute, `17×` cost compression)
+     - *Topology / Boundary / Containment* (traffic forks, bypass lanes, hard kernel walls, failure lollipops pinned to exact hops)
+     - *Alignment / Density / Nesting* (aligned parallel tracks exposing exact divergence, dot-grid islands vs. untested space, concentric timescale loops)
+   - **Pass the Squint / Blur Test**: Blur the figure's text. If you can no longer perceive the core thesis—only seeing 3–4 identical boxes full of text lines—it is **text stacking, NOT visualization**. Strip the text wall and redesign around visual structure; keep text strictly as short anchors + exact numbers.
+1. **Every figure tells one clear story**: Never draw a generic architecture dump or a boxed summary of the preceding section. Each diagram isolates a single tension, mechanism, proportion, failure mode, or empirical trajectory that prose alone cannot convey in 3 seconds.
 2. **Three-tier warm depth against the `#FAF9F5` PDF canvas**:
    - **Page canvas**: `#FAF9F5` (Anthropic Ivory Light)
    - **Outer figure mat**: **`#E8E6DC` with rounded corners (`rx="14"`)** — hosts the generous **top title band** (`15–16px` bold `#141413` centered or left-aligned cleanly in the mat, NOT cramped inside the white card).

@@ -15,7 +15,9 @@ description: >-
   ivory digital canvas (#FAF9F5), warm charcoal ink (#141413), subtle Anthropic
   Clay (#D97757) accents, generous reading margins (28mm L/R), zero noisy
   callout boxes or cold-blue chrome, and rounded warm-stone storytelling
-  diagrams following a 6-stage engineering-narrative arc.
+  diagrams following a 6-stage engineering-narrative arc—where every diagram is
+  true visual-spatial encoding producing a concept from another visual angle,
+  NEVER text-in-boxes or prose repackaged inside rectangles (图是可视化的体现，不是文字的堆砌，是另一个可视化的角度产出概念，不是把文字换一个方式表达).
 ---
 
 # Editorial Research & Engineering PDF (`print-study-pdf`)
@@ -45,11 +47,15 @@ Create **clean, calm, visually captivating A4 digital PDFs** modeled on **Anthro
    - Quiet warm-oatmeal surfaces (`#F5F4ED` / `#F0EEE6`) replace cold gray-blue for tables, code blocks, and inline code chips (`\codeinline` uses warm `#262624` ink on `#F0EEE6`—reserve `\codeinline` strictly for real commands/config keys/identifiers, not plain system names like `PathGuard` or `Landlock`, to avoid visual fragmentation).
    - Over 95% of every page stays serene warm ivory so the reader's own yellow/green/pink Zotero highlights, underlines, and hand-drawn boxes stand out effortlessly without glare.
 
-4. **Warm-Stone Editorial Storytelling Diagrams & Charts (Aligned to `working-with-ai`, Unified with `diagram`)**
-   - Every figure forms a crisp three-tier warm hierarchy against the `#FAF9F5` page: **rounded Warm Stone outer gallery mat (`#E8E6DC`, `rx="14"`)** hosting a spacious top title band (`#141413` bold title floating directly in the mat) above a **bright-warm rounded inner stage (`#FAFAF8`, `rx="12"`)**.
-   - Use **borderless soft tint bands** (`#F7EDE8` clay tint, `#E7EEF6` blue tint, `#EDF3EE` sage tint, `#F2F0E8` oatmeal) and whisper hairlines (`#D8D5CB`) instead of heavy nested borders or dark pill headers. Restrict each figure to **at most 2 organic accents + warm neutral grays**: **Anthropic Clay (`#D97757`)**, **Clear Cobalt Blue (`#3987E5`)**, **Muted Fig (`#C46686`)**, and **Warm Sage-Olive (`#5E8A6A` / `#788C5D`)**—no high-saturation purple pills or harsh blood-red banners. Keep minimum label size `>= 10.2px`.
-   - **Diagram labels match the PDF language**: concise, natural Chinese + standard English tech terms in default Chinese PDFs; short, simple, precise English in `[en]` PDFs (`use english`). Always carry concrete numbers, failure callouts, and direct value annotations—never abstract buzzwords.
-   - See [diagram-spec.md](./references/diagram-spec.md) (and the standalone `diagram` skill) for all **6 signature visual archetypes**: annotated pipelines with failure lollipops, two-tier context strip + annotated time-series charts, state-space dot-grid matrices, parallel tracks + diff zoom, nested feedback loops with dim-and-focus progression, and small-multiples sparklines / terracotta bar charts.
+4. **配图第一铁律：图是可视化的体现，不是文字的堆砌（Visual Perspective, NEVER Text-in-Boxes）**
+   - **从另一个可视化角度产出概念，绝不是把正文文字换个框再表达一遍**：文字负责线性推导与因果论证，图必须用**空间与几何编码**提供正文文字给不了的直觉视角——包括**二维坐标/象限位置**（如变更深度 vs. 业务价值）、**尺度与比例**（柱长/气泡面积/分流占比，如 `80%` 轻轨旁路 vs. `20%` 重算、`17×` 月费压缩）、**拓扑与硬边界**（分叉、隔离墙、层级包含、挂在具体链路节点上的故障棒棒糖）、**纵向对齐差分**（平行轨一眼看出首次分叉点）、**密度与盲区**（点阵覆盖岛 vs. 漏测空间）或**嵌套多时间尺度环**。
+   - **严禁「文字套壳 / PPT 框墙」反模式**：禁止把正文里的三四段话或几条 bullet 直接塞进三列等宽矩形卡片里当成“配图”——如果读者仍要逐行把框里的句子从头读到尾才能明白结论，那只是“加了边框的文字排版”，不是可视化，必须推翻重画（或者干脆用正文/表格，绝不凑数画框墙）。
+   - **眯眼去字检验（Squint / Blur Test）**：把图里的字模糊掉或直接拿掉，仅凭形状、大小、位置、边界墙、颜色对比和箭头走向，2 秒内是否仍能看懂核心论点？如果模糊后只剩“几个一样大的方块堆满灰字”，判定不合格，立刻改用真正的视觉编码重构。
+   - **图内文字只做锚点，不做段落**：节点只保留极短锚点词（2–6 字）+ 硬数字/单位（如 `347 ms`、`80%`、`14–17×`），单张小卡禁止堆 3–4 行完整解释句；因果解释交给正文和图注。
+   - **Anthropic `working-with-ai` 暖石画廊规范（与 `diagram` 统一）**：
+     - 与 `#FAF9F5` 纸底形成三层暖调层次：**圆角暖石外衬 `#E8E6DC`（`rx="14"`）**（顶部留足空间居中浮排大标题 `#141413`）→ **清透暖白圆角内舞台 `#FAFAF8`（`rx="12"`）** → **无描边浅色带**（`#F7EDE8` / `#E7EEF6` / `#EDF3EE` / `#F2F0E8`）与发丝线（`#D8D5CB`）。
+     - **单图 `≤ 2` 个有机强调色 + 暖灰阶**：Anthropic 陶土橘 `#D97757`、钴蓝 `#3987E5`、无花果/柔陶红 `#C46686`/`#C45746`、鼠尾草绿 `#5E8A6A`；禁用高饱和亮紫胶囊和重底血红药丸；图内最小字号 `≥ 10.2px`。
+     - **图内语言与 PDF 正文一致**（默认中文 + 标准英文技术词；仅 `use english` 时全英文）。6 类视觉原型详见 [diagram-spec.md](./references/diagram-spec.md) 与 `diagram` skill。
 
 ---
 
@@ -117,7 +123,7 @@ Pass options to `\usepackage[...]{print-study}`:
 1. **Confirm Language Mode**: Default to **Chinese prose + Chinese SVG figures** (`\usepackage[study]{print-study}`). Switch **both prose and SVG figures** to **plain English** (`\usepackage[en,study]{print-study}`) **only** if the user explicitly requested `use english` / 英文版.
 2. **Inventory All Concrete Details**: List every hard fact, number, threshold, named system/tool/company, bug example, config/SQL, and failure mode from the source material—zero loss of concrete detail.
 3. **Structure the 6-Stage Arc**: Map the material into 3–5 clear sections (`\section`), progressing from mental model & problem escalation → why naive fixes fail → mechanism decomposition → unifying model → honest outcomes & distilled judgments.
-4. **Plan 2–4 Purposeful Warm-Stone Figures**: Match each key turning point to one of the 6 archetypes in [diagram-spec.md](./references/diagram-spec.md) / `diagram`.
+4. **Plan 2–4 Purposeful Visual-First Figures (Never Text-in-Boxes)**: For each key turning point, identify a **distinct visual-spatial angle** that prose cannot deliver linearly (magnitude/ratio bars, 2D trade-off space, traffic fork/bypass, isolation wall, dot-grid coverage gap, or aligned track divergence) and match it to [diagram-spec.md](./references/diagram-spec.md) / `diagram`. Do NOT design "summary cards" that merely repeat prose bullets inside rectangles.
 5. **Keep Prose Box-Free**: Do **not** wrap sections in colored boxes, KPI card strips, or shaded callouts in the default monograph style—let crisp serif prose, bold run-in lead sentences, clean editorial lists, and warm-stone diagrams carry the visual rhythm.
 
 ### Step 2: Author Warm-Stone SVG Diagrams & Charts (Same Language as PDF)
@@ -149,7 +155,7 @@ Always inspect **every** rendered `page-*.png` with `read_file`:
    - Explicit `use english` (`[en]`): confirm zero stray Chinese characters in both prose and SVGs, AND plain, simple, accurate English throughout.
 2. **Concreteness & narrative logic**: Does the piece open with a real mental model and concrete stakes, explain why naive approaches fail, show real numbers/bugs, and close with testable principles?
 3. **Annotation clarity & warm-ivory harmony**: Warm ivory canvas (`#FAF9F5`), crisp warm-charcoal serif prose (`#141413`), restrained inline code chips (no blue patch clutter), gentle bold weight (never Black), and zero distracting boxes or cold-blue chrome.
-4. **Warm-stone diagram craft**: Confirm rounded `#E8E6DC` outer mat (`rx="14"`) with floating top title + bright-warm `#FAFAF8` stage alignment, <= 2 organic accents per figure, zero clipped or overlapping labels (`>= 10.2px`), generous internal padding, and clean arrow routing.
+4. **Warm-stone diagram craft & True Visualization Gate**: Run the **Squint/Blur Test** on every figure—confirm its geometry alone (proportions, positions, forks, walls, dot density, alignment) communicates a distinct visual concept rather than prose stuffed into boxes. Also confirm rounded `#E8E6DC` outer mat (`rx="14"`) with floating top title + bright-warm `#FAFAF8` stage alignment, `<= 2` organic accents per figure, concise non-paragraph labels (`>= 10.2px`), zero clipping/overlaps, generous padding, and clean arrow routing.
 5. **Layout & pagination integrity**: No orphan headings, no awkward half-empty pages, no overfull lines, balanced CJK/Latin spacing, airy top margins (no top header rule), and clean quiet bottom footer (`short title` + `1/N`).
 
 ### Step 6: Archive PDF & Native Sources to Zotero (`zmind` Provenance Loop)

@@ -40,7 +40,8 @@ An [Agent Skill](https://agentskills.io/) that generates **clean, publication-gr
   - Switches both prose and SVG diagrams to **plain, direct, easy-to-read English** (exact technical terms + everyday verbs) only when explicitly requested (`use english` → `\usepackage[en,study]{print-study}`).
 - **Built for Active Digital Reading & Annotation**:
   - Warm Ivory digital canvas (`#FAF9F5`, modeled on Anthropic Research's `working-with-ai`, with `[white]`/`[print]` opt-in), warm charcoal ink (`#141413`), generous reading margins (`28mm` L/R), zero heavy dark banners, zero cold-blue chrome, and zero noisy callout boxes—so the reader's own highlights, underlines, and drawn boxes in Zotero / PDF readers stand out effortlessly.
-- **Warm-Stone Storytelling Diagrams & Charts (Unified with `diagram`)**:
+- **Warm-Stone Storytelling Diagrams & Charts (True Visualization, Unified with `diagram`)**:
+  - **Visual perspective, never text-in-boxes**: every diagram encodes insight through geometry, proportion, coordinates, topology, boundaries, alignment, or density—producing a concept from a distinct visual angle rather than repackaging prose into rectangular cards.
   - Rounded Warm Stone outer gallery mat (`#E8E6DC`, `rx="14"`) with spacious top title band framing a bright-warm inner stage (`#FAFAF8`, `rx="12"`), borderless soft tint bands (`#F7EDE8`, `#E7EEF6`, `#EDF3EE`), and at most 2 restrained organic accents per figure (Anthropic Clay `#D97757`, Cobalt Blue `#3987E5`, Muted Fig `#C46686`, Warm Sage-Olive `#5E8A6A`).
   - Covers all **6 storytelling archetypes** in [`references/diagram-spec.md`](./references/diagram-spec.md) and [`HelloAnner/diagram`](https://github.com/HelloAnner/diagram).
 - **Engineering-Narrative Playbook & Anti-Fluff Discipline**:
