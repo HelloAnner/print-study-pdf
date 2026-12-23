@@ -73,6 +73,9 @@ Create **clean, calm, visually captivating A4 digital PDFs** modeled on **Anthro
      - **严禁「顿号多段罗列体」**（❌ `把状态交给数据库：Moss V5 AgentRun、Fencing 状态机与报告契约` → ✅ `把状态交给数据库`）
      - **严禁把日期、工单号、长数字与报错名堆进标题**（❌ `07/30 血坑：HPA 缩容误杀与 SIGTERM 漏排空 AgentRunWorker` / `Wufan 的两记当头棒喝：77,581 条观测盲区与 g-7160081319 误判` → ✅ `HPA 缩容误杀与优雅排空` / `Wufan 的观测盲区`；日期、数字与工单号全部放进正文首句！）
      - **严禁情绪化标题党词**：禁止在标题中写「血坑」「当头棒喝」「硬核」「全景深潜」「终极指南」，保持冷静克制的工程专论口吻。
+   - **PDF 文件名与 Zotero 标题必须带不可变创建日期前缀（`YYYY-MM-DD `）**：
+     - 输出 PDF 文件名与入库 Zotero 的 `--title` **统一加首次创建日期前缀**，格式：`YYYY-MM-DD <简洁标题>.pdf`（例如 `2026-12-23 企业级 Agent 沙箱的三代演进.pdf`）；正文封面大标题 `\studytitle` 仍保持干净无日期（眉标与页脚已有日期）。
+     - **后续修订 / 覆盖更新时严禁修改这个日期前缀**：该前缀永久表示文档的**首次创建日期**，后续无论哪天修订都必须沿用原创建日期（如需记录最近更新时间，仅在正文 `\studymeta` 中补充 `创建：2026-12-23 · 更新：2026-12-28`）。
 
 6. **顶部核心结论区（`leadbox`）铁律：简短分段、直给核心结论与观点（Crisp Multi-Paragraph Takeaway — Never a Wall of Text or Syllabus）**
    - **严控总长度**：总字数控制在 **70–130 中文字符（约 4–6 行）**，最多不超过 7 行；绝不写成十几行、三四百字的密集大段文字墙。
@@ -166,12 +169,12 @@ Follow `diagram` and [diagram-spec.md](./references/diagram-spec.md):
 - Keep working `.tex` and `.svg` files in a temporary directory (e.g., `/tmp/print-study-<slug>/`) unless the user asks to save sources in the workspace.
 
 ### Step 4: Compile & Export Color Previews
-Verify the toolchain on a new host if needed (`python3 <skill-dir>/scripts/build_pdf.py --check-env`), then build and export PNGs:
+Verify the toolchain on a new host if needed (`python3 <skill-dir>/scripts/build_pdf.py --check-env`), then build and export PNGs (**always prefix the output PDF filename with the document's creation date `YYYY-MM-DD `**, and **never change that creation date on later revisions**):
 
 ```bash
 python3 <skill-dir>/scripts/build_pdf.py \
   /tmp/print-study-<slug>/monograph.tex \
-  -o "./<semantic-name>.pdf" \
+  -o "./YYYY-MM-DD <concise-title>.pdf" \
   --preview-dir /tmp/print-study-qa
 ```
 
@@ -189,30 +192,30 @@ Always inspect **every** rendered `page-*.png` with `read_file`:
    - **Page hygiene**: verify no orphan headings, no awkward half-empty pages, no overfull lines, balanced CJK/Latin spacing, airy top margins (no top header rule), and clean quiet bottom footer (`short title` + `1/N`).
 
 ### Step 6: Archive PDF & Native Sources to Zotero (`zmind` Provenance Loop)
-Always archive both the compiled PDF **and** its native LaTeX + SVG sources (`~/Zotero/mind-sources/`, indexed by `~/Zotero/mind-sources/index.json`) via `zmind` so future updates can edit the original `.tex` and `figures/*.svg` directly without rewriting from scratch:
+Always archive both the compiled PDF **and** its native LaTeX + SVG sources (`~/Zotero/mind-sources/`, indexed by `~/Zotero/mind-sources/index.json`) via `zmind` so future updates can edit the original `.tex` and `figures/*.svg` directly without rewriting from scratch. Both the PDF filename and `--title` **must carry the immutable creation-date prefix `YYYY-MM-DD `** (e.g., `2026-12-23 企业级 Agent 沙箱的三代演进`):
 
 ```bash
 # On the Zotero host (1001): import PDF and archive native .tex + figures/*.svg in one command
-zmind item import "./<semantic-name>.pdf" \
+zmind item import "./YYYY-MM-DD <concise-title>.pdf" \
   --collection "<target-collection>" \
-  --title "<document-title>" \
+  --title "YYYY-MM-DD <concise-title>" \
   --source-dir "/tmp/print-study-<slug>"
 
 # On a remote build machine (e.g. 1002/1003 -> 1001 over SSH):
 # MUST transfer BOTH the compiled PDF and its native .tex + figures/*.svg directory together!
 scp -r /tmp/print-study-<slug> 1001:/tmp/pdf-incoming-<slug>
-scp "./<semantic-name>.pdf" "1001:/tmp/pdf-incoming-<slug>/<semantic-name>.pdf"
-ssh 1001 '~/bin/zmind item import "/tmp/pdf-incoming-<slug>/<semantic-name>.pdf" \
+scp "./YYYY-MM-DD <concise-title>.pdf" "1001:/tmp/pdf-incoming-<slug>/YYYY-MM-DD <concise-title>.pdf"
+ssh 1001 '~/bin/zmind item import "/tmp/pdf-incoming-<slug>/YYYY-MM-DD <concise-title>.pdf" \
   --collection "<target-collection>" \
-  --title "<document-title>" \
+  --title "YYYY-MM-DD <concise-title>" \
   --source-dir "/tmp/pdf-incoming-<slug>" && rm -rf "/tmp/pdf-incoming-<slug>"'
 ```
 
-When asked to **update or revise an existing PDF** in Zotero (**default: overwrite/replace cleanly without `v2`/`v3` suffix + preserve annotations**):
+When asked to **update or revise an existing PDF** in Zotero (**default: overwrite/replace cleanly without `v2`/`v3` suffix + keep original creation-date prefix immutable + preserve annotations**):
 1. **Check provenance & export annotations first** (`zmind source get [key]` and `zmind --json ann list <key>`, or over SSH on `1001`) to locate native `.tex` + `figures/*.svg` and record all user highlights/boxes/notes to preserve.
 2. **Fork / pull native sources**:
    - Local (`1001`): `zmind source fork [key]` copies the original `.tex` + `figures/*.svg` into a fresh work directory.
    - Remote (`1002`/`1003`): pull `absSourceDir` from `1001` via `scp -r "1001:<absSourceDir>" /tmp/print-study-rev-<slug>/` and edit locally before recompiling.
-3. **Edit incrementally, recompile with the original clean filename/title (no `v2`/`v3`), visual-QA, import, migrate annotations, and replace**: import with `--based-on <oldKey>` + `--source-dir <workDir>` using the **same clean title**, recreate all preserved user annotations/highlights in their exact original type, color, and recomputed PDF coordinates, verify via `zmind --json ann list <newKey>`, check and migrate any knowledge-graph edges (`zmind --json graph get <oldKey>` → `zmind graph add` onto `<newKey>`, see `zotero` skill `references/GRAPH.md`), and then remove the old superseded Zotero item (`zmind item delete <oldKey>`).
+3. **Edit incrementally, keep the original `YYYY-MM-DD ` creation-date prefix untouched, recompile without `v2`/`v3`, visual-QA, import, migrate annotations, and replace**: NEVER change the original `YYYY-MM-DD ` creation date in the filename or Zotero `--title` to today's update date (only note `更新：YYYY-MM-DD` inside `\studymeta` if helpful). Import with `--based-on <oldKey>` + `--source-dir <workDir>` using the **exact original title & creation-date prefix**, recreate all preserved user annotations/highlights in their exact original type, color, and recomputed PDF coordinates, verify via `zmind --json ann list <newKey>`, check and migrate any knowledge-graph edges (`zmind --json graph get <oldKey>` → `zmind graph add` onto `<newKey>`, see `zotero` skill `references/GRAPH.md`), and then remove the old superseded Zotero item (`zmind item delete <oldKey>`).
 
 When creating or revising any PDF that builds on, cites, supports, or contradicts existing Zotero items, also query `zmind --json graph get <key>` for full context before drafting and register the new typed relationships via `zmind graph add <sourceKey> <targetKey> --type <cat> --label "<reason>"` (see `zotero` skill `references/GRAPH.md`).

@@ -31,6 +31,7 @@ Run `python3 scripts/build_pdf.py --check-env` to inspect font resolution on you
 ```
 
 - **Masthead**: Left-aligned quiet Anthropic Clay (`#C6613F`) eyebrow, bold `21pt` warm-charcoal (`#141413`) title (**keep concise: 10–18 CJK chars / 4–9 English words; put scope, version ranges & metrics in `\studysubtitle`, never cram them into `\studytitle`**), calm secondary subtitle (`#3D3D3A`), muted metadata line (`#73726C`), and a single whisper-clean `0.6pt` warm-stone hairline (`#DEDCD1`). Zero blue bars or dark banner blocks.
+- **Immutable Creation-Date Prefix (`YYYY-MM-DD `)**: Prefix every generated PDF filename and Zotero `--title` with its **initial creation date** (`2026-12-23 企业级 Agent 沙箱的三代演进.pdf`). When revising the PDF later, **never modify that creation-date prefix**—record the revision date inside `\studymeta` (`创建：2026-12-23 · 更新：2026-12-28`) instead.
 - **Top Margin (Pages 2..N)**: Completely clean and unobstructed (zero top hairline or running header text) for generous editorial breathing room.
 - **Footer (Pages 2..N)**: Left = `\studyshorttitle` (`#87867F`); Right = minimal `1/N` page counter (`#73726C`). Page 1 shows only the right-aligned page counter.
 
