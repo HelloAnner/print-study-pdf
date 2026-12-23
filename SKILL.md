@@ -74,6 +74,16 @@ Create **clean, calm, visually captivating A4 digital PDFs** modeled on **Anthro
      - **严禁把日期、工单号、长数字与报错名堆进标题**（❌ `07/30 血坑：HPA 缩容误杀与 SIGTERM 漏排空 AgentRunWorker` / `Wufan 的两记当头棒喝：77,581 条观测盲区与 g-7160081319 误判` → ✅ `HPA 缩容误杀与优雅排空` / `Wufan 的观测盲区`；日期、数字与工单号全部放进正文首句！）
      - **严禁情绪化标题党词**：禁止在标题中写「血坑」「当头棒喝」「硬核」「全景深潜」「终极指南」，保持冷静克制的工程专论口吻。
 
+6. **顶部核心结论区（`leadbox`）铁律：简短分段、直给核心结论与观点（Crisp Multi-Paragraph Takeaway — Never a Wall of Text or Syllabus）**
+   - **严控总长度**：总字数控制在 **70–130 中文字符（约 4–6 行）**，最多不超过 7 行；绝不写成十几行、三四百字的密集大段文字墙。
+   - **必须拆成 2–3 个极短段落（每段 1–2 句、1–2 行），易于 5 秒扫读**：
+     - 第 1 短段：**核心结论 / 中心观点**——一句话直接定调（可用简短粗体词眼提亮，如 `\textbf{核心结论：}...`）；
+     - 第 2 短段：**关键机制与硬结果**——用 1–2 句锚定最硬的数据或架构取舍；
+     - 第 3 短段（可选）：**底线判断 / 适用边界**——1 句点明不可突破的红线或适用条件。
+   - **两类绝对禁止塞进 `leadbox` 的冗余内容**：
+     - **严禁泛泛背景铺垫**（❌「大模型本身只能生成文本，真正让数字员工干活的是工具层……」——常识铺垫留给正文或直接删掉）；
+     - **严禁写成目录流水账**（❌「本文系统定义……全篇自顶向下依次回答十个核心问题：A；B；C；……；以及 J」——严禁在 `leadbox` 里用分号串烧章节提纲！读者需要的是**结论和观点**，不是“本文即将介绍什么”）。
+
 ---
 
 ## Narrative Logic & Editorial Discipline (Anthropic Engineering Playbook)
@@ -173,7 +183,10 @@ Always inspect **every** rendered `page-*.png` with `read_file`:
 2. **Concreteness & narrative logic**: Does the piece open with a real mental model and concrete stakes, explain why naive approaches fail, show real numbers/bugs, and close with testable principles?
 3. **Annotation clarity & warm-ivory harmony**: Warm ivory canvas (`#FAF9F5`), crisp warm-charcoal serif prose (`#141413`), restrained inline code chips (no blue patch clutter), gentle bold weight (never Black), and zero distracting boxes or cold-blue chrome.
 4. **Warm-stone diagram craft, Zero Redundant Header & True Visualization Gate**: Run the **Squint/Blur Test** on every figure—confirm its geometry alone (proportions, positions, forks, walls, dot density, alignment) communicates a distinct visual concept rather than prose stuffed into boxes. Confirm **zero redundant SVG top header bloat** (no `FIG XX` eyebrow, no subtitle summary sentence duplicating the `图 X` caption below; prefer headerless symmetric `#E8E6DC` mat or at most one crisp short headline). Also confirm rounded `#E8E6DC` outer mat (`rx="14"`) + `#FAFAF8` stage alignment, `<= 2` organic accents per figure, concise non-paragraph labels (`>= 10.2px`), zero clipping/overlaps, generous padding, and clean arrow routing.
-5. **Layout, Heading Brevity & Pagination Integrity**: Confirm `\studytitle` and every `\section` / `\subsection` stay short and scannable in the PDF TOC sidebar (`4–12` CJK chars for headings, no colon-stuffed summary titles, no dates/ticket IDs/numbers crammed into headings). Also verify no orphan headings, no awkward half-empty pages, no overfull lines, balanced CJK/Latin spacing, airy top margins (no top header rule), and clean quiet bottom footer (`short title` + `1/N`).
+5. **Layout, Leadbox Brevity, Heading Brevity & Pagination Integrity**:
+   - **Opening `leadbox` check**: confirm it is **2–3 short, airy paragraphs (~4–6 lines total, 70–130 CJK chars)** stating crisp conclusions and viewpoints—NEVER a 10+ line wall of text, generic background preamble, or semicolon-stuffed "this doc covers 10 topics" syllabus.
+   - **Heading & TOC check**: confirm `\studytitle` and every `\section` / `\subsection` stay short and scannable in the PDF TOC sidebar (`4–12` CJK chars for headings, no colon-stuffed summary titles, no dates/ticket IDs/numbers crammed into headings).
+   - **Page hygiene**: verify no orphan headings, no awkward half-empty pages, no overfull lines, balanced CJK/Latin spacing, airy top margins (no top header rule), and clean quiet bottom footer (`short title` + `1/N`).
 
 ### Step 6: Archive PDF & Native Sources to Zotero (`zmind` Provenance Loop)
 Always archive both the compiled PDF **and** its native LaTeX + SVG sources (`~/Zotero/mind-sources/`, indexed by `~/Zotero/mind-sources/index.json`) via `zmind` so future updates can edit the original `.tex` and `figures/*.svg` directly without rewriting from scratch:

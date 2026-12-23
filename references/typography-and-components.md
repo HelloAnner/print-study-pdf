@@ -40,11 +40,15 @@ Run `python3 scripts/build_pdf.py --check-env` to inspect font resolution on you
 
 Keep body pages serene warm ivory (`#FAF9F5`), airy, and free of noisy callout boxes. Build flagship monographs using these clean primitives:
 
-### 3.1 Opening Lead Abstract (`leadbox`)
-Seamless warm-ivory opening scope statement (keep to 3–4 crisp lines) with a quiet `1.8pt` Anthropic Clay (`#D97757`) vertical left rule:
+### 3.1 Opening Lead Abstract (`leadbox`) — Short, Multi-Paragraph Core Verdict
+Seamless warm-ivory opening conclusion with a quiet `1.8pt` Anthropic Clay (`#D97757`) vertical left rule. **Strict discipline**: keep total length to **70–130 CJK chars (~4–6 lines)** split into **2–3 crisp micro-paragraphs (1–2 lines each)** so the reader grasps the core conclusion and viewpoint in 5 seconds. **Never** write generic background preambles or semicolon-chained chapter catalogs (`本文依次回答十个问题：A；B；C……`).
 ```latex
 \begin{leadbox}
-拆解高并发写入下 InnoDB 的 B+Tree 页布局与锁边界——靠游标翻页、覆盖索引和 RC 隔离级别，把 5\,ms 无锁查询占比从 24\% 拉到 99.6\%。
+\textbf{核心结论：}高并发写入下 InnoDB 抖动的根因不是磁盘瓶颈，而是深分页回表与 RR 间隙锁叠加放大了热点冲突。
+
+通过游标翻页、覆盖索引与 RC 隔离级别三项改动，线上 5\,ms 无锁查询占比从 24\% 提升至 99.6\%，死锁告警归零。
+
+\textbf{适用边界：}强依赖幻读防护的对账批处理仍保留 RR，读写链路严格按事务语义分流。
 \end{leadbox}
 ```
 
