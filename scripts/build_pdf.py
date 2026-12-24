@@ -14,6 +14,8 @@ Build pipeline for print-study-pdf skill (digital-first editorial A4 PDFs):
 from __future__ import annotations
 
 import argparse
+import dataclasses
+import json
 import os
 import platform
 import shutil
@@ -22,9 +24,13 @@ import sys
 import tempfile
 from pathlib import Path
 
-
-SKILL_ROOT = Path(__file__).resolve().parent.parent
+SCRIPT_DIR = Path(__file__).resolve().parent
+SKILL_ROOT = SCRIPT_DIR.parent
 TEMPLATES_DIR = SKILL_ROOT / "templates"
+
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+import lint_monograph  # noqa: E402
 
 
 def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = None) -> None:
@@ -404,9 +410,19 @@ def main() -> None:
     )
     parser.add_argument(
         "--preview-dir",
-        help="Optional directory to export per-page color PNGs for visual QA",
+        help="Optional directory to export per-page color PNGs and qa-manifest.json for visual QA",
     )
     parser.add_argument("--dpi", type=int, default=150, help="Preview PNG DPI (default: 150)")
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Hard quality gate: abort build before LaTeX compilation if lint_monograph finds any ERROR",
+    )
+    parser.add_argument(
+        "--skip-lint",
+        action="store_true",
+        help="Skip static source/SVG lint gate (for quick scratch tests only)",
+    )
     args = parser.parse_args()
 
     if args.check_env:
@@ -420,29 +436,73 @@ def main() -> None:
         print(f"[ERROR] File not found: {tex_path}", file=sys.stderr)
         sys.exit(1)
 
-    convert_svgs(tex_path.parent)
+    if args.output:
+        dest = Path(args.output).expanduser().resolve()
+        if dest.is_dir() or str(args.output).endswith(("/", "\\")):
+            dest.mkdir(parents=True, exist_ok=True)
+            dest = dest / tex_path.with_suffix(".pdf").name
+        else:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+    else:
+        dest = Path.cwd() / tex_path.with_suffix(".pdf").name
 
+    # Stage 1: Static Quality-Gate Lint (.tex + figures/*.svg + output filename)
+    lint_issues: list[lint_monograph.Issue] = []
+    if not args.skip_lint:
+        lint_issues = lint_monograph.lint_project(tex_path, output_pdf=dest)
+        errors = [i for i in lint_issues if i.severity == "ERROR"]
+        warns = [i for i in lint_issues if i.severity == "WARN"]
+        print(f"[Stage 1 · Quality Gate] {len(errors)} error(s), {len(warns)} warning(s)")
+        for issue in lint_issues:
+            stream = sys.stderr if issue.severity == "ERROR" else sys.stdout
+            print(f"  [{issue.severity}] ({issue.code}) {issue.file}: {issue.message}", file=stream)
+        if args.strict and errors:
+            print(
+                "[BLOCKED] Build stopped by --strict quality gate. Fix all [ERROR] items above and re-run.",
+                file=sys.stderr,
+            )
+            sys.exit(2)
+
+    # Stage 2: Convert SVG figures -> lossless vector PDF
+    converted_svgs = convert_svgs(tex_path.parent)
+
+    # Stage 3: Compile LaTeX -> A4 PDF
     with tempfile.TemporaryDirectory(prefix="print-study-build-") as tmp:
         compiled_pdf = compile_tex(tex_path, Path(tmp))
-
-        if args.output:
-            dest = Path(args.output).expanduser().resolve()
-            if dest.is_dir() or str(args.output).endswith(("/", "\\")):
-                dest.mkdir(parents=True, exist_ok=True)
-                dest = dest / compiled_pdf.name
-            else:
-                dest.parent.mkdir(parents=True, exist_ok=True)
-        else:
-            dest = Path.cwd() / compiled_pdf.name
-
         shutil.copy2(compiled_pdf, dest)
         print(f"[OK] PDF generated: {dest}")
 
+        # Stage 4: Render per-page previews + emit qa-manifest.json for independent Stage 5 QA
         if args.preview_dir:
             pdir = Path(args.preview_dir).expanduser().resolve()
             pages = render_preview(dest, pdir, dpi=args.dpi)
+            # Sort naturally (page-1, page-2, ..., page-10)
+            pages.sort(key=lambda p: int(p.stem.split("-")[-1]) if p.stem.split("-")[-1].isdigit() else 0)
             for p in pages:
                 print(f"  [Preview PNG] {p}")
+
+            manifest_path = pdir / "qa-manifest.json"
+            manifest = {
+                "pdf": str(dest),
+                "tex": str(tex_path),
+                "svgs": [str(p.with_suffix(".svg")) for p in converted_svgs],
+                "pages": [str(p) for p in pages],
+                "page_count": len(pages),
+                "lint": {
+                    "errors": sum(1 for i in lint_issues if i.severity == "ERROR"),
+                    "warnings": sum(1 for i in lint_issues if i.severity == "WARN"),
+                    "issues": [dataclasses.asdict(i) for i in lint_issues],
+                },
+                "stage5_review_checklist": [
+                    "Final De-AI Prose Check: zero 3/4-char slogan bullets, zero cheap brain/toolbox metaphors, zero coaching preambles, zero AI cliches.",
+                    "Squint/Blur Visualization Test: every figure encodes meaning spatially (proportion, coordinates, topology, walls, alignment, density), NEVER text-in-boxes.",
+                    "Zero Redundant SVG Header: no FIG XX eyebrows or subtitle sentences duplicating LaTeX captions below.",
+                    "Leadbox & Heading Brevity: leadbox is 2-3 short airy paragraphs (4-6 lines); title/headings are crisp and TOC-scannable.",
+                    "Visual Layout Hygiene: zero clipped/overlapping labels, balanced warm-ivory pages (#FAF9F5), clean pagination (no orphan headings or 3-line trailing pages).",
+                ],
+            }
+            manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+            print(f"  [QA Manifest] {manifest_path}")
 
         run_pdf_preflight(dest)
 

@@ -35,7 +35,13 @@ Create **clean, calm, visually captivating A4 digital PDFs** modeled on **Anthro
      - In `[en]` mode, **both the PDF prose and all SVG diagrams** are pure English (zero Chinese anywhere) and default to **plain, direct, easy-to-read English**: keep technical terms exact while using common everyday verbs (`use`, `fix`, `cause`, `split`, `drop`, `check`, `show`—never ornate GRE words like `utilize`, `remediate`, `precipitate`, `bifurcate`, `elucidate`) and short active sentences (~12–22 words).
 
 2. **Chinese Prose Anti-AI-Flavor & Anti-Translationese Gate (中文去 AI 味、去翻译腔铁律)**
-   - **Zero AI-flavor filler**: Never write「综上所述」「总而言之」「值得注意的是」「不仅如此」「此外，需要强调的是」「显而易见」「从本质上讲」「犹如一把双刃剑」「在当今快速发展的……背景下」「让我们深入探讨」「不可或缺」「赋能」「抓手」「闭环」「打通」「全面提升」「显著优化」「核心引擎」.
+   - **Zero AI-flavor clichés**: Never write「综上所述」「总而言之」「值得注意的是」「不仅如此」「此外，需要强调的是」「显而易见」「从本质上讲」「犹如一把双刃剑」「在当今快速发展的……背景下」「让我们深入探讨」「不可或缺」「赋能」「抓手」「闭环」「打通」「全面提升」「显著优化」「核心引擎」.
+   - **严禁五类“味最冲”的中文大模型套路（必查必删）**：
+     - **严禁三字/四字打油诗口诀排比**：如「怎么接 / 怎么控 / 怎么兜 / 怎么落」「定规矩 / 管准入 / 控数据 / 兜异常」「建机制 / 补短板 / 兜底线」——直接写具体工程名词或职责（如「契约与 Schema 校验」「权限与风险裁决」），绝不为了押韵工整硬凑三字口诀。
+     - **严禁「口诀（括号再解释）：」机械列表模板**：禁止每一条 bullet 都写成 `定规矩（契约与 Schema）：...` / `管准入（身份、权限与风险）：...` 这种括号复述壳。
+     - **严禁廉价科普拟人比喻**：禁止「如果把大模型比作大脑、把业务系统比作工具间/手脚、把某层比作桥梁/守门员/总控台」这类科普腔，直接说清真实架构边界与调用链路。
+     - **严禁教练式导读废话与章节剧透**：禁止「在正式展开技术细节之前，先用最直白的话说明……」「第 1–4 章解决……第 5–6 章解决……」「接下来从四个维度拆解……」，删掉全部铺垫直接进正题。
+     - **严禁滥用「不是 X，而是 Y」抬语气假对比**：除非在纠正真实工程误解，否则直接正面说明系统做什么。
    - **Zero translationese (严禁翻译腔)**:
      - Cut English-syntax calques: no「当……的时候」「通过……的方式」「被……所……」「进行了一个……的操作」「提供了……的能力」「具有……的特性」「做出……的决定」「作为一个……」「这导致了……的发生」「在……方面表现出……」.
      - Cut stacked「的」chains (e.g.,「基于……的用于……的……机制」)—break them into two crisp clauses with concrete verbs.
@@ -121,7 +127,8 @@ Every generated PDF must read like a **real senior engineer's monograph or first
 - Starter `.tex` skeletons:
   - Default Chinese: [document-template.tex](./templates/document-template.tex) (`[study]`)
   - Explicit English (`use english`): [document-template-en.tex](./templates/document-template-en.tex) (`[en,study]`)
-- Build & visual-QA script: [build_pdf.py](./scripts/build_pdf.py)
+- Build & visual-QA pipeline: [build_pdf.py](./scripts/build_pdf.py) (`--strict` hard gate + `qa-manifest.json`)
+- Static quality-gate linter: [lint_monograph.py](./scripts/lint_monograph.py) (checks `.tex`, `figures/*.svg`, filename prefix, headings, leadbox, AI-flavor patterns)
 - Warm-stone diagram & chart spec: [diagram-spec.md](./references/diagram-spec.md)
 - Component & typography reference: [typography-and-components.md](./references/typography-and-components.md)
 - Reference examples:
@@ -145,53 +152,61 @@ Pass options to `\usepackage[...]{print-study}`:
 
 ---
 
-## End-to-End Workflow
+## Deterministic 6-Stage Quality-Gated Pipeline (端到端质量门禁流水线)
 
-> **Composable workflow:** Pair with `tech-narrative` (for causal structure & concrete substance) and `diagram` (for unified Warm-Stone SVG/PNG diagrams and charts) before typesetting the final editorial A4 PDF below.
+> **Composable pipeline:** `tech-narrative` (facts & narrative) + `diagram` (true visual SVG) + `humanizer-zh` (final de-AI pass) → `lint_monograph.py` + `build_pdf.py --strict` (automated hard gate) → **Independent Stage-5 Review** → `zmind` archival. **Never skip a gate.**
 
-### Step 1: Confirm Language, Concrete Fact Inventory & Blueprint (Before Writing `.tex`)
-1. **Confirm Language Mode**: Default to **Chinese prose + Chinese SVG figures** (`\usepackage[study]{print-study}`). Switch **both prose and SVG figures** to **plain English** (`\usepackage[en,study]{print-study}`) **only** if the user explicitly requested `use english` / 英文版.
-2. **Inventory All Concrete Details**: List every hard fact, number, threshold, named system/tool/company, bug example, config/SQL, and failure mode from the source material—zero loss of concrete detail.
-3. **Structure the 6-Stage Arc with Short, Scannable Headings**: Map the material into 3–5 clear sections (`\section`), progressing from mental model & problem escalation → why naive fixes fail → mechanism decomposition → unifying model → honest outcomes & distilled judgments. Keep `\studytitle` `<= 18–22` CJK chars (details go in `\studysubtitle`), and keep every `\section` / `\subsection` crisp (`4–12` CJK chars, zero `XX：A、B与C` colon-chains, zero dates/ticket IDs/numbers stuffed into headings).
-4. **Plan 2–4 Purposeful Visual-First Figures (Never Text-in-Boxes)**: For each key turning point, identify a **distinct visual-spatial angle** that prose cannot deliver linearly (magnitude/ratio bars, 2D trade-off space, traffic fork/bypass, isolation wall, dot-grid coverage gap, or aligned track divergence) and match it to [diagram-spec.md](./references/diagram-spec.md) / `diagram`. Do NOT design "summary cards" that merely repeat prose bullets inside rectangles.
-5. **Keep Prose Box-Free**: Do **not** wrap sections in colored boxes, KPI card strips, or shaded callouts in the default monograph style—let crisp serif prose, bold run-in lead sentences, clean editorial lists, and warm-stone diagrams carry the visual rhythm.
+### Stage 1: Blueprint & Fact Lock (Before Writing `.tex` or `.svg`)
+1. **Confirm Language & Immutable Creation-Date Filename**: Default to **Chinese prose + Chinese SVG figures** (`\usepackage[study]{print-study}`). Lock the output filename immediately as `YYYY-MM-DD <concise-title>.pdf` (using the original creation date when revising an existing PDF—never overwrite it with today's date).
+2. **Inventory All Concrete Details**: List every hard fact, number, threshold, named system/tool/company, bug example, config/SQL, and failure mode—zero loss of concrete detail.
+3. **Structure Short, Scannable Headings**: Map the 6-stage arc into 3–5 `\section`s. Keep `\studytitle` `10–18` CJK chars (`<= 22`), `\section` / `\subsection` `4–12` CJK chars—zero `XX：A、B与C` colon-chains, zero dates/ticket IDs/clickbait in headings.
+4. **Plan 2–4 Visual-First Figures (Never Text-in-Boxes)**: For each turning point, lock a **distinct visual-spatial angle** (proportion bars, 2D trade-off space, traffic fork/bypass, isolation wall, dot-grid coverage gap, aligned track diff)—NEVER summary cards repeating prose bullets.
+5. **Keep Prose Box-Free**: No colored prose callout boxes or KPI card strips; let serif prose, bold run-in sentences, clean lists, and warm-stone figures carry visual rhythm.
 
-### Step 2: Author Warm-Stone SVG Diagrams & Charts (Same Language as PDF)
-Follow `diagram` and [diagram-spec.md](./references/diagram-spec.md):
-- Place standalone `.svg` files in `figures/` alongside the `.tex` file.
-- Use the exact Anthropic-aligned Warm-Stone system: rounded `#E8E6DC` outer mat (`rx="14"`) → `#FAFAF8` rounded inner stage (`rx="12"`) → borderless soft tint bands (`#F7EDE8`, `#E7EEF6`, `#EDF3EE`, `#F2F0E8`) → at most 2 organic accents per figure (`#D97757` clay, `#3987E5` blue, `#C46686` fig, `#5E8A6A` sage-olive), zero harsh dark pill headers, and minimum font size `>= 10.2px`. **Default to a headerless symmetric mat (`16px` padding on all 4 sides) inside PDFs** so zero text duplicates the LaTeX caption below; if a data chart uses a top mat headline, allow **at most one single short line** (`<= 14` CJK chars / `4–8` English words)—NEVER add `FIG XX · ...` eyebrows or explanatory subtitle sentences.
-- Keep SVG labels in the **same language as the PDF** (concise Chinese + standard English tech terms by default; short, simple, precise English in `[en]` mode) with real concrete examples and direct numeric callouts.
-- Embed via `\studyfigure[0.99\linewidth]{figures/fig1.pdf}{\textbf{一句话概括图的核心结论。} 补充说明细节与图例含义。\label{fig:1}}` (or plain-English caption in `[en]` mode). `build_pdf.py` automatically converts `figures/*.svg` → `figures/*.pdf` via `rsvg-convert -f pdf`.
+### Stage 2: Author Warm-Stone SVGs & `.tex` Draft
+1. **Author `figures/*.svg`** following `diagram` and [diagram-spec.md](./references/diagram-spec.md):
+   - Rounded `#E8E6DC` outer mat (`rx="14"`), **headerless symmetric `16px` padding by default in PDFs** (zero `FIG XX` eyebrows, zero subtitle sentences; at most 1 short `<= 14`-char headline only on standalone data charts) → `#FAFAF8` inner stage (`rx="12"`) → borderless soft tint bands → `<= 2` organic accents per figure (`#D97757`, `#3987E5`, `#C46686`, `#5E8A6A`), readable labels `>= 10.2px`.
+   - Validate SVGs early with `python3 <diagram-skill>/scripts/render_diagram.py ./figures/ -f pdf --strict`.
+2. **Write `.tex`** using [document-template.tex](./templates/document-template.tex) (or `-en.tex` only on `use english`):
+   - Keep `leadbox` to **2–3 short crisp takeaway paragraphs (70–130 CJK chars, ~4–6 lines)**—never a wall of text or semicolon chapter catalog.
+   - Never wrap `codeblock` inside `minipage` (breaks `tcolorbox` pagination).
+   - Embed figures via `\studyfigure[0.99\linewidth]{figures/fig1.pdf}{\textbf{一句话核心结论。} 补充说明。\label{fig:1}}`.
 
-### Step 3: Write the `.tex` Document
-- Use [document-template.tex](./templates/document-template.tex) (Chinese default) or [document-template-en.tex](./templates/document-template-en.tex) (only on `use english`), following [typography-and-components.md](./references/typography-and-components.md).
-- Run an internal **de-AI & de-translationese pass** on Chinese prose (or a plain-English pass in `[en]` mode) before compiling.
-- Keep working `.tex` and `.svg` files in a temporary directory (e.g., `/tmp/print-study-<slug>/`) unless the user asks to save sources in the workspace.
+### Stage 3: Mandatory Final De-AI & Humanizer Pass (编译前独立去 AI 味过筛)
+Before running the build, run a dedicated de-AI pass across the full `.tex` prose (applying `humanizer-zh` principles; preserving 100% of facts, numbers, code, and terms):
+- Strip **3/4-char rhyming slogan parallelisms** (`怎么接/控/兜/落`, `定规矩/管准入/控数据/兜异常`) and **`口诀（括号解释）：` bullet templates**.
+- Strip **cheap anthropomorphic metaphors** (`把大模型比作大脑 / 工具间 / 手脚 / 桥梁`).
+- Strip **meta-coaching preambles & chapter spoilers** (`在正式展开技术细节之前，先用最直白的话说明……`, `第 1–4 章……`).
+- Cut **gratuitous `不是 X，而是 Y`** contrasts, AI clichés (`赋能/抓手/闭环/显著优化`), and translationese calques.
 
-### Step 4: Compile & Export Color Previews
-Verify the toolchain on a new host if needed (`python3 <skill-dir>/scripts/build_pdf.py --check-env`), then build and export PNGs (**always prefix the output PDF filename with the document's creation date `YYYY-MM-DD `**, and **never change that creation date on later revisions**):
+### Stage 4: Hard-Gate Build, Lint & Preview Pipeline (`build_pdf.py --strict`)
+Run the automated build pipeline (verify new host once with `--check-env`):
 
 ```bash
 python3 <skill-dir>/scripts/build_pdf.py \
   /tmp/print-study-<slug>/monograph.tex \
   -o "./YYYY-MM-DD <concise-title>.pdf" \
-  --preview-dir /tmp/print-study-qa
+  --preview-dir /tmp/print-study-qa \
+  --strict
 ```
 
-### Step 5: Mandatory Visual QA & Prose Audit Before Delivery
-Always inspect **every** rendered `page-*.png` with `read_file`:
-1. **Language & voice gate**:
-   - Default (Chinese): confirm crisp, natural Chinese prose AND Chinese SVG diagram labels (standard English tech terms intact), with **zero AI clichés and zero translationese**.
-   - Explicit `use english` (`[en]`): confirm zero stray Chinese characters in both prose and SVGs, AND plain, simple, accurate English throughout.
-2. **Concreteness & narrative logic**: Does the piece open with a real mental model and concrete stakes, explain why naive approaches fail, show real numbers/bugs, and close with testable principles?
-3. **Annotation clarity & warm-ivory harmony**: Warm ivory canvas (`#FAF9F5`), crisp warm-charcoal serif prose (`#141413`), restrained inline code chips (no blue patch clutter), gentle bold weight (never Black), and zero distracting boxes or cold-blue chrome.
-4. **Warm-stone diagram craft, Zero Redundant Header & True Visualization Gate**: Run the **Squint/Blur Test** on every figure—confirm its geometry alone (proportions, positions, forks, walls, dot density, alignment) communicates a distinct visual concept rather than prose stuffed into boxes. Confirm **zero redundant SVG top header bloat** (no `FIG XX` eyebrow, no subtitle summary sentence duplicating the `图 X` caption below; prefer headerless symmetric `#E8E6DC` mat or at most one crisp short headline). Also confirm rounded `#E8E6DC` outer mat (`rx="14"`) + `#FAFAF8` stage alignment, `<= 2` organic accents per figure, concise non-paragraph labels (`>= 10.2px`), zero clipping/overlaps, generous padding, and clean arrow routing.
-5. **Layout, Leadbox Brevity, Heading Brevity & Pagination Integrity**:
-   - **Opening `leadbox` check**: confirm it is **2–3 short, airy paragraphs (~4–6 lines total, 70–130 CJK chars)** stating crisp conclusions and viewpoints—NEVER a 10+ line wall of text, generic background preamble, or semicolon-stuffed "this doc covers 10 topics" syllabus.
-   - **Heading & TOC check**: confirm `\studytitle` and every `\section` / `\subsection` stay short and scannable in the PDF TOC sidebar (`4–12` CJK chars for headings, no colon-stuffed summary titles, no dates/ticket IDs/numbers crammed into headings).
-   - **Page hygiene**: verify no orphan headings, no awkward half-empty pages, no overfull lines, balanced CJK/Latin spacing, airy top margins (no top header rule), and clean quiet bottom footer (`short title` + `1/N`).
+This single command enforces **4 automated sub-stages**:
+1. **Static Hard Gate (`lint_monograph.py`)**: validates `YYYY-MM-DD ` filename prefix, heading lengths & anti-colon-chain, `leadbox` length & anti-syllabus, deterministic AI-flavor / slogan-bullet checks, `minipage+codeblock` guard, and SVG craft (zero `FIG XX`, zero multi-line top header, rounded mat, font floor, text-density warning). **Any `[ERROR]` aborts immediately (exit 2)—fix and re-run.**
+2. **Vector SVG → PDF** (`rsvg-convert -f pdf` / `cairosvg`).
+3. **LaTeX Compilation** (`tectonic` / 2-pass `xelatex`).
+4. **150 DPI Per-Page PNGs + `qa-manifest.json` + PDF Preflight** (A4 geometry, 100% embedded fonts + ToUnicode).
 
-### Step 6: Archive PDF & Native Sources to Zotero (`zmind` Provenance Loop)
+### Stage 5: Independent Visual & De-AI Review Gate (盲审质检与返修闭环)
+To prevent drafter blind spots, **prefer delegating Stage 5 to a fresh read-only `research` subagent** (handing it `<preview-dir>/qa-manifest.json` and all `page-*.png` paths); if reviewing in-session, inspect **every** `page-*.png` with `read_file` strictly against the 5 pass/fail gates:
+1. **Final De-AI Prose Gate**: spot-check cover, `leadbox`, every section opening, and all lists—zero 3/4-char slogan bullets, zero `口诀（括号）：` shells, zero brain/toolbox metaphors, zero coaching preambles, zero AI clichés or translationese.
+2. **True Visualization Gate (Squint/Blur Test)**: blur each figure's text—confirm geometry alone (proportions, coordinates, forks, walls, alignment, dot density) conveys a distinct visual concept, NEVER prose packed into rectangular boxes.
+3. **Zero Redundant SVG Header Gate**: zero `FIG XX` eyebrows, zero multi-line title+subtitle headers duplicating the LaTeX `图 X` caption below.
+4. **Leadbox, Heading & TOC Brevity Gate**: `leadbox` is 2–3 airy short paragraphs (4–6 lines); title and all `\section`/`\subsection` stay crisp and TOC-scannable.
+5. **Layout & Pagination Hygiene**: warm ivory `#FAF9F5` harmony, zero clipped/overlapping labels (`>= 10.2px`), no orphan headings, no 3-line trailing tail page, clean quiet footer (`short title` + `1/N`).
+
+> **Fix-and-reloop rule:** If Stage 5 flags any defect, fix the `.tex` or `figures/*.svg`, re-run **Stage 4 (`build_pdf.py --strict`)**, and re-verify the changed pages before Stage 6.
+
+### Stage 6: Archive PDF & Native Sources to Zotero (`zmind` Provenance Loop)
 Always archive both the compiled PDF **and** its native LaTeX + SVG sources (`~/Zotero/mind-sources/`, indexed by `~/Zotero/mind-sources/index.json`) via `zmind` so future updates can edit the original `.tex` and `figures/*.svg` directly without rewriting from scratch. Both the PDF filename and `--title` **must carry the immutable creation-date prefix `YYYY-MM-DD `** (e.g., `2026-12-23 企业级 Agent 沙箱的三代演进`):
 
 ```bash
