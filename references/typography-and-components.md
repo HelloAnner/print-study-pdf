@@ -59,10 +59,13 @@ Seamless warm-ivory opening conclusion with a quiet `1.8pt` Anthropic Clay (`#D9
 - `\section{为什么测试环境拦不住瓶颈}` renders monospace muted `01` (`#73726C`) + bold `#141413` sans title with generous `22pt` top spacing and **zero underlines or colored bars**.
 - `\subsection{默认配置里的两处陷阱}` renders monospace muted `1.1` + clean `#141413` sans title.
 
-### 3.3 Prose, Run-In Thesis Paragraphs & Editorial Lists
-- Write crisp warm-charcoal serif paragraphs (`#141413`) directly on `#FAF9F5` ivory paper (`154mm` measure, ~36–40 CJK chars/line).
+### 3.3 Prose, Paragraph Pacing, Run-In Thesis Paragraphs & Restrained Lists
+- **Breathable short paragraphs — NEVER giant text bricks AND NEVER AI bullet soup**:
+  - On `154mm` measure (~38–40 CJK chars/line), keep every Chinese body paragraph to **70–150 CJK chars (2–4 sentences, ~2.5–4.5 visual lines)**, hard ceiling **≤ 190–220 chars (~5–6 lines)**; English body paragraphs **45–95 words (3–5 lines)**, hard ceiling **≤ 120–140 words**.
+  - **One logical beat per paragraph**: split whenever a paragraph crosses ~5 visual lines (e.g., Paragraph 1 states the observed failure & metric; Paragraph 2 explains the root mechanism; Paragraph 3 states the design choice or boundary). Mix 3–4 line derivation paragraphs with crisp 1–2 line verdict/pivot paragraphs for editorial rhythm.
+- Write crisp warm-charcoal serif paragraphs (`#141413`) directly on `#FAF9F5` ivory paper.
 - Use **bold run-in lead sentences** (`\textbf{盯紧你要改的那条热路径，别被集群平均指标糊弄。} ...`) sparingly (10–20 Chinese chars per bold span—avoid bolding whole paragraphs).
-- Use standard `itemize` (soft warm-gray round bullet `•`, `#5E5D59`) with bold lead-ins (`\item \textbf{ReadView 的复用粒度。} ...`) for mechanism breakdowns.
+- **Use `itemize` sparingly** (soft warm-gray round bullet `•`, `#5E5D59`) strictly for genuinely parallel discrete items (3–5 concrete config knobs, invariants, or failure boundaries, each 1–2 sentences / ≤ 80–120 chars)—never turn flowing causal explanations into an AI-flavor `- **概念A**：长段` checklist wall.
 
 ### 3.4 Frameless Warm-Stone Figures (`\studyfigure`)
 Embed rounded warm-stone SVG-to-PDF figures cleanly without extra borders. Follow Anthropic's caption hierarchy: **bold lead-in sentence (`#141413`)** stating the headline takeaway + regular muted explanation (`#5E5D59`):

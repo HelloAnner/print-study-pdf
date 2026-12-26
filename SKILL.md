@@ -46,6 +46,10 @@ Create **clean, calm, visually captivating A4 digital PDFs** modeled on **Anthro
      - Cut English-syntax calques: no「当……的时候」「通过……的方式」「被……所……」「进行了一个……的操作」「提供了……的能力」「具有……的特性」「做出……的决定」「作为一个……」「这导致了……的发生」「在……方面表现出……」.
      - Cut stacked「的」chains (e.g.,「基于……的用于……的……机制」)—break them into two crisp clauses with concrete verbs.
    - **Target Chinese voice**: Write like a senior systems engineer walking a sharp peer through a production breakdown—short sentences, concrete grammatical subjects (`InnoDB`、`Purge 线程`、`Next-Key 锁`, not vague「系统」or「它」), direct active verbs (`卡死`、`回表`、`加锁`、`腰斩`、`退化为全表扫描`), hard facts first, natural mixed English tech terms without awkward literal translation.
+   - **段落节奏铁律（既不要 AI 味列表刷屏，也严禁超长“砖块段”）**：
+     - **严禁超长“砖块段”（Anti-Wall-of-Text）**：反 AI 味列表**绝不等于把整节文字揉成密不透风的超长一大段**。A4 屏读版心（`154mm` 约 38–40 字/行）下，中文正文每段应控制在 **70–150 字（2–4 句、约 2.5–4.5 行）**，硬上限 **≤ 190–220 字（≤ 5–6 行）**；英文每段 **45–95 词（3–5 行）**，硬上限 **≤ 120–140 词**。只要一段超过 5 行，必须在自然逻辑节拍处拆段！
+     - **一段一意，长短交错（One Beat Per Paragraph）**：每段只推进一个独立动作（例如：第 1 段摆出故障现象与量化数据，第 2 段拆解底层机制，第 3 段给出取舍或适用边界），穿插 1–2 行的短句定调/转折段制造阅读呼吸感，绝不把背景、现象、根因、方案、边界全堆进同一段。
+     - **克制使用列表（Anti-Bullet-Soup）**：不要把正常因果叙述硬拆成满屏 `- **概念A**：…… - **概念B**：……` 的 AI 清单腔；`itemize` 只用于真正并列的离散条目（3–5 项硬约束、配置项、故障边界，每条 1–2 句、≤ 80–120 字），且全篇避免连续多节刷列表。
 
 3. **Warm Ivory Digital Canvas (`#FAF9F5`) — Built for Comfortable Reading & Zotero Annotation**
    - **Zero noisy callout boxes, zero heavy dark banners, zero cold-blue chrome, and zero drop shadows on prose.**
@@ -169,11 +173,13 @@ Pass options to `\usepackage[...]{print-study}`:
    - Validate SVGs early with `python3 <diagram-skill>/scripts/render_diagram.py ./figures/ -f pdf --strict`.
 2. **Write `.tex`** using [document-template.tex](./templates/document-template.tex) (or `-en.tex` only on `use english`):
    - Keep `leadbox` to **2–3 short crisp takeaway paragraphs (70–130 CJK chars, ~4–6 lines)**—never a wall of text or semicolon chapter catalog.
+   - **Keep body paragraphs breathable (70–150 CJK chars / 2–4 sentences / ~2.5–4.5 lines; hard ceiling ≤ 220 chars)**—one logical beat per paragraph, alternating medium analytical paragraphs with crisp 1–2 line punchy pivots; avoid both giant 8–12 line walls of text AND heavy AI bold-colon bullet lists.
    - Never wrap `codeblock` inside `minipage` (breaks `tcolorbox` pagination).
    - Embed figures via `\studyfigure[0.99\linewidth]{figures/fig1.pdf}{\textbf{一句话核心结论。} 补充说明。\label{fig:1}}`.
 
-### Stage 3: Mandatory Final De-AI & Humanizer Pass (编译前独立去 AI 味过筛)
-Before running the build, run a dedicated de-AI pass across the full `.tex` prose (applying `humanizer-zh` principles; preserving 100% of facts, numbers, code, and terms):
+### Stage 3: Mandatory Final De-AI & Paragraph-Pacing Pass (编译前独立去 AI 味与段落呼吸感过筛)
+Before running the build, run a dedicated de-AI + pacing pass across the full `.tex` prose (applying `humanizer-zh` principles; preserving 100% of facts, numbers, code, and terms):
+- **Split every wall-of-text paragraph (`> 5` visual lines / `> 175–220` CJK chars)** at its natural logical beat (symptom → mechanism → consequence/boundary) so every page feels airy and scannable, while **NOT** turning narrative prose back into AI-flavor bullet checklists.
 - Strip **3/4-char rhyming slogan parallelisms** (`怎么接/控/兜/落`, `定规矩/管准入/控数据/兜异常`) and **`口诀（括号解释）：` bullet templates**.
 - Strip **cheap anthropomorphic metaphors** (`把大模型比作大脑 / 工具间 / 手脚 / 桥梁`).
 - Strip **meta-coaching preambles & chapter spoilers** (`在正式展开技术细节之前，先用最直白的话说明……`, `第 1–4 章……`).
@@ -191,14 +197,14 @@ python3 <skill-dir>/scripts/build_pdf.py \
 ```
 
 This single command enforces **4 automated sub-stages**:
-1. **Static Hard Gate (`lint_monograph.py`)**: validates `YYYY-MM-DD ` filename prefix, heading lengths & anti-colon-chain, `leadbox` length & anti-syllabus, deterministic AI-flavor / slogan-bullet checks, `minipage+codeblock` guard, and SVG craft (zero `FIG XX`, zero multi-line top header, rounded mat, font floor, text-density warning). **Any `[ERROR]` aborts immediately (exit 2)—fix and re-run.**
+1. **Static Hard Gate (`lint_monograph.py`)**: validates `YYYY-MM-DD ` filename prefix, heading lengths & anti-colon-chain, `leadbox` length & anti-syllabus, **body paragraph length ceiling (anti-wall-of-text) & anti-AI-bullet-soup guard**, deterministic AI-flavor / slogan-bullet checks, `minipage+codeblock` guard, and SVG craft (zero `FIG XX`, zero multi-line top header, rounded mat, font floor, text-density warning). **Any `[ERROR]` aborts immediately (exit 2)—fix and re-run.**
 2. **Vector SVG → PDF** (`rsvg-convert -f pdf` / `cairosvg`).
 3. **LaTeX Compilation** (`tectonic` / 2-pass `xelatex`).
 4. **150 DPI Per-Page PNGs + `qa-manifest.json` + PDF Preflight** (A4 geometry, 100% embedded fonts + ToUnicode).
 
 ### Stage 5: Independent Visual & De-AI Review Gate (盲审质检与返修闭环)
 To prevent drafter blind spots, **prefer delegating Stage 5 to a fresh read-only `research` subagent** (handing it `<preview-dir>/qa-manifest.json` and all `page-*.png` paths); if reviewing in-session, inspect **every** `page-*.png` with `read_file` strictly against the 5 pass/fail gates:
-1. **Final De-AI Prose Gate**: spot-check cover, `leadbox`, every section opening, and all lists—zero 3/4-char slogan bullets, zero `口诀（括号）：` shells, zero brain/toolbox metaphors, zero coaching preambles, zero AI clichés or translationese.
+1. **Final De-AI & Paragraph Rhythm Gate**: spot-check cover, `leadbox`, every section opening, body paragraphs, and lists—**zero 7+ line wall-of-text bricks (body paragraphs stay ~2.5–5 lines with comfortable breathing room)**, zero AI bold-colon bullet soup, zero 3/4-char slogan bullets, zero `口诀（括号）：` shells, zero brain/toolbox metaphors, zero coaching preambles, zero AI clichés or translationese.
 2. **True Visualization Gate (Squint/Blur Test)**: blur each figure's text—confirm geometry alone (proportions, coordinates, forks, walls, alignment, dot density) conveys a distinct visual concept, NEVER prose packed into rectangular boxes.
 3. **Zero Redundant SVG Header Gate**: zero `FIG XX` eyebrows, zero multi-line title+subtitle headers duplicating the LaTeX `图 X` caption below.
 4. **Leadbox, Heading & TOC Brevity Gate**: `leadbox` is 2–3 airy short paragraphs (4–6 lines); title and all `\section`/`\subsection` stay crisp and TOC-scannable.

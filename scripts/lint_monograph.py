@@ -9,11 +9,14 @@ quality and stability do not depend solely on LLM memory:
      and scannable (no colon-stuffed multi-item chains, no ticket IDs / clickbait).
   3. Opening `leadbox` stays short (<= 175 CJK-equiv chars), multi-paragraph
      (no single giant blob), and never a semicolon-stuffed chapter syllabus.
-  4. Chinese prose passes deterministic AI-flavor checks (no clichés, no 3/4-char
+  4. Body paragraphs stay breathable (anti-wall-of-text: warns > 175 CJK-equiv
+     chars / > 110 EN words; fails > 220 CJK-equiv chars / > 140 EN words) while
+     guarding against AI-flavor bold-colon bullet-list overuse.
+  5. Chinese prose passes deterministic AI-flavor checks (no clichés, no 3/4-char
      slogan + parenthetical bullet shells like `定规矩（...）：`, no cheap
      `大脑/工具间` metaphors, no coaching preambles, no excessive `不是…而是…`).
-  5. Safe LaTeX structure (never wrap breakable `codeblock` inside `minipage`).
-  6. Warm-Stone SVG craft: valid XML, explicit viewBox, `#E8E6DC` rounded mat,
+  6. Safe LaTeX structure (never wrap breakable `codeblock` inside `minipage`).
+  7. Warm-Stone SVG craft: valid XML, explicit viewBox, `#E8E6DC` rounded mat,
      zero `feDropShadow`, zero `FIG XX` eyebrows, zero multi-line top header
      stacks, readable font sizes (>= 9.2px), restrained palette (no legacy blood-red
      `#b83333` or bright purple `#6d4dc7`), and text-wall density guard.
@@ -144,6 +147,245 @@ def _strip_code_and_tables(tex: str) -> str:
         flags=re.DOTALL,
     )
     return cleaned
+
+
+def _blank_out_span(text: str, pattern: str) -> str:
+    """Replace matched spans with equal number of newlines so line numbers stay exact."""
+    return re.sub(
+        pattern,
+        lambda m: "\n" * m.group(0).count("\n"),
+        text,
+        flags=re.DOTALL,
+    )
+
+
+def _iter_body_paragraphs(raw_tex: str) -> list[tuple[int, str]]:
+    """Extract body prose paragraphs (1-based start line, raw paragraph text) outside tables/lists/code/leadbox."""
+    doc_m = re.search(r"\\begin\{document\}(.*?)(?:\\end\{document\}|\Z)", raw_tex, flags=re.DOTALL)
+    if not doc_m:
+        return []
+    base_line = raw_tex.count("\n", 0, doc_m.start(1)) + 1
+    body = doc_m.group(1)
+    # Strip comments while preserving newlines
+    body = re.sub(r"(?<!\\)%[^\n]*", "", body)
+    # Blank out non-prose environments while preserving line counts
+    for env in (
+        "leadbox",
+        "codeblock",
+        "lstlisting",
+        "verbatim",
+        "studytable",
+        "table",
+        "table\\*",
+        "tabular",
+        "tabularx",
+        "itemize",
+        "enumerate",
+        "description",
+        "figure",
+        "figure\\*",
+        "equation",
+        "equation\\*",
+        "align",
+        "align\\*",
+        "gather",
+        "gather\\*",
+        "metricgrid",
+        "comparegrid",
+        "steplist",
+    ):
+        body = _blank_out_span(body, rf"\\begin\{{{env}\}}.*?\\end\{{{env}\}}")
+
+    # Blank out multi-line \studyfigure[...]{...}{...} and \section/\subsection/\subsubsection blocks
+    def _blank_macro_calls(src: str, macro_name: str, arg_count: int) -> str:
+        out = list(src)
+        pat = re.compile(rf"\\{macro_name}\*?")
+        for m in pat.finditer(src):
+            i = m.end()
+            # Optional [...] arguments
+            while i < len(src):
+                while i < len(src) and src[i] in " \t\n":
+                    i += 1
+                if i < len(src) and src[i] == "[":
+                    depth = 1
+                    i += 1
+                    while i < len(src) and depth > 0:
+                        if src[i] == "\\" and i + 1 < len(src):
+                            i += 2
+                            continue
+                        if src[i] == "[":
+                            depth += 1
+                        elif src[i] == "]":
+                            depth -= 1
+                        i += 1
+                else:
+                    break
+            matched_args = 0
+            while matched_args < arg_count and i < len(src):
+                while i < len(src) and src[i] in " \t\n":
+                    i += 1
+                if i < len(src) and src[i] == "{":
+                    depth = 1
+                    i += 1
+                    while i < len(src) and depth > 0:
+                        if src[i] == "\\" and i + 1 < len(src):
+                            i += 2
+                            continue
+                        if src[i] == "{":
+                            depth += 1
+                        elif src[i] == "}":
+                            depth -= 1
+                        i += 1
+                    matched_args += 1
+                else:
+                    break
+            if matched_args == arg_count:
+                for k in range(m.start(), i):
+                    if out[k] != "\n":
+                        out[k] = " "
+        return "".join(out)
+
+    body = _blank_macro_calls(body, "studyfigure", 2)
+    for heading_macro in ("section", "subsection", "subsubsection", "caption"):
+        body = _blank_macro_calls(body, heading_macro, 1)
+
+    paragraphs: list[tuple[int, str]] = []
+    pos = 0
+    for chunk in re.split(r"(\n[ \t]*\n+)", body):
+        if not chunk:
+            continue
+        if re.fullmatch(r"\n[ \t]*\n+", chunk):
+            pos += len(chunk)
+            continue
+        stripped = chunk.strip()
+        if stripped:
+            # Skip pure layout/control directive chunks
+            non_ctrl = re.sub(
+                r"\\(?:makestudyheader|newpage|clearpage|tableofcontents|medskip|smallskip|bigskip|noindent|vspace\{[^{}]*\}|hspace\{[^{}]*\}|label\{[^{}]*\}|begin\{[^{}]*\}|end\{[^{}]*\})",
+                "",
+                stripped,
+            ).strip()
+            if non_ctrl:
+                lead_ws = len(chunk) - len(chunk.lstrip("\n"))
+                line_no = base_line + body.count("\n", 0, pos + lead_ws)
+                paragraphs.append((line_no, stripped))
+        pos += len(chunk)
+    return paragraphs
+
+
+def _lint_body_pacing_and_lists(raw_tex: str, fname: str) -> list[Issue]:
+    """Enforce breathable paragraphs (anti-wall-of-text) while preventing AI bullet-list overuse."""
+    issues: list[Issue] = []
+
+    # A. Body paragraph length check
+    for line_no, para_raw in _iter_body_paragraphs(raw_tex):
+        vis = _strip_tex_commands(para_raw)
+        if not vis:
+            continue
+        cjk_chars = len(re.findall(r"[\u4e00-\u9fff]", vis))
+        cjk_equiv = _cjk_equiv_len(vis)
+        words = len(re.findall(r"[A-Za-z0-9_'-]+", vis))
+        preview = vis[:36] + ("..." if len(vis) > 36 else "")
+
+        if cjk_chars >= 12:
+            # Chinese / mixed prose (154mm measure ~38-40 CJK chars/line)
+            if cjk_equiv > 220:
+                est_lines = round(cjk_equiv / 38.0, 1)
+                issues.append(
+                    Issue(
+                        "ERROR",
+                        "PARAGRAPH_TOO_LONG",
+                        f"{fname}:{line_no}",
+                        f"Body paragraph is a dense wall of text ({cjk_equiv} CJK-equiv chars, ~{est_lines} lines > 220): "
+                        f"`{preview}`. Split at a natural logical beat into 2-4 sentence paragraphs (~70-150 chars, 2.5-4.5 lines) "
+                        "without turning prose into an AI bullet list.",
+                    )
+                )
+            elif cjk_equiv > 175:
+                est_lines = round(cjk_equiv / 38.0, 1)
+                issues.append(
+                    Issue(
+                        "WARN",
+                        "PARAGRAPH_LONG",
+                        f"{fname}:{line_no}",
+                        f"Body paragraph is slightly long ({cjk_equiv} CJK-equiv chars, ~{est_lines} lines; target 70-150): `{preview}`.",
+                    )
+                )
+        elif words >= 25:
+            # Pure English prose
+            if words > 140:
+                issues.append(
+                    Issue(
+                        "ERROR",
+                        "PARAGRAPH_TOO_LONG",
+                        f"{fname}:{line_no}",
+                        f"English body paragraph is a dense wall of text ({words} words > 140): `{preview}`. "
+                        "Split into concise 2-4 sentence paragraphs (~45-95 words).",
+                    )
+                )
+            elif words > 110:
+                issues.append(
+                    Issue(
+                        "WARN",
+                        "PARAGRAPH_LONG",
+                        f"{fname}:{line_no}",
+                        f"English body paragraph is slightly long ({words} words; target 45-95): `{preview}`.",
+                    )
+                )
+
+    # B. Guard against AI-flavor bullet-list spam & bloated bullet items
+    doc_m = re.search(r"\\begin\{document\}(.*?)(?:\\end\{document\}|\Z)", raw_tex, flags=re.DOTALL)
+    if doc_m:
+        body = re.sub(r"(?<!\\)%[^\n]*", "", doc_m.group(1))
+        base_line = raw_tex.count("\n", 0, doc_m.start(1)) + 1
+        total_bold_lead_items = 0
+        for lm in re.finditer(r"\\begin\{(?:itemize|enumerate)\}(.*?)\\end\{(?:itemize|enumerate)\}", body, flags=re.DOTALL):
+            list_text = lm.group(1)
+            list_line = base_line + body.count("\n", 0, lm.start())
+            items = re.split(r"(?=\\item\b)", list_text)
+            bold_in_list = 0
+            for it in items:
+                if not it.lstrip().startswith(r"\item"):
+                    continue
+                if re.match(r"\\item\s*(?:\[[^\]]*\])?\s*\\textbf\{", it.lstrip()):
+                    bold_in_list += 1
+                    total_bold_lead_items += 1
+                vis_it = _strip_tex_commands(re.sub(r"^\\item\s*(?:\[[^\]]*\])?", "", it.strip()))
+                cjk_it = len(re.findall(r"[\u4e00-\u9fff]", vis_it))
+                eq_it = _cjk_equiv_len(vis_it)
+                words_it = len(re.findall(r"[A-Za-z0-9_'-]+", vis_it))
+                if (cjk_it >= 10 and eq_it > 165) or (cjk_it < 10 and words_it > 105):
+                    issues.append(
+                        Issue(
+                            "WARN",
+                            "BULLET_TOO_LONG",
+                            f"{fname}:{list_line}",
+                            f"Bullet item is too dense ({eq_it} CJK-equiv / {words_it} words). "
+                            "Tighten to 1-2 crisp sentences or rewrite as short flowing paragraphs.",
+                        )
+                    )
+            if bold_in_list >= 6:
+                issues.append(
+                    Issue(
+                        "WARN",
+                        "AI_BULLET_LIST_HEAVY",
+                        f"{fname}:{list_line}",
+                        f"Single list has {bold_in_list} bold-lead bullets (AI checklist feel). "
+                        "Keep lists compact (3-5 discrete items) and move causal prose into short paragraphs.",
+                    )
+                )
+        if total_bold_lead_items >= 12:
+            issues.append(
+                Issue(
+                    "WARN",
+                    "AI_BULLET_LIST_HEAVY",
+                    fname,
+                    f"Document uses {total_bold_lead_items} bold-lead bullet items overall; "
+                    "replace routine checklist bullets with crisp 2-4 sentence paragraphs.",
+                )
+            )
+
+    return issues
 
 
 def lint_tex(tex_path: Path, output_pdf: Path | None = None) -> list[Issue]:
@@ -366,7 +608,10 @@ def lint_tex(tex_path: Path, output_pdf: Path | None = None) -> list[Issue]:
             )
         )
 
-    # 6. Structural LaTeX safety: minipage wrapping breakable codeblock causes phantom split lines
+    # 6. Body paragraph rhythm (anti-wall-of-text) & restrained list guard
+    issues.extend(_lint_body_pacing_and_lists(raw, fname))
+
+    # 7. Structural LaTeX safety: minipage wrapping breakable codeblock causes phantom split lines
     if re.search(r"\\begin\{minipage\}.*?\\begin\{codeblock\}", raw, flags=re.DOTALL):
         issues.append(
             Issue(
